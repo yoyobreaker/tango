@@ -1,7 +1,17 @@
-import { CalendarPlus, Flame, Lock, RotateCcw, Smartphone, Volume2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { LANGUAGE_LEVEL_LABELS } from '../data/dailyWordBank';
-import type { AppSettings, DailyLog, Language, ThemeMode, VocabCard } from '../types/vocab';
+import { CalendarPlus, FileUp, Flame, Link2, Lock, RefreshCw, RotateCcw, Smartphone, Volume2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  DEFAULT_REMOTE_WORD_BANK_URL,
+  LANGUAGE_LEVEL_LABELS,
+} from '../data/dailyWordBank';
+import type {
+  AppSettings,
+  DailyLog,
+  ExternalWordItem,
+  Language,
+  ThemeMode,
+  VocabCard,
+} from '../types/vocab';
 import { getBankTotalsByLang } from '../utils/dailyDrop';
 import {
   getResolvedVoice,
@@ -17,9 +27,16 @@ interface SettingsStatsViewProps {
   settings: AppSettings;
   dailyLogs: DailyLog;
   isLockModeActive: boolean;
+  wordBankPool: ExternalWordItem[];
+  wordBankSyncedAt: number | null;
+  isSyncingWordBank: boolean;
+  syncError: string | null;
   remainingBankCounts: Record<Language | 'total', number>;
   lastDropDate: string | null;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  onSyncWordBank: (url?: string) => void;
+  onImportWordBankPool: (text: string, filename: string, mode: 'replace' | 'merge') => void;
+  onResetDeliveredHistory: () => void;
   onClaimAllWords: () => void;
   onOpenLockScreen: () => void;
   onResetDemo: () => void;
@@ -42,23 +59,45 @@ export function SettingsStatsView({
   settings,
   dailyLogs,
   isLockModeActive,
+  wordBankPool,
+  wordBankSyncedAt,
+  isSyncingWordBank,
+  syncError,
   remainingBankCounts,
   lastDropDate,
   onUpdateSettings,
+  onSyncWordBank,
+  onImportWordBankPool,
+  onResetDeliveredHistory,
   onClaimAllWords,
   onOpenLockScreen,
   onResetDemo,
 }: SettingsStatsViewProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [wordBankUrlInput, setWordBankUrlInput] = useState(settings.wordBankUrl);
+  const [importPoolMode, setImportPoolMode] = useState<'replace' | 'merge'>('replace');
+  const poolFileInputRef = useRef<HTMLInputElement | null>(null);
   const [, setVoiceTick] = useState(0);
+
+  useEffect(() => {
+    setWordBankUrlInput(settings.wordBankUrl);
+  }, [settings.wordBankUrl]);
 
   useEffect(() => subscribeVoicesChanged(() => setVoiceTick((t) => t + 1)), []);
 
   const todayKey = getLocalDateKey();
   const todayCount = dailyLogs[todayKey]?.total ?? 0;
   const streak = calculateStreakDays(dailyLogs);
-  const bankTotals = useMemo(() => getBankTotalsByLang(), []);
+  const bankTotals = useMemo(() => getBankTotalsByLang(wordBankPool), [wordBankPool]);
   const droppedToday = lastDropDate === todayKey;
+  const syncedTimeLabel = wordBankSyncedAt
+    ? new Date(wordBankSyncedAt).toLocaleString('zh-TW', {
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '尚未同步';
 
   return (
     <section className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3.5">
@@ -132,17 +171,17 @@ export function SettingsStatsView({
         </div>
       </div>
 
-      {/* Daily Automatic Word Drip */}
+      {/* External Word Bank Random Dispatch */}
       <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <CalendarPlus className="w-4 h-4 text-[#34C759]" />
-            <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
-              每日固定新單字配給
+          <div className="flex items-center gap-1.5 min-w-0">
+            <CalendarPlus className="w-4 h-4 text-[#34C759] shrink-0" />
+            <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white truncate">
+              外部單字庫隨機發配
             </h3>
           </div>
           <span
-            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
               droppedToday
                 ? 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]'
                 : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
@@ -150,6 +189,22 @@ export function SettingsStatsView({
           >
             {droppedToday ? '今日已派發' : '等待派發'}
           </span>
+        </div>
+
+        <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-[12px] space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-[#1C1C1E] dark:text-white truncate">
+              來源：{settings.wordBankName}
+            </span>
+            <span className="text-zinc-500 dark:text-zinc-400 shrink-0">
+              {wordBankPool.length} 字 · {syncedTimeLabel}
+            </span>
+          </div>
+          {syncError && (
+            <div className="text-[11.5px] font-medium text-[#FF3B30] dark:text-[#FF6961]">
+              {syncError}
+            </div>
+          )}
         </div>
 
         <div className="space-y-1.5">
@@ -167,19 +222,109 @@ export function SettingsStatsView({
                 </span>
               </div>
               <span className="text-zinc-500 dark:text-zinc-400 font-medium shrink-0">
-                剩餘 {remainingBankCounts[code]}/{bankTotals[code]}
+                可隨機抽發 {remainingBankCounts[code]} 字（池共 {bankTotals[code]}）
               </span>
             </div>
           ))}
         </div>
 
+        {/* External URL Source */}
+        <div className="space-y-1.5 pt-0.5">
+          <div className="flex items-center justify-between text-[12px]">
+            <span className="font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+              <Link2 className="w-3.5 h-3.5" />
+              <span>外部字庫網址 (JSON / CSV)</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setWordBankUrlInput(DEFAULT_REMOTE_WORD_BANK_URL);
+                onSyncWordBank(DEFAULT_REMOTE_WORD_BANK_URL);
+              }}
+              className="text-[#007AFF] dark:text-[#64D2FF] font-semibold"
+            >
+              恢復預設 GitHub 字庫
+            </button>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <input
+              type="url"
+              value={wordBankUrlInput}
+              onChange={(e) => setWordBankUrlInput(e.target.value)}
+              placeholder="https://.../wordbank.json"
+              className="flex-1 min-w-0 h-[38px] px-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[12.5px] text-[#1C1C1E] dark:text-white border border-black/6 dark:border-white/10"
+            />
+            <button
+              type="button"
+              disabled={isSyncingWordBank}
+              onClick={() => onSyncWordBank(wordBankUrlInput)}
+              className="shrink-0 h-[38px] px-3 rounded-xl bg-[#007AFF] dark:bg-[#0A84FF] disabled:opacity-50 text-white text-[12px] font-semibold flex items-center gap-1"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingWordBank ? 'animate-spin' : ''}`} />
+              <span>{isSyncingWordBank ? '同步中' : '同步'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Local File Import into Random Pool */}
+        <div className="flex items-center gap-2">
+          <input
+            ref={poolFileInputRef}
+            type="file"
+            accept=".json,.csv,application/json,text/csv"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                onImportWordBankPool(String(reader.result ?? ''), file.name, importPoolMode);
+              };
+              reader.readAsText(file);
+              e.target.value = '';
+            }}
+          />
+          <div className="grid grid-cols-2 p-0.5 rounded-xl bg-black/5 dark:bg-white/8 shrink-0">
+            <button
+              type="button"
+              onClick={() => setImportPoolMode('replace')}
+              className={`h-[32px] px-2.5 rounded-[9px] text-[11.5px] font-semibold ${
+                importPoolMode === 'replace'
+                  ? 'bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white shadow-xs'
+                  : 'text-zinc-500 dark:text-zinc-400'
+              }`}
+            >
+              取代字庫池
+            </button>
+            <button
+              type="button"
+              onClick={() => setImportPoolMode('merge')}
+              className={`h-[32px] px-2.5 rounded-[9px] text-[11.5px] font-semibold ${
+                importPoolMode === 'merge'
+                  ? 'bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white shadow-xs'
+                  : 'text-zinc-500 dark:text-zinc-400'
+              }`}
+            >
+              追加進字庫池
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => poolFileInputRef.current?.click()}
+            className="flex-1 h-[36px] px-3 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 border border-black/6 dark:border-white/10"
+          >
+            <FileUp className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64D2FF]" />
+            <span>匯入 JSON / CSV 字庫</span>
+          </button>
+        </div>
+
         <label className="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
           <div>
             <div className="text-[13.5px] font-semibold text-[#1C1C1E] dark:text-white">
-              每日開啟 App 自動補充新單字
+              每日開啟 App 自動隨機發配新單字
             </div>
             <div className="text-[11.5px] text-zinc-500 dark:text-zinc-400">
-              每天自動把新單字放進待複習佇列
+              每天從外部字庫池隨機抽取並排入 1-3-7 待複習佇列
             </div>
           </div>
           <input
@@ -192,7 +337,7 @@ export function SettingsStatsView({
 
         <div>
           <div className="text-[12px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">
-            每日每語配給量
+            每日每語隨機抽發量
           </div>
           <div className="grid grid-cols-3 gap-1.5">
             {([3, 5, 8] as const).map((quota) => (
@@ -218,10 +363,22 @@ export function SettingsStatsView({
           onClick={onClaimAllWords}
           className="w-full min-h-[48px] rounded-2xl bg-[#34C759] dark:bg-[#30D158] disabled:opacity-45 text-white font-semibold text-[14.5px] active:opacity-90"
         >
-          {remainingBankCounts.total === 0
-            ? '內建單字庫已全數領取完畢'
-            : `立即加領一組新單字（每語 +${settings.dailyNewPerLang}）`}
+          {wordBankPool.length === 0
+            ? '請先同步或匯入外部單字庫'
+            : remainingBankCounts.total === 0
+              ? '目前抽發池已全數抽發完畢'
+              : `立即隨機抽發一組（每語 +${settings.dailyNewPerLang}）`}
         </button>
+
+        {wordBankPool.length > 0 && remainingBankCounts.total === 0 && (
+          <button
+            type="button"
+            onClick={onResetDeliveredHistory}
+            className="w-full min-h-[40px] rounded-xl bg-black/5 dark:bg-white/8 text-zinc-700 dark:text-zinc-200 font-semibold text-[12.5px]"
+          >
+            重置抽發紀錄（讓未在單字庫中的詞重新參與隨機抽發）
+          </button>
+        )}
       </div>
 
       {/* Preferences */}

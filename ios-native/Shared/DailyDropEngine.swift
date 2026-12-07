@@ -63,7 +63,8 @@ public enum DailyDropEngine {
 
         var offset: Double = 0
         for lang in targetLanguages {
-            let picks = remaining.filter { $0.language == lang }.prefix(max(0, countPerLang))
+            let langPool = remaining.filter { $0.language == lang }.shuffled()
+            let picks = langPool.prefix(max(0, countPerLang))
             for item in picks {
                 addedIds.append(item.id)
                 countsByLang[lang, default: 0] += 1

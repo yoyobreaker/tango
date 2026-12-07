@@ -12,24 +12,46 @@ struct VerifyIOSCore {
     static func main() {
         let cwd = FileManager.default.currentDirectoryPath
         let bankURL = URL(fileURLWithPath: cwd).appendingPathComponent("ios-native/Shared/Resources/TrilingoWordBank.json")
+        let externalJSONURL = URL(fileURLWithPath: cwd).appendingPathComponent("public/wordbanks/trilingo-highfreq-v1.json")
         let tempStateURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("trilingo_verify_\(UUID().uuidString).json")
-        defer { try? FileManager.default.removeItem(at: tempStateURL) }
+        let tempPoolURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("trilingo_pool_\(UUID().uuidString).json")
+        defer {
+            try? FileManager.default.removeItem(at: tempStateURL)
+            try? FileManager.default.removeItem(at: tempPoolURL)
+        }
 
-        let storage = SharedStorage(stateFileURL: tempStateURL, wordBankFileURL: bankURL)
+        let storage = SharedStorage(
+            stateFileURL: tempStateURL,
+            wordBankFileURL: bankURL,
+            externalPoolFileURL: tempPoolURL
+        )
         let bundle = storage.loadWordBank()
 
-        // 1. Verify 15 seed cards + 135 daily bank items (45 FR / 45 JA / 45 EN)
+        // 1. Verify 15 seed cards + decoupled external 300-word bank (100 FR / 100 JA / 100 EN) + CSV parser
         assertTrue(bundle.seedCards.count == 15, "Expected 15 seedCards, got \(bundle.seedCards.count)")
-        assertTrue(bundle.dailyBank.count == 135, "Expected 135 dailyBank items, got \(bundle.dailyBank.count)")
-        let totals = DailyDropEngine.bankTotalsByLang(bank: bundle.dailyBank)
-        assertTrue(totals[.fr] == 45 && totals[.ja] == 45 && totals[.en] == 45, "Expected 45 per language, got \(totals)")
+        assertTrue(bundle.dailyBank.isEmpty, "Built-in dailyBank should be empty (decoupled from bundle)")
 
-        let allIds = bundle.seedCards.map(\.id) + bundle.dailyBank.map(\.id)
+        let extData = try! Data(contentsOf: externalJSONURL)
+        let parsedExt = try! ExternalWordBankLoader.parseData(extData)
+        let externalPool = parsedExt.items
+        assertTrue(externalPool.count == 300, "Expected 300 external pool items, got \(externalPool.count)")
+        let totals = DailyDropEngine.bankTotalsByLang(bank: externalPool)
+        assertTrue(totals[.fr] == 100 && totals[.ja] == 100 && totals[.en] == 100, "Expected 100 per language, got \(totals)")
+
+        let allIds = bundle.seedCards.map(\.id) + externalPool.map(\.id)
         assertTrue(Set(allIds).count == allIds.count, "Duplicate IDs detected in word bank")
         let allWordKeys = bundle.seedCards.map { "\($0.language.rawValue):\($0.word.lowercased())" }
-            + bundle.dailyBank.map { "\($0.language.rawValue):\($0.word.lowercased())" }
+            + externalPool.map { "\($0.language.rawValue):\($0.word.lowercased())" }
         assertTrue(Set(allWordKeys).count == allWordKeys.count, "Duplicate words detected in word bank")
+
+        let csvSample = "language,word,meaningZh,pos,article,gender,reading,furigana,phonetic,example,exampleZh\nen,sampleword,範例字,n.,,,,,/ˈsæm.pəl/,This is a sample.,這是一個範例。"
+        let parsedCSV = try! ExternalWordBankLoader.parseData(Data(csvSample.utf8), fallbackName: "CSV測試")
+        assertTrue(parsedCSV.items.count == 1 && parsedCSV.items[0].word == "sampleword", "CSV external parser failed")
+
+        storage.saveExternalPool(externalPool)
+        assertTrue(storage.loadExternalPool().count == 300, "External pool persistence roundtrip failed")
 
         // 2. Verify strict 1-3-7 + mastered periodic return SRS (1 -> 3 -> 7 -> 14 -> 21)
         let fresh = SRSData()
@@ -87,11 +109,25 @@ struct VerifyIOSCore {
         assertTrue(drop2.state.cards.count == 33, "Day 2 should have 24 + 9 = 33 cards, got \(drop2.state.cards.count)")
         assertTrue(drop2.droppedCounts?[.fr] == 3 && drop2.droppedCounts?[.ja] == 3 && drop2.droppedCounts?[.en] == 3, "Day 2 counts mismatch")
 
+        // 3b. Verify random daily drop order varies across independent draws
+        var orderSet: Set<[String]> = []
+        for _ in 0..<8 {
+            let draw = DailyDropEngine.pullDailyWords(
+                cards: bundle.seedCards,
+                deliveredIds: [],
+                bank: externalPool,
+                countPerLang: 3,
+                targetLanguages: [.en]
+            )
+            orderSet.insert(draw.addedIds)
+        }
+        assertTrue(orderSet.count > 1, "Daily drop from external pool should be randomized")
+
         // 4. Verify upcoming notification batch preview & speechText safeguard
         let upcoming = DailyDropEngine.previewUpcomingDailyBatch(
             cards: drop2.state.cards,
             deliveredIds: drop2.state.dailyDrop.deliveredIds,
-            bank: bundle.dailyBank,
+            bank: externalPool,
             countPerLang: 3,
             dayOffset: 0
         )
@@ -130,12 +166,16 @@ struct VerifyIOSCore {
                 deliveredIds: ["bank-en-pragmatic", "bank-en-ubiquitous", "bank-en-candid"]
             )
         )
-        let migrateStorage = SharedStorage(stateFileURL: migrateStateURL, wordBankFileURL: bankURL)
+        let migrateStorage = SharedStorage(
+            stateFileURL: migrateStateURL,
+            wordBankFileURL: bankURL,
+            externalPoolFileURL: tempPoolURL
+        )
         migrateStorage.saveState(v1State)
 
         let migrated = migrateStorage.loadState()
         let migratedIds = Set(migrated.cards.map(\.id))
-        assertTrue(migrated.version == 2, "Expected migrated version 2, got \(migrated.version)")
+        assertTrue(migrated.version == 3, "Expected migrated version 3, got \(migrated.version)")
         assertTrue(migrated.cards.count == 10, "Expected 10 migrated cards, got \(migrated.cards.count)")
         assertTrue(migratedIds.contains("fr-soleil"), "FR card should be preserved")
         assertTrue(migratedIds.contains("en-custom-1"), "Custom EN card should be preserved")
@@ -145,7 +185,7 @@ struct VerifyIOSCore {
         for newSeedId in ["en-schedule", "en-average", "en-receipt", "en-equation", "en-remind"] {
             assertTrue(migratedIds.contains(newSeedId), "New EN seed \(newSeedId) should be present")
         }
-        let replacementBankCards = migrated.cards.filter { $0.id.hasPrefix("bank-en-") }
+        let replacementBankCards = migrated.cards.filter { $0.id.hasPrefix("ext-en-") }
         assertTrue(replacementBankCards.count == 3, "Expected 3 replacement EN bank cards, got \(replacementBankCards.count)")
 
         // 7. Verify QuizEngine stage breakdown, distractor fallback, mastered recall injection & applyQuizResult
@@ -165,7 +205,7 @@ struct VerifyIOSCore {
         let fallbackQuestions = QuizEngine.buildQuestions(
             languageCards: smallSet,
             language: .en,
-            bank: bundle.dailyBank,
+            bank: externalPool,
             mode: .wordToZh,
             scope: .strictDue,
             maxQuestions: 10,
@@ -178,7 +218,7 @@ struct VerifyIOSCore {
         let mixedQuestions = QuizEngine.buildQuestions(
             languageCards: quizPool,
             language: .en,
-            bank: bundle.dailyBank,
+            bank: externalPool,
             mode: .zhToWord,
             scope: .mixedRecall,
             maxQuestions: 5,
@@ -193,6 +233,6 @@ struct VerifyIOSCore {
         let wrongMastered = SRSEngine.applyQuizResult(quizPool[4].srs, isCorrect: false, wasDue: false, nowMs: baseNow)
         assertTrue(wrongMastered.scheduleChanged && wrongMastered.nextSrs.intervalDays == 0 && wrongMastered.nextSrs.repetitions == 0, "Wrong answer must reset mastered card to 0")
 
-        print("PASS: All Swift core models, strict 1-3-7 SRS, QuizEngine, 150-word bank, auto daily drop, JSON roundtrip, and v1->v2 migration verified!")
+        print("PASS: All Swift core models, strict 1-3-7 SRS, QuizEngine, 300-word external pool, random daily drop, JSON/CSV roundtrip, and v1->v3 migration verified!")
     }
 }

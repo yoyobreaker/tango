@@ -171,7 +171,7 @@ export function getCSVTemplate(): string {
   return `\uFEFF${sampleRows.join('\r\n')}`;
 }
 
-function parseCSVRows(text: string): string[][] {
+export function parseCSVRows(text: string): string[][] {
   const clean = text.replace(/^\uFEFF/, '');
   const rows: string[][] = [];
   let row: string[] = [];

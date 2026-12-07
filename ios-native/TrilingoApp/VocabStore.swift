@@ -12,25 +12,33 @@ enum AppTab: Int, Hashable {
 @MainActor
 final class VocabStore: ObservableObject {
     @Published var state: PersistedState
+    @Published var externalPool: [DailyBankItem]
     @Published var activeTab: AppTab = .study
     @Published var isFlipped = false
     @Published var isPracticeMode = false
     @Published var practiceIndex = 0
     @Published var dropToast: String? = nil
+    @Published var isSyncingWordBank = false
+    @Published var wordBankSyncMessage: String? = nil
 
     private let storage = SharedStorage.shared
     private var toastDismissTask: Task<Void, Never>?
 
     init() {
+        let pool = storage.loadExternalPool()
+        self.externalPool = pool
         let loaded = storage.loadAndAutoDropIfNeeded()
         self.state = loaded.state
         if let counts = loaded.droppedCounts {
             showToast(
-                "今日新單字已送達：FR +\(counts[.fr] ?? 0) · JA +\(counts[.ja] ?? 0) · EN +\(counts[.en] ?? 0)"
+                "今日隨機新單字已送達：FR +\(counts[.fr] ?? 0) · JA +\(counts[.ja] ?? 0) · EN +\(counts[.en] ?? 0)"
             )
             WidgetCenter.shared.reloadAllTimelines()
         }
         Task {
+            if pool.isEmpty {
+                await syncExternalWordBank(silent: true)
+            }
             await NotificationManager.shared.refreshAuthorizationStatus()
             await syncNotifications()
         }
@@ -48,7 +56,7 @@ final class VocabStore: ObservableObject {
         DailyDropEngine.remainingBankCounts(
             cards: state.cards,
             deliveredIds: state.dailyDrop.deliveredIds,
-            bank: wordBank.dailyBank
+            bank: externalPool
         )
     }
 
@@ -57,7 +65,7 @@ final class VocabStore: ObservableObject {
     }
 
     var bankTotalsByLang: [Language: Int] {
-        DailyDropEngine.bankTotalsByLang(bank: wordBank.dailyBank)
+        DailyDropEngine.bankTotalsByLang(bank: externalPool)
     }
 
     var dueCountsByLanguage: [Language: Int] {
@@ -107,15 +115,80 @@ final class VocabStore: ObservableObject {
     }
 
     func refreshOnForeground() {
+        externalPool = storage.loadExternalPool()
         let result = storage.loadAndAutoDropIfNeeded()
         state = result.state
         if let counts = result.droppedCounts {
             showToast(
-                "今日新單字已送達：FR +\(counts[.fr] ?? 0) · JA +\(counts[.ja] ?? 0) · EN +\(counts[.en] ?? 0)"
+                "今日隨機新單字已送達：FR +\(counts[.fr] ?? 0) · JA +\(counts[.ja] ?? 0) · EN +\(counts[.en] ?? 0)"
             )
             WidgetCenter.shared.reloadAllTimelines()
             Task { await syncNotifications() }
+        } else if externalPool.isEmpty {
+            Task { await syncExternalWordBank(silent: true) }
         }
+    }
+
+    func syncExternalWordBank(customURL: String? = nil, silent: Bool = false) async {
+        let targetUrl = (customURL ?? state.settings.wordBankUrl).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !targetUrl.isEmpty else {
+            wordBankSyncMessage = "請輸入有效的單字庫網址"
+            return
+        }
+
+        isSyncingWordBank = true
+        wordBankSyncMessage = nil
+        defer { isSyncingWordBank = false }
+
+        do {
+            let result = try await ExternalWordBankLoader.fetchRemote(urlString: targetUrl)
+            storage.saveExternalPool(result.items)
+            externalPool = result.items
+            state.settings.wordBankUrl = targetUrl
+            state.settings.wordBankName = result.name
+            storage.saveState(state)
+
+            let dropResult = storage.loadAndAutoDropIfNeeded()
+            state = dropResult.state
+            WidgetCenter.shared.reloadAllTimelines()
+            await syncNotifications()
+
+            wordBankSyncMessage = "已同步「\(result.name)」共 \(result.items.count) 字"
+            if !silent {
+                showToast(wordBankSyncMessage!)
+            }
+        } catch {
+            let msg = error.localizedDescription
+            wordBankSyncMessage = msg
+            if !silent {
+                showToast(msg)
+            }
+        }
+    }
+
+    func importExternalPoolData(_ data: Data, filename: String, replace: Bool) {
+        let fallbackName = filename.replacingOccurrences(of: #"\.[^.]+$"#, with: "", options: .regularExpression)
+        do {
+            let parsed = try ExternalWordBankLoader.parseData(data, fallbackName: fallbackName.isEmpty ? "自訂外部單字庫" : fallbackName)
+            let merged = ExternalWordBankLoader.mergePools(existing: externalPool, incoming: parsed.items, replace: replace)
+            storage.saveExternalPool(merged)
+            externalPool = merged
+            state.settings.wordBankName = replace ? parsed.name : "\(state.settings.wordBankName) + \(parsed.name)"
+            persistAndReloadWidget()
+            wordBankSyncMessage = "已\(replace ? "載入" : "追加")「\(parsed.name)」\(parsed.items.count) 字（池共 \(merged.count) 字）"
+            showToast(wordBankSyncMessage!)
+            Task { await syncNotifications() }
+        } catch {
+            wordBankSyncMessage = error.localizedDescription
+            showToast(error.localizedDescription)
+        }
+    }
+
+    func resetDeliveredHistory() {
+        state.dailyDrop.lastDropDate = nil
+        state.dailyDrop.deliveredIds = []
+        persistAndReloadWidget()
+        showToast("已重置抽發紀錄，池中未背單字可再次隨機抽發")
     }
 
     func selectLanguage(_ lang: Language) {
@@ -198,17 +271,21 @@ final class VocabStore: ObservableObject {
     }
 
     func claimBonusWords(targetLanguage: Language? = nil) {
+        guard !externalPool.isEmpty else {
+            showToast("尚未載入外部單字庫，請先在「設定」同步網址或匯入字庫")
+            return
+        }
         let langs = targetLanguage.map { [$0] } ?? [.fr, .ja, .en]
         let result = DailyDropEngine.pullDailyWords(
             cards: state.cards,
             deliveredIds: state.dailyDrop.deliveredIds,
-            bank: wordBank.dailyBank,
+            bank: externalPool,
             countPerLang: state.settings.dailyNewPerLang,
             targetLanguages: langs
         )
 
         guard !result.addedCards.isEmpty else {
-            showToast("內建生活單字庫已全數領取完畢！")
+            showToast("目前外部抽發池已全數抽發完畢！")
             return
         }
 
@@ -219,10 +296,10 @@ final class VocabStore: ObservableObject {
         }
 
         if let lang = targetLanguage {
-            showToast("已補充 \(lang.shortLabel) +\(result.countsByLang[lang] ?? 0) 個生活新單字")
+            showToast("已隨機抽發 \(lang.shortLabel) +\(result.countsByLang[lang] ?? 0) 個新單字")
         } else {
             showToast(
-                "已加領新單字：FR +\(result.countsByLang[.fr] ?? 0) · JA +\(result.countsByLang[.ja] ?? 0) · EN +\(result.countsByLang[.en] ?? 0)"
+                "已隨機抽發新單字：FR +\(result.countsByLang[.fr] ?? 0) · JA +\(result.countsByLang[.ja] ?? 0) · EN +\(result.countsByLang[.en] ?? 0)"
             )
         }
 
@@ -319,7 +396,7 @@ final class VocabStore: ObservableObject {
     func syncNotifications() async {
         await NotificationManager.shared.rescheduleUpcomingDailyNotifications(
             state: state,
-            bank: wordBank.dailyBank
+            bank: externalPool
         )
     }
 

@@ -1,4 +1,4 @@
-import { DAILY_WORD_BANK } from '../data/dailyWordBank';
+import { DEFAULT_REMOTE_WORD_BANK_URL } from '../data/dailyWordBank';
 import { createSeedCards } from '../data/seedData';
 import type {
   AppSettings,
@@ -6,10 +6,9 @@ import type {
   Language,
   PersistedState,
 } from '../types/vocab';
-import { pullDailyWords } from './dailyDrop';
 
 const STORAGE_KEY = 'trilingo_se3_state_v1';
-const CURRENT_STATE_VERSION = 2;
+const CURRENT_STATE_VERSION = 3;
 const LEGACY_EN_SEED_IDS = new Set([
   'en-resilient',
   'en-ephemeral',
@@ -28,6 +27,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   preferOnlineAudio: true,
   autoDailyDrop: true,
   dailyNewPerLang: 3,
+  wordBankUrl: DEFAULT_REMOTE_WORD_BANK_URL,
+  wordBankName: 'GitHub 外部高頻單字庫',
 };
 
 export function getLocalDateKey(date = new Date()): string {
@@ -47,42 +48,32 @@ export function getInitialState(): PersistedState {
       lastDropDate: null,
       deliveredIds: [],
     },
+    wordBankPool: [],
+    wordBankSyncedAt: null,
   };
 }
 
-function migrateV1ToV2(state: PersistedState): PersistedState {
-  const currentEnBankIds = new Set(
-    DAILY_WORD_BANK.filter((item) => item.language === 'en').map((item) => item.id)
-  );
+function migrateToCurrentVersion(state: PersistedState, fromVersion: number): PersistedState {
+  let nextCards = state.cards;
+  let nextDeliveredIds = state.dailyDrop.deliveredIds;
 
-  const isLegacyEnBankCard = (id: string) =>
-    id.startsWith('bank-en-') && !currentEnBankIds.has(id);
+  if (fromVersion < 2) {
+    const isLegacyEnBankCard = (id: string) => id.startsWith('bank-en-');
+    nextCards = nextCards.filter(
+      (card) => !LEGACY_EN_SEED_IDS.has(card.id) && !isLegacyEnBankCard(card.id)
+    );
+    nextDeliveredIds = nextDeliveredIds.filter((id) => !isLegacyEnBankCard(id));
 
-  const replacedBankCount = state.cards.filter((card) => isLegacyEnBankCard(card.id)).length;
-
-  let nextCards = state.cards.filter(
-    (card) => !LEGACY_EN_SEED_IDS.has(card.id) && !isLegacyEnBankCard(card.id)
-  );
-  let nextDeliveredIds = state.dailyDrop.deliveredIds.filter((id) => !isLegacyEnBankCard(id));
-
-  const existingEnWords = new Set(
-    nextCards
-      .filter((c) => c.language === 'en')
-      .map((c) => c.word.trim().toLowerCase())
-  );
-
-  const newEnSeeds = createSeedCards().filter(
-    (c) => c.language === 'en' && !existingEnWords.has(c.word.trim().toLowerCase())
-  );
-  if (newEnSeeds.length > 0) {
-    nextCards = [...nextCards, ...newEnSeeds];
-  }
-
-  if (replacedBankCount > 0) {
-    const pulled = pullDailyWords(nextCards, nextDeliveredIds, replacedBankCount, 'en');
-    if (pulled.addedCards.length > 0) {
-      nextCards = [...nextCards, ...pulled.addedCards];
-      nextDeliveredIds = [...nextDeliveredIds, ...pulled.addedIds];
+    const existingEnWords = new Set(
+      nextCards
+        .filter((c) => c.language === 'en')
+        .map((c) => c.word.trim().toLowerCase())
+    );
+    const newEnSeeds = createSeedCards().filter(
+      (c) => c.language === 'en' && !existingEnWords.has(c.word.trim().toLowerCase())
+    );
+    if (newEnSeeds.length > 0) {
+      nextCards = [...nextCards, ...newEnSeeds];
     }
   }
 
@@ -90,10 +81,18 @@ function migrateV1ToV2(state: PersistedState): PersistedState {
     ...state,
     version: CURRENT_STATE_VERSION,
     cards: nextCards,
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...state.settings,
+      wordBankUrl: state.settings.wordBankUrl?.trim() || DEFAULT_REMOTE_WORD_BANK_URL,
+      wordBankName: state.settings.wordBankName?.trim() || DEFAULT_SETTINGS.wordBankName,
+    },
     dailyDrop: {
       ...state.dailyDrop,
       deliveredIds: nextDeliveredIds,
     },
+    wordBankPool: Array.isArray(state.wordBankPool) ? state.wordBankPool : [],
+    wordBankSyncedAt: typeof state.wordBankSyncedAt === 'number' ? state.wordBankSyncedAt : null,
   };
 }
 
@@ -129,8 +128,12 @@ export function loadPersistedState(): PersistedState {
           ? parsed.dailyDrop.deliveredIds
           : [],
       },
+      wordBankPool: Array.isArray(parsed.wordBankPool) ? parsed.wordBankPool : [],
+      wordBankSyncedAt: typeof parsed.wordBankSyncedAt === 'number' ? parsed.wordBankSyncedAt : null,
     };
-    return parsedVersion < CURRENT_STATE_VERSION ? migrateV1ToV2(hydrated) : hydrated;
+    return parsedVersion < CURRENT_STATE_VERSION
+      ? migrateToCurrentVersion(hydrated, parsedVersion)
+      : hydrated;
   } catch {
     return getInitialState();
   }

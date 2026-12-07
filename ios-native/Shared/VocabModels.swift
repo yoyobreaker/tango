@@ -4,6 +4,8 @@ public enum AppConfig {
     public static let appGroupID = "group.com.trilingo.se3"
     public static let urlScheme = "trilingo"
     public static let stateFilename = "trilingo_state_v1.json"
+    public static let externalPoolFilename = "trilingo_external_pool_v1.json"
+    public static let defaultWordBankURL = "https://raw.githubusercontent.com/yoyobreaker/tango/main/public/wordbanks/trilingo-highfreq-v1.json"
 }
 
 public enum Language: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -260,12 +262,65 @@ public struct DailyBankItem: Codable, Identifiable, Equatable, Sendable {
     public var reading: String?
     public var furigana: String?
     public var phonetic: String?
+
+    public init(
+        id: String,
+        language: Language,
+        word: String,
+        meaningZh: String,
+        pos: String = "",
+        example: String = "",
+        exampleZh: String = "",
+        article: String? = nil,
+        gender: FrenchGender? = nil,
+        reading: String? = nil,
+        furigana: String? = nil,
+        phonetic: String? = nil
+    ) {
+        self.id = id
+        self.language = language
+        self.word = word
+        self.meaningZh = meaningZh
+        self.pos = pos
+        self.example = example
+        self.exampleZh = exampleZh
+        self.article = article
+        self.gender = gender
+        self.reading = reading
+        self.furigana = furigana
+        self.phonetic = phonetic
+    }
+}
+
+public struct ExternalWordBankEnvelope: Codable, Sendable {
+    public var name: String?
+    public var version: Int?
+    public var items: [DailyBankItem]
+
+    public init(name: String? = nil, version: Int? = nil, items: [DailyBankItem]) {
+        self.name = name
+        self.version = version
+        self.items = items
+    }
 }
 
 public struct WordBankBundle: Codable, Sendable {
     public var version: Int
+    public var defaultWordBankUrl: String?
     public var seedCards: [VocabCard]
     public var dailyBank: [DailyBankItem]
+
+    public init(
+        version: Int,
+        defaultWordBankUrl: String? = nil,
+        seedCards: [VocabCard],
+        dailyBank: [DailyBankItem] = []
+    ) {
+        self.version = version
+        self.defaultWordBankUrl = defaultWordBankUrl
+        self.seedCards = seedCards
+        self.dailyBank = dailyBank
+    }
 }
 
 public struct AppSettings: Codable, Equatable, Sendable {
@@ -280,6 +335,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var dailyNotifyEnabled: Bool
     public var dailyNotifyHour: Int
     public var dailyNotifyMinute: Int
+    public var wordBankUrl: String
+    public var wordBankName: String
 
     public init(
         theme: ThemeMode = .system,
@@ -292,7 +349,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
         dailyNewPerLang: Int = 3,
         dailyNotifyEnabled: Bool = true,
         dailyNotifyHour: Int = 8,
-        dailyNotifyMinute: Int = 0
+        dailyNotifyMinute: Int = 0,
+        wordBankUrl: String = AppConfig.defaultWordBankURL,
+        wordBankName: String = "GitHub 外部高頻單字庫"
     ) {
         self.theme = theme
         self.showJaFurigana = showJaFurigana
@@ -305,6 +364,32 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.dailyNotifyEnabled = dailyNotifyEnabled
         self.dailyNotifyHour = dailyNotifyHour
         self.dailyNotifyMinute = dailyNotifyMinute
+        self.wordBankUrl = wordBankUrl
+        self.wordBankName = wordBankName
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case theme, showJaFurigana, speechRate, autoSpeak, activeLanguage
+        case preferredVoices, autoDailyDrop, dailyNewPerLang
+        case dailyNotifyEnabled, dailyNotifyHour, dailyNotifyMinute
+        case wordBankUrl, wordBankName
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.theme = try c.decodeIfPresent(ThemeMode.self, forKey: .theme) ?? .system
+        self.showJaFurigana = try c.decodeIfPresent(Bool.self, forKey: .showJaFurigana) ?? true
+        self.speechRate = try c.decodeIfPresent(Double.self, forKey: .speechRate) ?? 1.0
+        self.autoSpeak = try c.decodeIfPresent(Bool.self, forKey: .autoSpeak) ?? false
+        self.activeLanguage = try c.decodeIfPresent(Language.self, forKey: .activeLanguage) ?? .fr
+        self.preferredVoices = try c.decodeIfPresent([String: String].self, forKey: .preferredVoices) ?? ["en": "", "ja": "", "fr": ""]
+        self.autoDailyDrop = try c.decodeIfPresent(Bool.self, forKey: .autoDailyDrop) ?? true
+        self.dailyNewPerLang = try c.decodeIfPresent(Int.self, forKey: .dailyNewPerLang) ?? 3
+        self.dailyNotifyEnabled = try c.decodeIfPresent(Bool.self, forKey: .dailyNotifyEnabled) ?? true
+        self.dailyNotifyHour = try c.decodeIfPresent(Int.self, forKey: .dailyNotifyHour) ?? 8
+        self.dailyNotifyMinute = try c.decodeIfPresent(Int.self, forKey: .dailyNotifyMinute) ?? 0
+        self.wordBankUrl = try c.decodeIfPresent(String.self, forKey: .wordBankUrl) ?? AppConfig.defaultWordBankURL
+        self.wordBankName = try c.decodeIfPresent(String.self, forKey: .wordBankName) ?? "GitHub 外部高頻單字庫"
     }
 }
 

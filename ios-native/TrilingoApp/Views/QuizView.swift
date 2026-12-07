@@ -214,7 +214,7 @@ struct QuizView: View {
                     Button {
                         store.claimBonusWords(targetLanguage: store.activeLanguage)
                     } label: {
-                        Label("領取下一批 \(batch) 個新單字（庫存 \(remaining)）", systemImage: "sparkles")
+                        Label("從外部字庫隨機抽發 \(batch) 字（可抽 \(remaining)）", systemImage: "sparkles")
                             .font(.system(size: 14.5, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .background(Color.green)
@@ -538,7 +538,7 @@ struct QuizView: View {
         let built = QuizEngine.buildQuestions(
             languageCards: store.languageCards,
             language: store.activeLanguage,
-            bank: store.wordBank.dailyBank,
+            bank: store.externalPool,
             mode: mode,
             scope: scope,
             maxQuestions: 10,

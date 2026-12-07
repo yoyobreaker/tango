@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { createSeedCards } from '../src/data/seedData.ts';
-import { DAILY_WORD_BANK } from '../src/data/dailyWordBank.ts';
+import { DEFAULT_REMOTE_WORD_BANK_URL } from '../src/data/dailyWordBank.ts';
 
 const root = process.cwd();
 const sharedResourcesDir = path.join(root, 'ios-native/Shared/Resources');
@@ -14,23 +14,20 @@ fs.mkdirSync(sharedResourcesDir, { recursive: true });
 fs.mkdirSync(appIconDir, { recursive: true });
 fs.mkdirSync(accentDir, { recursive: true });
 
-// 1. Export TrilingoWordBank.json
+// 1. Export TrilingoWordBank.json (seed cards + default external word bank URL; no hardcoded pool)
 const seedCards = createSeedCards(0);
 const bundle = {
-  version: 2,
+  version: 3,
+  defaultWordBankUrl: DEFAULT_REMOTE_WORD_BANK_URL,
   seedCards,
-  dailyBank: DAILY_WORD_BANK,
+  dailyBank: [],
 };
 
 const jsonPath = path.join(sharedResourcesDir, 'TrilingoWordBank.json');
 fs.writeFileSync(jsonPath, JSON.stringify(bundle, null, 2), 'utf8');
 
-const countsByLang = { fr: 0, ja: 0, en: 0 };
-for (const item of DAILY_WORD_BANK) {
-  countsByLang[item.language] += 1;
-}
 console.log(
-  `Exported TrilingoWordBank.json: ${seedCards.length} seedCards, ${DAILY_WORD_BANK.length} dailyBank (FR=${countsByLang.fr}, JA=${countsByLang.ja}, EN=${countsByLang.en})`
+  `Exported TrilingoWordBank.json: ${seedCards.length} seedCards, externalUrl=${DEFAULT_REMOTE_WORD_BANK_URL}`
 );
 
 // 2. Write Assets.xcassets Contents.json files

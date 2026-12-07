@@ -104,7 +104,7 @@ export function StudyView({
             >
               <Sparkles className="w-4 h-4" />
               <span>
-                領取下一批 {Math.min(dailyNewPerLang, remainingForActiveLang)} 個新單字（庫存 {remainingForActiveLang}）
+                從外部字庫隨機抽發 {Math.min(dailyNewPerLang, remainingForActiveLang)} 字（可抽 {remainingForActiveLang}）
               </span>
             </button>
           )}

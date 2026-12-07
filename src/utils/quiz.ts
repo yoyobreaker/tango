@@ -1,5 +1,4 @@
-import { DAILY_WORD_BANK } from '../data/dailyWordBank';
-import type { Language, VocabCard } from '../types/vocab';
+import type { ExternalWordItem, Language, VocabCard } from '../types/vocab';
 import { formatFrenchDisplayWord } from './speech';
 import {
   getCardStatus,
@@ -142,7 +141,8 @@ function buildOptionsForCard(
   target: VocabCard,
   languageCards: VocabCard[],
   language: Language,
-  mode: QuizMode
+  mode: QuizMode,
+  pool: ExternalWordItem[]
 ): QuizOption[] {
   const targetWordKey = target.word.trim().toLowerCase();
   const targetZhKey = target.meaningZh.trim().toLowerCase();
@@ -163,7 +163,7 @@ function buildOptionsForCard(
   }
 
   if (distractors.length < 3) {
-    const bankPool = shuffleArray(DAILY_WORD_BANK.filter((item) => item.language === language));
+    const bankPool = shuffleArray(pool.filter((item) => item.language === language));
     for (const item of bankPool) {
       if (distractors.length >= 3) break;
       const wk = item.word.trim().toLowerCase();
@@ -190,7 +190,8 @@ export function buildQuizQuestions(
   scope: QuizScope,
   maxQuestions = 10,
   now = Date.now(),
-  forcedCards?: VocabCard[]
+  forcedCards?: VocabCard[],
+  pool: ExternalWordItem[] = []
 ): QuizQuestion[] {
   if (languageCards.length === 0) return [];
 
@@ -248,7 +249,7 @@ export function buildQuizQuestions(
       card,
       wasDue,
       isMasteredRecall,
-      options: buildOptionsForCard(card, languageCards, language, mode),
+      options: buildOptionsForCard(card, languageCards, language, mode, pool),
     };
   });
 }

@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import UniformTypeIdentifiers
 import WidgetKit
 
 struct SettingsStatsView: View {
@@ -8,6 +9,9 @@ struct SettingsStatsView: View {
 
     @State private var confirmReset = false
     @State private var notifyFeedback: String? = nil
+    @State private var wordBankUrlInput = ""
+    @State private var isImportingPool = false
+    @State private var importPoolReplace = true
 
     private var notifyTimeBinding: Binding<Date> {
         Binding(
@@ -97,7 +101,7 @@ struct SettingsStatsView: View {
                     Text("常駐鎖定螢幕 & 推播")
                 }
 
-                // 2. Daily Automatic Word Drip
+                // 2. External Word Bank Random Dispatch
                 Section {
                     let todayKey = DailyDropEngine.getLocalDateKey()
                     let droppedToday = store.state.dailyDrop.lastDropDate == todayKey
@@ -114,6 +118,23 @@ struct SettingsStatsView: View {
                             .clipShape(Capsule())
                     }
 
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("來源：\(store.state.settings.wordBankName)")
+                                .font(.system(size: 13, weight: .semibold))
+                                .lineLimit(1)
+                            Spacer()
+                            Text("共 \(store.externalPool.count) 字")
+                                .font(.system(size: 12))
+                                .foregroundColor(.secondary)
+                        }
+                        if let msg = store.wordBankSyncMessage {
+                            Text(msg)
+                                .font(.system(size: 11.5))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+
                     ForEach([Language.fr, .ja, .en]) { lang in
                         let rem = store.remainingBankCounts[lang] ?? 0
                         let total = store.bankTotalsByLang[lang] ?? 0
@@ -127,18 +148,70 @@ struct SettingsStatsView: View {
                                 .background(Color.primary.opacity(0.06))
                                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                             Spacer()
-                            Text("剩餘 \(rem)/\(total)")
-                                .font(.system(size: 13))
+                            Text("可隨機抽 \(rem)（池 \(total)）")
+                                .font(.system(size: 12.5))
                                 .foregroundColor(.secondary)
                         }
                     }
 
-                    Toggle("每日自動補充新單字", isOn: Binding(
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("外部字庫網址 (JSON / CSV)")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundColor(.secondary)
+                            Spacer()
+                            Button("恢復預設 GitHub") {
+                                wordBankUrlInput = AppConfig.defaultWordBankURL
+                                Task { await store.syncExternalWordBank(customURL: AppConfig.defaultWordBankURL) }
+                            }
+                            .font(.system(size: 12, weight: .semibold))
+                        }
+
+                        HStack(spacing: 8) {
+                            TextField("https://.../wordbank.json", text: $wordBankUrlInput)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .font(.system(size: 12.5))
+                                .textFieldStyle(.roundedBorder)
+
+                            Button {
+                                Task { await store.syncExternalWordBank(customURL: wordBankUrlInput) }
+                            } label: {
+                                if store.isSyncingWordBank {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                } else {
+                                    Text("同步")
+                                        .font(.system(size: 13, weight: .semibold))
+                                }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(store.isSyncingWordBank)
+                        }
+                    }
+
+                    HStack(spacing: 8) {
+                        Picker("匯入模式", selection: $importPoolReplace) {
+                            Text("取代抽發池").tag(true)
+                            Text("追加進抽發池").tag(false)
+                        }
+                        .pickerStyle(.segmented)
+
+                        Button {
+                            isImportingPool = true
+                        } label: {
+                            Label("匯入檔案", systemImage: "doc.badge.plus")
+                                .font(.system(size: 12.5, weight: .semibold))
+                        }
+                        .buttonStyle(.bordered)
+                    }
+
+                    Toggle("每日自動隨機發配新單字", isOn: Binding(
                         get: { store.state.settings.autoDailyDrop },
                         set: { val in store.updateSettings { $0.autoDailyDrop = val } }
                     ))
 
-                    Picker("每日每語配給量", selection: Binding(
+                    Picker("每日每語隨機抽發量", selection: Binding(
                         get: { store.state.settings.dailyNewPerLang },
                         set: { val in store.updateSettings { $0.dailyNewPerLang = val } }
                     )) {
@@ -152,9 +225,11 @@ struct SettingsStatsView: View {
                         store.claimBonusWords(targetLanguage: nil)
                     } label: {
                         Text(
-                            store.remainingTotalBankCount == 0
-                            ? "內建單字庫已全數領取完畢"
-                            : "立即加領一組新單字（每語 +\(store.state.settings.dailyNewPerLang)）"
+                            store.externalPool.isEmpty
+                            ? "請先同步或匯入外部單字庫"
+                            : store.remainingTotalBankCount == 0
+                              ? "目前抽發池已全數抽發完畢"
+                              : "立即隨機抽發一組（每語 +\(store.state.settings.dailyNewPerLang)）"
                         )
                         .font(.system(size: 14.5, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -164,8 +239,15 @@ struct SettingsStatsView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(store.remainingTotalBankCount == 0)
+
+                    if !store.externalPool.isEmpty && store.remainingTotalBankCount == 0 {
+                        Button("重置抽發紀錄（重新參與隨機抽發）") {
+                            store.resetDeliveredHistory()
+                        }
+                        .font(.system(size: 13, weight: .semibold))
+                    }
                 } header: {
-                    Text("每日固定新單字配給")
+                    Text("外部單字庫隨機發配")
                 }
 
                 // 3. Study Statistics
@@ -289,6 +371,23 @@ struct SettingsStatsView: View {
             }
             .navigationTitle("設定與統計")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                if wordBankUrlInput.isEmpty {
+                    wordBankUrlInput = store.state.settings.wordBankUrl
+                }
+            }
+            .fileImporter(
+                isPresented: $isImportingPool,
+                allowedContentTypes: [.json, .commaSeparatedText]
+            ) { result in
+                if case .success(let url) = result,
+                   url.startAccessingSecurityScopedResource() {
+                    defer { url.stopAccessingSecurityScopedResource() }
+                    if let data = try? Data(contentsOf: url) {
+                        store.importExternalPoolData(data, filename: url.lastPathComponent, replace: importPoolReplace)
+                    }
+                }
+            }
             .confirmationDialog(
                 "確定要清除目前單字與學習紀錄並還原預設範例資料嗎？",
                 isPresented: $confirmReset,

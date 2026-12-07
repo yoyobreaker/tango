@@ -27,6 +27,11 @@ import {
   loadPersistedState,
   savePersistedState,
 } from './utils/storage';
+import {
+  fetchExternalWordBank,
+  mergeWordBankPools,
+  parseExternalWordBankText,
+} from './utils/wordBankSource';
 
 export function App() {
   const [state, setState] = useState<PersistedState>(() => loadPersistedState());
@@ -41,6 +46,8 @@ export function App() {
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
   const [isLockModalOpen, setIsLockModalOpen] = useState(false);
   const [dropToast, setDropToast] = useState<string | null>(null);
+  const [isSyncingWordBank, setIsSyncingWordBank] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const lastToastedDropRef = useRef<string | null>(null);
 
   const [systemPrefersDark, setSystemPrefersDark] = useState(() =>
@@ -77,20 +84,30 @@ export function App() {
   }, [state]);
 
   const remainingBankCounts = useMemo(
-    () => getRemainingBankCounts(state.cards, state.dailyDrop.deliveredIds),
-    [state.cards, state.dailyDrop.deliveredIds]
+    () =>
+      getRemainingBankCounts(
+        state.cards,
+        state.dailyDrop.deliveredIds,
+        state.wordBankPool
+      ),
+    [state.cards, state.dailyDrop.deliveredIds, state.wordBankPool]
   );
 
-  // Automatic daily word delivery (on open & across midnight)
+  // Automatic daily random word delivery (on open & across midnight)
   const runAutoDailyDrop = useCallback(() => {
     const todayKey = getLocalDateKey();
     setState((prev) => {
-      if (!prev.settings.autoDailyDrop || prev.dailyDrop.lastDropDate === todayKey) {
+      if (
+        !prev.settings.autoDailyDrop ||
+        prev.dailyDrop.lastDropDate === todayKey ||
+        prev.wordBankPool.length === 0
+      ) {
         return prev;
       }
       const { addedCards, addedIds, countsByLang } = pullDailyWords(
         prev.cards,
         prev.dailyDrop.deliveredIds,
+        prev.wordBankPool,
         prev.settings.dailyNewPerLang,
         'all'
       );
@@ -106,7 +123,7 @@ export function App() {
       if (lastToastedDropRef.current !== todayKey) {
         lastToastedDropRef.current = todayKey;
         setDropToast(
-          `今日新單字已送達：FR +${countsByLang.fr} · JA +${countsByLang.ja} · EN +${countsByLang.en}`
+          `今日隨機新單字已送達：FR +${countsByLang.fr} · JA +${countsByLang.ja} · EN +${countsByLang.en}`
         );
       }
       return {
@@ -119,6 +136,100 @@ export function App() {
       };
     });
   }, []);
+
+  const handleSyncWordBank = useCallback(
+    async (urlOverride?: string, opts?: { silent?: boolean }) => {
+      const targetUrl = (urlOverride ?? state.settings.wordBankUrl).trim();
+      if (!targetUrl) {
+        setSyncError('請輸入有效的單字庫網址。');
+        return;
+      }
+      setIsSyncingWordBank(true);
+      setSyncError(null);
+      try {
+        const result = await fetchExternalWordBank(targetUrl);
+        const now = Date.now();
+        setState((prev) => ({
+          ...prev,
+          settings: {
+            ...prev.settings,
+            wordBankUrl: targetUrl,
+            wordBankName: result.name,
+          },
+          wordBankPool: result.items,
+          wordBankSyncedAt: now,
+        }));
+        if (!opts?.silent) {
+          setDropToast(
+            `已同步「${result.name}」共 ${result.items.length} 字${result.usedFallback ? '（本地備援）' : ''}`
+          );
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '同步失敗';
+        setSyncError(msg);
+        if (!opts?.silent) {
+          setDropToast(msg);
+        }
+      } finally {
+        setIsSyncingWordBank(false);
+      }
+    },
+    [state.settings.wordBankUrl]
+  );
+
+  const handleImportWordBankPool = useCallback(
+    (text: string, filename: string, mode: 'replace' | 'merge') => {
+      const baseName = filename.replace(/\.[^.]+$/, '') || '自訂外部單字庫';
+      const parsed = parseExternalWordBankText(text, baseName);
+      if (parsed.items.length === 0) {
+        const msg = parsed.errors[0] || '檔案中沒有有效的單字資料。';
+        setSyncError(msg);
+        setDropToast(msg);
+        return;
+      }
+      setSyncError(null);
+      const now = Date.now();
+      setState((prev) => ({
+        ...prev,
+        settings: {
+          ...prev.settings,
+          wordBankName: mode === 'replace' ? parsed.name : `${prev.settings.wordBankName} + ${parsed.name}`,
+        },
+        wordBankPool: mergeWordBankPools(prev.wordBankPool, parsed.items, mode),
+        wordBankSyncedAt: now,
+      }));
+      setDropToast(
+        `已${mode === 'replace' ? '載入' : '追加'}「${parsed.name}」${parsed.items.length} 字到隨機抽發池`
+      );
+    },
+    []
+  );
+
+  const handleResetDeliveredHistory = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      dailyDrop: {
+        lastDropDate: null,
+        deliveredIds: [],
+      },
+    }));
+    setDropToast('已重置抽發紀錄，抽發池中尚未加入的單字可再次隨機抽發。');
+  }, []);
+
+  // Auto-fetch external pool on first launch if pool is empty
+  useEffect(() => {
+    if (state.wordBankPool.length === 0 && state.settings.wordBankUrl.trim()) {
+      void handleSyncWordBank(state.settings.wordBankUrl, { silent: true });
+    }
+    // Run only once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (state.wordBankPool.length > 0) {
+      runAutoDailyDrop();
+    }
+  }, [state.wordBankPool.length, runAutoDailyDrop]);
 
   useEffect(() => {
     runAutoDailyDrop();
@@ -135,22 +246,27 @@ export function App() {
   const handleClaimBonusWords = useCallback((target: Language | 'all') => {
     const todayKey = getLocalDateKey();
     setState((prev) => {
+      if (prev.wordBankPool.length === 0) {
+        setDropToast('尚未載入外部單字庫，請先在「設定」同步網址或匯入字庫。');
+        return prev;
+      }
       const { addedCards, addedIds, countsByLang } = pullDailyWords(
         prev.cards,
         prev.dailyDrop.deliveredIds,
+        prev.wordBankPool,
         prev.settings.dailyNewPerLang,
         target
       );
       if (addedCards.length === 0) {
-        setDropToast('內建生活單字庫已全數領取完畢！');
+        setDropToast('目前外部抽發池已全數抽發完畢，可在「設定」更換字庫或追加匯入！');
         return prev;
       }
       if (target === 'all') {
         setDropToast(
-          `已加領新單字：FR +${countsByLang.fr} · JA +${countsByLang.ja} · EN +${countsByLang.en}`
+          `已隨機抽發新單字：FR +${countsByLang.fr} · JA +${countsByLang.ja} · EN +${countsByLang.en}`
         );
       } else {
-        setDropToast(`已補充 ${target.toUpperCase()} +${countsByLang[target]} 個生活新單字`);
+        setDropToast(`已隨機抽發 ${target.toUpperCase()} +${countsByLang[target]} 個新單字`);
       }
       return {
         ...prev,
@@ -467,6 +583,7 @@ export function App() {
           <QuizView
             activeLanguage={activeLanguage}
             languageCards={languageCards}
+            wordBankPool={state.wordBankPool}
             showJaFurigana={state.settings.showJaFurigana}
             speakingTarget={speakingTarget}
             remainingForActiveLang={remainingBankCounts[activeLanguage]}
@@ -501,9 +618,16 @@ export function App() {
             settings={state.settings}
             dailyLogs={state.dailyLogs}
             isLockModeActive={lockSession.isActive}
+            wordBankPool={state.wordBankPool}
+            wordBankSyncedAt={state.wordBankSyncedAt}
+            isSyncingWordBank={isSyncingWordBank}
+            syncError={syncError}
             remainingBankCounts={remainingBankCounts}
             lastDropDate={state.dailyDrop.lastDropDate}
             onUpdateSettings={handleUpdateSettings}
+            onSyncWordBank={(url) => void handleSyncWordBank(url)}
+            onImportWordBankPool={handleImportWordBankPool}
+            onResetDeliveredHistory={handleResetDeliveredHistory}
             onClaimAllWords={() => handleClaimBonusWords('all')}
             onOpenLockScreen={() => setIsLockModalOpen(true)}
             onResetDemo={handleResetDemo}

@@ -42,6 +42,21 @@ export interface VocabCard {
   updatedAt: number;
 }
 
+export interface ExternalWordItem {
+  id: string;
+  language: Language;
+  word: string;
+  meaningZh: string;
+  pos: string;
+  example: string;
+  exampleZh: string;
+  article?: string;
+  gender?: FrenchGender;
+  reading?: string;
+  furigana?: string;
+  phonetic?: string;
+}
+
 export interface AppSettings {
   theme: ThemeMode;
   showJaFurigana: boolean;
@@ -52,6 +67,8 @@ export interface AppSettings {
   preferOnlineAudio: boolean;
   autoDailyDrop: boolean;
   dailyNewPerLang: 3 | 5 | 8;
+  wordBankUrl: string;
+  wordBankName: string;
 }
 
 export interface DailyDropState {
@@ -74,6 +91,8 @@ export interface PersistedState {
   settings: AppSettings;
   dailyLogs: DailyLog;
   dailyDrop: DailyDropState;
+  wordBankPool: ExternalWordItem[];
+  wordBankSyncedAt: number | null;
 }
 
 export type LockScreenTab = 'audio' | 'widget' | 'wallpaper';

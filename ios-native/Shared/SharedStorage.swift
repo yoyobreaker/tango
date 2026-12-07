@@ -20,25 +20,39 @@ public final class SharedStorage: @unchecked Sendable {
     private let lock = NSLock()
     private let stateURLOverride: URL?
     private let wordBankURLOverride: URL?
+    private let externalPoolURLOverride: URL?
     private var cachedWordBank: WordBankBundle?
 
-    public init(stateFileURL: URL? = nil, wordBankFileURL: URL? = nil) {
+    public init(
+        stateFileURL: URL? = nil,
+        wordBankFileURL: URL? = nil,
+        externalPoolFileURL: URL? = nil
+    ) {
         self.stateURLOverride = stateFileURL
         self.wordBankURLOverride = wordBankFileURL
+        self.externalPoolURLOverride = externalPoolFileURL
     }
 
-    private func resolveStateFileURL() -> URL {
-        if let override = stateURLOverride {
+    private func resolveContainerFileURL(filename: String, override: URL?) -> URL {
+        if let override {
             return override
         }
         if let groupURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: AppConfig.appGroupID
         ) {
-            return groupURL.appendingPathComponent(AppConfig.stateFilename)
+            return groupURL.appendingPathComponent(filename)
         }
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return docs.appendingPathComponent(AppConfig.stateFilename)
+        return docs.appendingPathComponent(filename)
+    }
+
+    private func resolveStateFileURL() -> URL {
+        resolveContainerFileURL(filename: AppConfig.stateFilename, override: stateURLOverride)
+    }
+
+    private func resolveExternalPoolFileURL() -> URL {
+        resolveContainerFileURL(filename: AppConfig.externalPoolFilename, override: externalPoolURLOverride)
     }
 
     public func loadWordBank() -> WordBankBundle {
@@ -65,10 +79,39 @@ public final class SharedStorage: @unchecked Sendable {
         return empty
     }
 
+    public func loadExternalPool() -> [DailyBankItem] {
+        lock.lock()
+        let fileURL = resolveExternalPoolFileURL()
+        lock.unlock()
+
+        if let data = try? Data(contentsOf: fileURL),
+           let items = try? JSONDecoder().decode([DailyBankItem].self, from: data) {
+            return items
+        }
+        return []
+    }
+
+    public func saveExternalPool(_ items: [DailyBankItem]) {
+        lock.lock()
+        let fileURL = resolveExternalPoolFileURL()
+        lock.unlock()
+
+        do {
+            let parent = fileURL.deletingLastPathComponent()
+            if !FileManager.default.fileExists(atPath: parent.path) {
+                try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+            }
+            let data = try JSONEncoder().encode(items)
+            try data.write(to: fileURL, options: [.atomic])
+        } catch {
+            // Keep app resilient if container write fails
+        }
+    }
+
     public func makeInitialState() -> PersistedState {
         let bank = loadWordBank()
         return PersistedState(
-            version: 2,
+            version: 3,
             cards: bank.seedCards,
             settings: AppSettings(),
             dailyLogs: [:],
@@ -76,58 +119,64 @@ public final class SharedStorage: @unchecked Sendable {
         )
     }
 
-    private func migrateV1ToV2(_ state: PersistedState) -> PersistedState {
-        let legacyEnSeedIds: Set<String> = [
-            "en-resilient",
-            "en-ephemeral",
-            "en-articulate",
-            "en-momentum",
-            "en-nuance",
-        ]
+    private func migrateToCurrentVersion(_ state: PersistedState) -> PersistedState {
+        var nextCards = state.cards
+        var nextDeliveredIds = state.dailyDrop.deliveredIds
 
-        let bank = loadWordBank()
-        let currentEnBankIds = Set(bank.dailyBank.filter { $0.language == .en }.map(\.id))
+        if state.version < 2 {
+            let legacyEnSeedIds: Set<String> = [
+                "en-resilient",
+                "en-ephemeral",
+                "en-articulate",
+                "en-momentum",
+                "en-nuance",
+            ]
 
-        func isLegacyEnBankId(_ id: String) -> Bool {
-            id.hasPrefix("bank-en-") && !currentEnBankIds.contains(id)
-        }
+            let pool = loadExternalPool()
+            let currentEnBankIds = Set(pool.filter { $0.language == .en }.map(\.id))
 
-        let replacedBankCount = state.cards.filter { isLegacyEnBankId($0.id) }.count
+            func isLegacyEnBankId(_ id: String) -> Bool {
+                id.hasPrefix("bank-en-") && !currentEnBankIds.contains(id)
+            }
 
-        var nextCards = state.cards.filter { card in
-            !legacyEnSeedIds.contains(card.id) && !isLegacyEnBankId(card.id)
-        }
-        var nextDeliveredIds = state.dailyDrop.deliveredIds.filter { !isLegacyEnBankId($0) }
+            let replacedBankCount = nextCards.filter { isLegacyEnBankId($0.id) }.count
 
-        let existingEnWords = Set(
-            nextCards
-                .filter { $0.language == .en }
-                .map { $0.word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
-        )
+            nextCards = nextCards.filter { card in
+                !legacyEnSeedIds.contains(card.id) && !isLegacyEnBankId(card.id)
+            }
+            nextDeliveredIds = nextDeliveredIds.filter { !isLegacyEnBankId($0) }
 
-        let newEnSeeds = bank.seedCards.filter {
-            $0.language == .en && !existingEnWords.contains($0.word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
-        }
-        if !newEnSeeds.isEmpty {
-            nextCards.append(contentsOf: newEnSeeds)
-        }
-
-        if replacedBankCount > 0 {
-            let pulled = DailyDropEngine.pullDailyWords(
-                cards: nextCards,
-                deliveredIds: nextDeliveredIds,
-                bank: bank.dailyBank,
-                countPerLang: replacedBankCount,
-                targetLanguages: [.en]
+            let existingEnWords = Set(
+                nextCards
+                    .filter { $0.language == .en }
+                    .map { $0.word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
             )
-            if !pulled.addedCards.isEmpty {
-                nextCards.append(contentsOf: pulled.addedCards)
-                nextDeliveredIds.append(contentsOf: pulled.addedIds)
+
+            let bank = loadWordBank()
+            let newEnSeeds = bank.seedCards.filter {
+                $0.language == .en && !existingEnWords.contains($0.word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+            }
+            if !newEnSeeds.isEmpty {
+                nextCards.append(contentsOf: newEnSeeds)
+            }
+
+            if replacedBankCount > 0 && !pool.isEmpty {
+                let pulled = DailyDropEngine.pullDailyWords(
+                    cards: nextCards,
+                    deliveredIds: nextDeliveredIds,
+                    bank: pool,
+                    countPerLang: replacedBankCount,
+                    targetLanguages: [.en]
+                )
+                if !pulled.addedCards.isEmpty {
+                    nextCards.append(contentsOf: pulled.addedCards)
+                    nextDeliveredIds.append(contentsOf: pulled.addedIds)
+                }
             }
         }
 
         var next = state
-        next.version = 2
+        next.version = 3
         next.cards = nextCards
         next.dailyDrop.deliveredIds = nextDeliveredIds
         return next
@@ -140,8 +189,8 @@ public final class SharedStorage: @unchecked Sendable {
 
         if let data = try? Data(contentsOf: fileURL),
            let decoded = try? JSONDecoder().decode(PersistedState.self, from: data) {
-            if decoded.version < 2 {
-                let migrated = migrateV1ToV2(decoded)
+            if decoded.version < 3 {
+                let migrated = migrateToCurrentVersion(decoded)
                 saveState(migrated)
                 return migrated
             }
@@ -181,11 +230,15 @@ public final class SharedStorage: @unchecked Sendable {
             return (state, nil)
         }
 
-        let bank = loadWordBank().dailyBank
+        let pool = loadExternalPool()
+        guard !pool.isEmpty else {
+            return (state, nil)
+        }
+
         let result = DailyDropEngine.pullDailyWords(
             cards: state.cards,
             deliveredIds: state.dailyDrop.deliveredIds,
-            bank: bank,
+            bank: pool,
             countPerLang: state.settings.dailyNewPerLang,
             nowMs: date.timeIntervalSince1970 * 1000
         )

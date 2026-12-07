@@ -7,7 +7,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Language, SRSData, VocabCard } from '../types/vocab';
+import type { ExternalWordItem, Language, SRSData, VocabCard } from '../types/vocab';
 import {
   buildQuizQuestions,
   getStageBreakdown,
@@ -28,6 +28,7 @@ interface QuizAnswerOutcome {
 interface QuizViewProps {
   activeLanguage: Language;
   languageCards: VocabCard[];
+  wordBankPool: ExternalWordItem[];
   showJaFurigana: boolean;
   speakingTarget: 'word' | 'example' | null;
   remainingForActiveLang: number;
@@ -116,6 +117,7 @@ function renderFrenchWord(card: VocabCard): ReactNode {
 export function QuizView({
   activeLanguage,
   languageCards,
+  wordBankPool,
   showJaFurigana,
   speakingTarget,
   remainingForActiveLang,
@@ -165,7 +167,8 @@ export function QuizView({
       scope,
       10,
       Date.now(),
-      forcedCards
+      forcedCards,
+      wordBankPool
     );
     if (built.length === 0) return;
     setQuestions(built);
@@ -591,7 +594,7 @@ export function QuizView({
           >
             <Sparkles className="w-4 h-4" />
             <span>
-              領取下一批 {Math.min(dailyNewPerLang, remainingForActiveLang)} 個新單字（庫存 {remainingForActiveLang}）
+              從外部字庫隨機抽發 {Math.min(dailyNewPerLang, remainingForActiveLang)} 字（可抽 {remainingForActiveLang}）
             </span>
           </button>
         )}

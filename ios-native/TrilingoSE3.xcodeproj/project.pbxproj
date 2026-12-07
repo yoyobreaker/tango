@@ -17,6 +17,7 @@
 		5CD7A5DC57A1597035D345AB /* SettingsStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976953C9987600C07E24C000 /* SettingsStatsView.swift */; };
 		66ECE5B12E23098D0296044B /* TrilingoWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C5C4822481310B20E63A709C /* TrilingoWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		7651E55EEEA1A533926F943D /* QuizEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F787D7A79B42BE5F1B17C86 /* QuizEngine.swift */; };
+		7908E0D55ABEE417163BBDE1 /* ExternalWordBankLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04D71F03D58F9EA53802E0A /* ExternalWordBankLoader.swift */; };
 		89DAFFC23E54B8BA11CEEFBF /* TrilingoWordBank.json in Resources */ = {isa = PBXBuildFile; fileRef = 0D77FE450DE76B9A7A577234 /* TrilingoWordBank.json */; };
 		92ADA8407974F6A523AF2713 /* TrilingoWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6602F4C932AE1D7BDD841A6 /* TrilingoWidgetBundle.swift */; };
 		99B891FA9DBA2BB1DDD0808A /* VocabModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03EB6FEBE7D1F4417E9251BD /* VocabModels.swift */; };
@@ -30,6 +31,7 @@
 		D3B23FBCB667F176E73AA76D /* VocabStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F519490EE8654E5839662DD /* VocabStore.swift */; };
 		E19C50955FEFBCE79CFC94D9 /* VocabModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03EB6FEBE7D1F4417E9251BD /* VocabModels.swift */; };
 		E3589E78DC955AB7DA26CDA4 /* StudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27FFCB7ADD8EE00E8B81A997 /* StudyView.swift */; };
+		F0444AA7F445DAE7F0905FAD /* ExternalWordBankLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04D71F03D58F9EA53802E0A /* ExternalWordBankLoader.swift */; };
 		F194F3D9F91556198ABFCF90 /* DailyDropEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43CA32F4F5A424A52D681662 /* DailyDropEngine.swift */; };
 		F40D7E7B7326BAE9CA427D0C /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 03F4E63AD904CFD5C52A3E10 /* WidgetKit.framework */; };
 		F8310470651097E8D4A687C9 /* DailyDropEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43CA32F4F5A424A52D681662 /* DailyDropEngine.swift */; };
@@ -79,6 +81,7 @@
 		8C1FE8DA26C466A826D2FFE0 /* SharedStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStorage.swift; sourceTree = "<group>"; };
 		949344C1DCC3FA113299AADA /* TrilingoWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrilingoWidget.swift; sourceTree = "<group>"; };
 		976953C9987600C07E24C000 /* SettingsStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStatsView.swift; sourceTree = "<group>"; };
+		B04D71F03D58F9EA53802E0A /* ExternalWordBankLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalWordBankLoader.swift; sourceTree = "<group>"; };
 		B39F0D98177C5F92972625F1 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		B473F0B6EF7AEA59FC32F5F0 /* TrilingoSE3.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TrilingoSE3.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB5201B60DA96D64A4C21DB7 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
@@ -141,6 +144,7 @@
 			isa = PBXGroup;
 			children = (
 				43CA32F4F5A424A52D681662 /* DailyDropEngine.swift */,
+				B04D71F03D58F9EA53802E0A /* ExternalWordBankLoader.swift */,
 				7F787D7A79B42BE5F1B17C86 /* QuizEngine.swift */,
 				8C1FE8DA26C466A826D2FFE0 /* SharedStorage.swift */,
 				03EB6FEBE7D1F4417E9251BD /* VocabModels.swift */,
@@ -293,6 +297,7 @@
 				B88317AFAB5211992FF308BC /* CardFormSheet.swift in Sources */,
 				4667C4232AF4E148DFFB48C1 /* ContentView.swift in Sources */,
 				F194F3D9F91556198ABFCF90 /* DailyDropEngine.swift in Sources */,
+				7908E0D55ABEE417163BBDE1 /* ExternalWordBankLoader.swift in Sources */,
 				C78DCD1ABEBFFB9516F00503 /* FlashcardView.swift in Sources */,
 				1B800638960FF4B408E5D6EC /* LibraryView.swift in Sources */,
 				CFC021F1F84B3D06A06B4617 /* NotificationManager.swift in Sources */,
@@ -313,6 +318,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F8310470651097E8D4A687C9 /* DailyDropEngine.swift in Sources */,
+				F0444AA7F445DAE7F0905FAD /* ExternalWordBankLoader.swift in Sources */,
 				7651E55EEEA1A533926F943D /* QuizEngine.swift in Sources */,
 				0D8D50544317E900BCF81DC0 /* SharedStorage.swift in Sources */,
 				28F60437639E181A0BBCEA4C /* TrilingoWidget.swift in Sources */,
