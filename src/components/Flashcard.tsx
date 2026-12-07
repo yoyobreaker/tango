@@ -176,6 +176,12 @@ export function Flashcard({
               {frGenderBadge.label}
             </span>
           )}
+          {card.topic && (
+            <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
+              {card.topic}
+              {card.difficulty ? ` · L${card.difficulty}` : ''}
+            </span>
+          )}
         </div>
         <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusInfo.cls}`}>
           {statusInfo.label}

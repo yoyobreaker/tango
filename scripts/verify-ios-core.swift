@@ -29,16 +29,23 @@ struct VerifyIOSCore {
         )
         let bundle = storage.loadWordBank()
 
-        // 1. Verify 15 seed cards + decoupled external 300-word bank (100 FR / 100 JA / 100 EN) + CSV parser
+        // 1. Verify 15 seed cards + decoupled external 900-word bank (300 FR / 300 JA / 300 EN) + CSV parser
         assertTrue(bundle.seedCards.count == 15, "Expected 15 seedCards, got \(bundle.seedCards.count)")
         assertTrue(bundle.dailyBank.isEmpty, "Built-in dailyBank should be empty (decoupled from bundle)")
 
         let extData = try! Data(contentsOf: externalJSONURL)
         let parsedExt = try! ExternalWordBankLoader.parseData(extData)
         let externalPool = parsedExt.items
-        assertTrue(externalPool.count == 300, "Expected 300 external pool items, got \(externalPool.count)")
+        assertTrue(externalPool.count == 900, "Expected 900 external pool items, got \(externalPool.count)")
         let totals = DailyDropEngine.bankTotalsByLang(bank: externalPool)
-        assertTrue(totals[.fr] == 100 && totals[.ja] == 100 && totals[.en] == 100, "Expected 100 per language, got \(totals)")
+        assertTrue(totals[.fr] == 300 && totals[.ja] == 300 && totals[.en] == 300, "Expected 300 per language, got \(totals)")
+
+        for lang in Language.allCases {
+            let langItems = externalPool.filter { $0.language == lang }
+            let topics = Set(langItems.compactMap(\.topic).filter { !$0.isEmpty })
+            assertTrue(topics.count == 10, "Expected 10 topics for \(lang), got \(topics.count)")
+            assertTrue(langItems.allSatisfy { (1...3).contains($0.difficulty ?? 0) }, "Every item in \(lang) must have difficulty 1..3")
+        }
 
         let allIds = bundle.seedCards.map(\.id) + externalPool.map(\.id)
         assertTrue(Set(allIds).count == allIds.count, "Duplicate IDs detected in word bank")
@@ -46,12 +53,13 @@ struct VerifyIOSCore {
             + externalPool.map { "\($0.language.rawValue):\($0.word.lowercased())" }
         assertTrue(Set(allWordKeys).count == allWordKeys.count, "Duplicate words detected in word bank")
 
-        let csvSample = "language,word,meaningZh,pos,article,gender,reading,furigana,phonetic,example,exampleZh\nen,sampleword,範例字,n.,,,,,/ˈsæm.pəl/,This is a sample.,這是一個範例。"
+        let csvSample = "language,word,meaningZh,pos,article,gender,reading,furigana,phonetic,difficulty,topic,example,exampleZh\nen,sampleword,範例字,n.,,,,,/ˈsæm.pəl/,2,日常生活,This is a sample.,這是一個範例。"
         let parsedCSV = try! ExternalWordBankLoader.parseData(Data(csvSample.utf8), fallbackName: "CSV測試")
         assertTrue(parsedCSV.items.count == 1 && parsedCSV.items[0].word == "sampleword", "CSV external parser failed")
+        assertTrue(parsedCSV.items[0].difficulty == 2 && parsedCSV.items[0].topic == "日常生活", "CSV difficulty/topic parser failed")
 
         storage.saveExternalPool(externalPool)
-        assertTrue(storage.loadExternalPool().count == 300, "External pool persistence roundtrip failed")
+        assertTrue(storage.loadExternalPool().count == 900, "External pool persistence roundtrip failed")
 
         // 2. Verify strict 1-3-7 + mastered periodic return SRS (1 -> 3 -> 7 -> 14 -> 21)
         let fresh = SRSData()
@@ -175,7 +183,7 @@ struct VerifyIOSCore {
 
         let migrated = migrateStorage.loadState()
         let migratedIds = Set(migrated.cards.map(\.id))
-        assertTrue(migrated.version == 3, "Expected migrated version 3, got \(migrated.version)")
+        assertTrue(migrated.version == 4, "Expected migrated version 4, got \(migrated.version)")
         assertTrue(migrated.cards.count == 10, "Expected 10 migrated cards, got \(migrated.cards.count)")
         assertTrue(migratedIds.contains("fr-soleil"), "FR card should be preserved")
         assertTrue(migratedIds.contains("en-custom-1"), "Custom EN card should be preserved")
@@ -233,6 +241,51 @@ struct VerifyIOSCore {
         let wrongMastered = SRSEngine.applyQuizResult(quizPool[4].srs, isCorrect: false, wasDue: false, nowMs: baseNow)
         assertTrue(wrongMastered.scheduleChanged && wrongMastered.nextSrs.intervalDays == 0 && wrongMastered.nextSrs.repetitions == 0, "Wrong answer must reset mastered card to 0")
 
-        print("PASS: All Swift core models, strict 1-3-7 SRS, QuizEngine, 300-word external pool, random daily drop, JSON/CSV roundtrip, and v1->v3 migration verified!")
+        // 8. Verify adaptive difficulty & breadth-first ("主要往廣") dispatch
+        let highOutcomes = (0..<8).map { RecentAnswerRecord(score: 1.0, difficulty: 2, topic: "數學核心", at: Double($0)) }
+        let lowOutcomes = (0..<8).map { RecentAnswerRecord(score: 0.0, difficulty: 2, topic: "數學核心", at: Double($0)) }
+        let midOutcomes = [
+            RecentAnswerRecord(score: 1.0, difficulty: 1, topic: "日常生活", at: 1),
+            RecentAnswerRecord(score: 1.0, difficulty: 2, topic: "日常生活", at: 2),
+            RecentAnswerRecord(score: 0.5, difficulty: 2, topic: "日常生活", at: 3),
+            RecentAnswerRecord(score: 1.0, difficulty: 2, topic: "日常生活", at: 4),
+            RecentAnswerRecord(score: 0.0, difficulty: 3, topic: "日常生活", at: 5),
+        ]
+        assertTrue(DailyDropEngine.computeAdaptiveProfile(outcomes: highOutcomes).mode == .expand, "Expected .expand for >=80% accuracy")
+        assertTrue(DailyDropEngine.computeAdaptiveProfile(outcomes: lowOutcomes).mode == .consolidate, "Expected .consolidate for <60% accuracy")
+        assertTrue(DailyDropEngine.computeAdaptiveProfile(outcomes: midOutcomes).mode == .balanced, "Expected .balanced for 70% accuracy")
+
+        var expandL1 = 0
+        var expandL23 = 0
+        var expandDistinctTopicsSum = 0
+        var consolidateL1 = 0
+        for _ in 0..<30 {
+            let expDraw = DailyDropEngine.pullDailyWords(
+                cards: bundle.seedCards,
+                deliveredIds: [],
+                bank: externalPool,
+                countPerLang: 5,
+                targetLanguages: [.en],
+                recentOutcomes: ["en": highOutcomes]
+            )
+            expandL1 += expDraw.addedCards.filter { ($0.difficulty ?? 2) == 1 }.count
+            expandL23 += expDraw.addedCards.filter { ($0.difficulty ?? 2) >= 2 }.count
+            expandDistinctTopicsSum += Set(expDraw.addedCards.compactMap(\.topic)).count
+
+            let conDraw = DailyDropEngine.pullDailyWords(
+                cards: bundle.seedCards,
+                deliveredIds: [],
+                bank: externalPool,
+                countPerLang: 5,
+                targetLanguages: [.en],
+                recentOutcomes: ["en": lowOutcomes]
+            )
+            consolidateL1 += conDraw.addedCards.filter { ($0.difficulty ?? 2) == 1 }.count
+        }
+        assertTrue(consolidateL1 > expandL1, "Consolidate mode should pick more L1 cards (\(consolidateL1)) than expand (\(expandL1))")
+        assertTrue(expandL23 > expandL1, "Expand mode should favor L2/L3 breadth words (\(expandL23)) over L1 (\(expandL1))")
+        assertTrue(expandDistinctTopicsSum >= 105, "Expand mode should spread across topics (sum=\(expandDistinctTopicsSum)/150)")
+
+        print("PASS: All Swift core models, strict 1-3-7 SRS, QuizEngine, 900-word external pool, adaptive breadth dispatch, JSON/CSV roundtrip, and v1->v4 migration verified!")
     }
 }

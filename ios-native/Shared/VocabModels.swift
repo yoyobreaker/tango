@@ -140,6 +140,8 @@ public struct VocabCard: Codable, Identifiable, Equatable, Sendable {
     public var reading: String?
     public var furigana: String?
     public var phonetic: String?
+    public var difficulty: Int?
+    public var topic: String?
     public var srs: SRSData
     public var createdAt: Double
     public var updatedAt: Double
@@ -157,6 +159,8 @@ public struct VocabCard: Codable, Identifiable, Equatable, Sendable {
         reading: String? = nil,
         furigana: String? = nil,
         phonetic: String? = nil,
+        difficulty: Int? = nil,
+        topic: String? = nil,
         srs: SRSData = SRSData(),
         createdAt: Double = Date().timeIntervalSince1970 * 1000,
         updatedAt: Double = Date().timeIntervalSince1970 * 1000
@@ -173,6 +177,8 @@ public struct VocabCard: Codable, Identifiable, Equatable, Sendable {
         self.reading = reading
         self.furigana = furigana
         self.phonetic = phonetic
+        self.difficulty = difficulty
+        self.topic = topic
         self.srs = srs
         self.createdAt = createdAt
         self.updatedAt = updatedAt
@@ -262,6 +268,8 @@ public struct DailyBankItem: Codable, Identifiable, Equatable, Sendable {
     public var reading: String?
     public var furigana: String?
     public var phonetic: String?
+    public var difficulty: Int?
+    public var topic: String?
 
     public init(
         id: String,
@@ -275,7 +283,9 @@ public struct DailyBankItem: Codable, Identifiable, Equatable, Sendable {
         gender: FrenchGender? = nil,
         reading: String? = nil,
         furigana: String? = nil,
-        phonetic: String? = nil
+        phonetic: String? = nil,
+        difficulty: Int? = nil,
+        topic: String? = nil
     ) {
         self.id = id
         self.language = language
@@ -289,6 +299,8 @@ public struct DailyBankItem: Codable, Identifiable, Equatable, Sendable {
         self.reading = reading
         self.furigana = furigana
         self.phonetic = phonetic
+        self.difficulty = difficulty
+        self.topic = topic
     }
 }
 
@@ -417,25 +429,62 @@ public struct DailyDropState: Codable, Equatable, Sendable {
     }
 }
 
+public enum AdaptiveMode: String, Codable, Sendable {
+    case consolidate
+    case balanced
+    case expand
+}
+
+public struct RecentAnswerRecord: Codable, Equatable, Sendable {
+    public var score: Double
+    public var difficulty: Int
+    public var topic: String
+    public var at: Double
+
+    public init(score: Double, difficulty: Int, topic: String, at: Double) {
+        self.score = score
+        self.difficulty = difficulty
+        self.topic = topic
+        self.at = at
+    }
+}
+
 public struct PersistedState: Codable, Equatable, Sendable {
     public var version: Int
     public var cards: [VocabCard]
     public var settings: AppSettings
     public var dailyLogs: [String: DailyLanguageLog]
     public var dailyDrop: DailyDropState
+    public var recentOutcomes: [String: [RecentAnswerRecord]]
 
     public init(
-        version: Int = 2,
+        version: Int = 4,
         cards: [VocabCard],
         settings: AppSettings = AppSettings(),
         dailyLogs: [String: DailyLanguageLog] = [:],
-        dailyDrop: DailyDropState = DailyDropState()
+        dailyDrop: DailyDropState = DailyDropState(),
+        recentOutcomes: [String: [RecentAnswerRecord]] = [:]
     ) {
         self.version = version
         self.cards = cards
         self.settings = settings
         self.dailyLogs = dailyLogs
         self.dailyDrop = dailyDrop
+        self.recentOutcomes = recentOutcomes
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case version, cards, settings, dailyLogs, dailyDrop, recentOutcomes
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        self.cards = try c.decode([VocabCard].self, forKey: .cards)
+        self.settings = try c.decodeIfPresent(AppSettings.self, forKey: .settings) ?? AppSettings()
+        self.dailyLogs = try c.decodeIfPresent([String: DailyLanguageLog].self, forKey: .dailyLogs) ?? [:]
+        self.dailyDrop = try c.decodeIfPresent(DailyDropState.self, forKey: .dailyDrop) ?? DailyDropState()
+        self.recentOutcomes = try c.decodeIfPresent([String: [RecentAnswerRecord]].self, forKey: .recentOutcomes) ?? [:]
     }
 }
 

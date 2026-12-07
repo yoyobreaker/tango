@@ -5,10 +5,11 @@ import type {
   DailyLog,
   Language,
   PersistedState,
+  RecentAnswerRecord,
 } from '../types/vocab';
 
 const STORAGE_KEY = 'trilingo_se3_state_v1';
-const CURRENT_STATE_VERSION = 3;
+const CURRENT_STATE_VERSION = 4;
 const LEGACY_EN_SEED_IDS = new Set([
   'en-resilient',
   'en-ephemeral',
@@ -50,6 +51,19 @@ export function getInitialState(): PersistedState {
     },
     wordBankPool: [],
     wordBankSyncedAt: null,
+    recentOutcomes: { en: [], ja: [], fr: [] },
+  };
+}
+
+export function appendRecentOutcome(
+  outcomes: Record<Language, RecentAnswerRecord[]>,
+  language: Language,
+  record: RecentAnswerRecord
+): Record<Language, RecentAnswerRecord[]> {
+  const existing = Array.isArray(outcomes[language]) ? outcomes[language] : [];
+  return {
+    ...outcomes,
+    [language]: [...existing, record].slice(-20),
   };
 }
 
@@ -93,6 +107,11 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
     },
     wordBankPool: Array.isArray(state.wordBankPool) ? state.wordBankPool : [],
     wordBankSyncedAt: typeof state.wordBankSyncedAt === 'number' ? state.wordBankSyncedAt : null,
+    recentOutcomes: {
+      en: Array.isArray(state.recentOutcomes?.en) ? state.recentOutcomes.en : [],
+      ja: Array.isArray(state.recentOutcomes?.ja) ? state.recentOutcomes.ja : [],
+      fr: Array.isArray(state.recentOutcomes?.fr) ? state.recentOutcomes.fr : [],
+    },
   };
 }
 
@@ -130,6 +149,11 @@ export function loadPersistedState(): PersistedState {
       },
       wordBankPool: Array.isArray(parsed.wordBankPool) ? parsed.wordBankPool : [],
       wordBankSyncedAt: typeof parsed.wordBankSyncedAt === 'number' ? parsed.wordBankSyncedAt : null,
+      recentOutcomes: {
+        en: Array.isArray(parsed.recentOutcomes?.en) ? parsed.recentOutcomes.en : [],
+        ja: Array.isArray(parsed.recentOutcomes?.ja) ? parsed.recentOutcomes.ja : [],
+        fr: Array.isArray(parsed.recentOutcomes?.fr) ? parsed.recentOutcomes.fr : [],
+      },
     };
     return parsedVersion < CURRENT_STATE_VERSION
       ? migrateToCurrentVersion(hydrated, parsedVersion)

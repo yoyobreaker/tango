@@ -9,6 +9,7 @@ import { StudyView } from './components/StudyView';
 import { LibraryView } from './components/LibraryView';
 import { QuizView } from './components/QuizView';
 import { useLockScreenSession } from './hooks/useLockScreenSession';
+import { DEFAULT_REMOTE_WORD_BANK_URL } from './data/dailyWordBank';
 import type {
   AppSettings,
   AppTab,
@@ -21,6 +22,7 @@ import { getRemainingBankCounts, pullDailyWords } from './utils/dailyDrop';
 import { applyQuizResult, computeNextSRS, isCardDue } from './utils/srs';
 import { getCardSpeechText, speakText, stopSpeech } from './utils/speech';
 import {
+  appendRecentOutcome,
   getInitialState,
   getLocalDateKey,
   incrementDailyLog,
@@ -109,7 +111,9 @@ export function App() {
         prev.dailyDrop.deliveredIds,
         prev.wordBankPool,
         prev.settings.dailyNewPerLang,
-        'all'
+        'all',
+        Date.now(),
+        prev.recentOutcomes
       );
       if (addedCards.length === 0) {
         return {
@@ -216,10 +220,16 @@ export function App() {
     setDropToast('已重置抽發紀錄，抽發池中尚未加入的單字可再次隨機抽發。');
   }, []);
 
-  // Auto-fetch external pool on first launch if pool is empty
+  // Auto-fetch or upgrade default external pool on mount
   useEffect(() => {
-    if (state.wordBankPool.length === 0 && state.settings.wordBankUrl.trim()) {
-      void handleSyncWordBank(state.settings.wordBankUrl, { silent: true });
+    const url = state.settings.wordBankUrl.trim();
+    const needsInitial = state.wordBankPool.length === 0 && Boolean(url);
+    const needsUpgradeTo900 =
+      url === DEFAULT_REMOTE_WORD_BANK_URL &&
+      (state.wordBankPool.length < 900 || !state.wordBankPool[0]?.topic);
+
+    if (needsInitial || needsUpgradeTo900) {
+      void handleSyncWordBank(url, { silent: true });
     }
     // Run only once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -255,7 +265,9 @@ export function App() {
         prev.dailyDrop.deliveredIds,
         prev.wordBankPool,
         prev.settings.dailyNewPerLang,
-        target
+        target,
+        Date.now(),
+        prev.recentOutcomes
       );
       if (addedCards.length === 0) {
         setDropToast('目前外部抽發池已全數抽發完畢，可在「設定」更換字庫或追加匯入！');
@@ -384,6 +396,7 @@ export function App() {
       setIsFlipped(false);
 
       const now = Date.now();
+      const score = rating === 'again' ? 0 : rating === 'hard' ? 0.5 : 1;
       setState((prev) => {
         const updatedCards = prev.cards.map((c) => {
           if (c.id !== currentCard.id) return c;
@@ -399,6 +412,12 @@ export function App() {
           ...prev,
           cards: updatedCards,
           dailyLogs: incrementDailyLog(prev.dailyLogs, currentCard.language),
+          recentOutcomes: appendRecentOutcome(prev.recentOutcomes, currentCard.language, {
+            score,
+            difficulty: currentCard.difficulty ?? 2,
+            topic: currentCard.topic ?? '綜合',
+            at: now,
+          }),
         };
       });
 
@@ -428,7 +447,8 @@ export function App() {
       );
 
       setState((prev) => {
-        const cardLang = prev.cards.find((c) => c.id === cardId)?.language ?? activeLanguage;
+        const card = prev.cards.find((c) => c.id === cardId);
+        const cardLang = card?.language ?? activeLanguage;
         const updatedCards = prev.cards.map((c) =>
           c.id === cardId
             ? {
@@ -442,6 +462,12 @@ export function App() {
           ...prev,
           cards: updatedCards,
           dailyLogs: incrementDailyLog(prev.dailyLogs, cardLang),
+          recentOutcomes: appendRecentOutcome(prev.recentOutcomes, cardLang, {
+            score: isCorrect ? 1 : 0,
+            difficulty: card?.difficulty ?? 2,
+            topic: card?.topic ?? '綜合',
+            at: now,
+          }),
         };
       });
 
@@ -584,6 +610,7 @@ export function App() {
             activeLanguage={activeLanguage}
             languageCards={languageCards}
             wordBankPool={state.wordBankPool}
+            recentOutcomes={state.recentOutcomes[activeLanguage]}
             showJaFurigana={state.settings.showJaFurigana}
             speakingTarget={speakingTarget}
             remainingForActiveLang={remainingBankCounts[activeLanguage]}
@@ -622,6 +649,7 @@ export function App() {
             wordBankSyncedAt={state.wordBankSyncedAt}
             isSyncingWordBank={isSyncingWordBank}
             syncError={syncError}
+            recentOutcomes={state.recentOutcomes}
             remainingBankCounts={remainingBankCounts}
             lastDropDate={state.dailyDrop.lastDropDate}
             onUpdateSettings={handleUpdateSettings}

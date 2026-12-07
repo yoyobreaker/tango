@@ -9,10 +9,15 @@ import type {
   DailyLog,
   ExternalWordItem,
   Language,
+  RecentAnswerRecord,
   ThemeMode,
   VocabCard,
 } from '../types/vocab';
-import { getBankTotalsByLang } from '../utils/dailyDrop';
+import {
+  computeAdaptiveProfile,
+  getBankTotalsByLang,
+  getTopicCoverageStats,
+} from '../utils/dailyDrop';
 import {
   getResolvedVoice,
   getVoicesForLanguage,
@@ -31,6 +36,7 @@ interface SettingsStatsViewProps {
   wordBankSyncedAt: number | null;
   isSyncingWordBank: boolean;
   syncError: string | null;
+  recentOutcomes: Record<Language, RecentAnswerRecord[]>;
   remainingBankCounts: Record<Language | 'total', number>;
   lastDropDate: string | null;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
@@ -63,6 +69,7 @@ export function SettingsStatsView({
   wordBankSyncedAt,
   isSyncingWordBank,
   syncError,
+  recentOutcomes,
   remainingBankCounts,
   lastDropDate,
   onUpdateSettings,
@@ -208,24 +215,48 @@ export function SettingsStatsView({
         </div>
 
         <div className="space-y-1.5">
-          {LANG_META.map(({ code, name }) => (
-            <div
-              key={code}
-              className="flex items-center justify-between text-[12px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]"
-            >
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-semibold text-[#1C1C1E] dark:text-white truncate">
-                  {name.split(' ')[0]}
-                </span>
-                <span className="px-1.5 py-0.5 rounded-md bg-white dark:bg-[#3A3A3C] text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300">
-                  {LANGUAGE_LEVEL_LABELS[code]}
-                </span>
+          {LANG_META.map(({ code, name }) => {
+            const profile = computeAdaptiveProfile(recentOutcomes[code]);
+            const topicStats = getTopicCoverageStats(cards, wordBankPool, code);
+            const modeBadgeCls =
+              profile.mode === 'expand'
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : profile.mode === 'consolidate'
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  : 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#64D2FF]';
+
+            return (
+              <div
+                key={code}
+                className="text-[12px] px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-semibold text-[#1C1C1E] dark:text-white truncate">
+                      {name.split(' ')[0]}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-md bg-white dark:bg-[#3A3A3C] text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300">
+                      {LANGUAGE_LEVEL_LABELS[code]}
+                    </span>
+                  </div>
+                  <span className="text-zinc-500 dark:text-zinc-400 font-medium shrink-0">
+                    可抽 {remainingBankCounts[code]}/{bankTotals[code]}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[10.5px]">
+                  <span className={`px-1.5 py-0.5 rounded-md font-semibold ${modeBadgeCls}`}>
+                    {profile.labelZh}
+                    {profile.sampleCount > 0 ? ` · 近${profile.sampleCount}題 ${Math.round(profile.recentAccuracy * 100)}%` : ''}
+                  </span>
+                  {topicStats.totalTopics > 0 && (
+                    <span className="text-zinc-500 dark:text-zinc-400">
+                      已涉獵 {topicStats.coveredTopics}/{topicStats.totalTopics} 主題
+                    </span>
+                  )}
+                </div>
               </div>
-              <span className="text-zinc-500 dark:text-zinc-400 font-medium shrink-0">
-                可隨機抽發 {remainingBankCounts[code]} 字（池共 {bankTotals[code]}）
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* External URL Source */}

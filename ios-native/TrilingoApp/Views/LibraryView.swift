@@ -130,6 +130,16 @@ struct LibraryView: View {
                                                 .foregroundColor(.accentColor)
                                                 .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                                         }
+                                        if let topic = card.topic, !topic.isEmpty {
+                                            let lvl = card.difficulty.map { "·L\($0)" } ?? ""
+                                            Text("\(topic)\(lvl)")
+                                                .font(.system(size: 10, weight: .medium))
+                                                .padding(.horizontal, 5)
+                                                .padding(.vertical, 2)
+                                                .background(Color.primary.opacity(0.06))
+                                                .foregroundColor(.secondary)
+                                                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                                        }
                                         if !card.pos.isEmpty {
                                             Text(card.pos)
                                                 .font(.system(size: 11))

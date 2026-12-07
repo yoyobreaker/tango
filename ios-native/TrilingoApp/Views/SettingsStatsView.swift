@@ -138,20 +138,51 @@ struct SettingsStatsView: View {
                     ForEach([Language.fr, .ja, .en]) { lang in
                         let rem = store.remainingBankCounts[lang] ?? 0
                         let total = store.bankTotalsByLang[lang] ?? 0
-                        HStack {
-                            Text(lang.shortNameZh)
-                                .font(.system(size: 14, weight: .semibold))
-                            Text(lang.levelLabel)
-                                .font(.system(size: 11))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Color.primary.opacity(0.06))
-                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                            Spacer()
-                            Text("可隨機抽 \(rem)（池 \(total)）")
-                                .font(.system(size: 12.5))
-                                .foregroundColor(.secondary)
+                        let profile = DailyDropEngine.computeAdaptiveProfile(
+                            outcomes: store.state.recentOutcomes[lang.rawValue] ?? []
+                        )
+                        let topicStats = DailyDropEngine.topicCoverageStats(
+                            cards: store.state.cards,
+                            pool: store.externalPool,
+                            language: lang
+                        )
+                        let modeTint: Color = profile.mode == .expand ? .green : (profile.mode == .consolidate ? .orange : .accentColor)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(lang.shortNameZh)
+                                    .font(.system(size: 14, weight: .semibold))
+                                Text(lang.levelLabel)
+                                    .font(.system(size: 11))
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.primary.opacity(0.06))
+                                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                Spacer()
+                                Text("可抽 \(rem)/\(total)")
+                                    .font(.system(size: 12.5))
+                                    .foregroundColor(.secondary)
+                            }
+                            HStack {
+                                let accText = profile.sampleCount > 0
+                                    ? " · 近\(profile.sampleCount)題 \(Int((profile.recentAccuracy * 100).rounded()))%"
+                                    : ""
+                                Text("\(profile.labelZh)\(accText)")
+                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(modeTint.opacity(0.14))
+                                    .foregroundColor(modeTint)
+                                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                                Spacer()
+                                if topicStats.totalTopics > 0 {
+                                    Text("已涉獵 \(topicStats.coveredTopics)/\(topicStats.totalTopics) 主題")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                }
+                            }
                         }
+                        .padding(.vertical, 2)
                     }
 
                     VStack(alignment: .leading, spacing: 6) {

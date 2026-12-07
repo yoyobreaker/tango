@@ -1,5 +1,14 @@
 import Foundation
 
+public struct AdaptiveProfile: Sendable {
+    public let mode: AdaptiveMode
+    public let labelZh: String
+    public let descriptionZh: String
+    public let sampleCount: Int
+    public let recentAccuracy: Double
+    public let difficultyWeights: [Int: Double]
+}
+
 public enum DailyDropEngine {
     public static func getLocalDateKey(date: Date = Date(), calendar: Calendar = .current) -> String {
         let comps = calendar.dateComponents([.year, .month, .day], from: date)
@@ -11,6 +20,82 @@ public enum DailyDropEngine {
 
     private static func wordKey(language: Language, word: String) -> String {
         "\(language.rawValue):\(word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())"
+    }
+
+    public static func computeAdaptiveProfile(outcomes: [RecentAnswerRecord]) -> AdaptiveProfile {
+        let window = Array(outcomes.suffix(20))
+        let sampleCount = window.count
+        let recentAccuracy = sampleCount > 0
+            ? window.reduce(0.0) { $0 + $1.score } / Double(sampleCount)
+            : 0.75
+
+        if sampleCount >= 5 && recentAccuracy >= 0.80 {
+            return AdaptiveProfile(
+                mode: .expand,
+                labelZh: "廣度拓展",
+                descriptionZh: "近期表現穩定，優先跨主題拓展進階廣度字",
+                sampleCount: sampleCount,
+                recentAccuracy: recentAccuracy,
+                difficultyWeights: [1: 0.15, 2: 0.40, 3: 0.45]
+            )
+        }
+
+        if sampleCount >= 5 && recentAccuracy < 0.60 {
+            return AdaptiveProfile(
+                mode: .consolidate,
+                labelZh: "基礎鞏固",
+                descriptionZh: "近期答錯偏多，自動調降難度並補強核心高頻字",
+                sampleCount: sampleCount,
+                recentAccuracy: recentAccuracy,
+                difficultyWeights: [1: 0.65, 2: 0.30, 3: 0.05]
+            )
+        }
+
+        return AdaptiveProfile(
+            mode: .balanced,
+            labelZh: "均衡擴充",
+            descriptionZh: "穩步累積高頻詞彙並分散不同生活主題",
+            sampleCount: sampleCount,
+            recentAccuracy: recentAccuracy,
+            difficultyWeights: [1: 0.30, 2: 0.45, 3: 0.25]
+        )
+    }
+
+    public static func topicCoverageStats(
+        cards: [VocabCard],
+        pool: [DailyBankItem],
+        language: Language
+    ) -> (coveredTopics: Int, totalTopics: Int) {
+        let poolTopics = Set(
+            pool
+                .filter { $0.language == language }
+                .compactMap { $0.topic?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+        )
+        guard !poolTopics.isEmpty else { return (0, 0) }
+
+        let covered = Set(
+            cards
+                .filter { $0.language == language }
+                .compactMap { $0.topic?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { poolTopics.contains($0) }
+        )
+        return (covered.count, poolTopics.count)
+    }
+
+    public static func appendRecentOutcome(
+        _ outcomes: [String: [RecentAnswerRecord]],
+        language: Language,
+        record: RecentAnswerRecord
+    ) -> [String: [RecentAnswerRecord]] {
+        var next = outcomes
+        var list = next[language.rawValue] ?? []
+        list.append(record)
+        if list.count > 20 {
+            list = Array(list.suffix(20))
+        }
+        next[language.rawValue] = list
+        return next
     }
 
     public static func remainingBankItems(
@@ -48,13 +133,87 @@ public enum DailyDropEngine {
         return totals
     }
 
+    private static func pickWeightedBreadthBatch(
+        langPool: [DailyBankItem],
+        count: Int,
+        existingLangCards: [VocabCard],
+        profile: AdaptiveProfile
+    ) -> [DailyBankItem] {
+        var candidates = langPool
+        var picks: [DailyBankItem] = []
+        var topicCounts: [String: Int] = [:]
+
+        for card in existingLangCards {
+            let t = card.topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let key = t.isEmpty ? "綜合" : t
+            topicCounts[key, default: 0] += 1
+        }
+
+        var pickedTopicsInBatch: Set<String> = []
+        let targetCount = min(max(0, count), candidates.count)
+
+        for _ in 0..<targetCount {
+            let weights: [Double] = candidates.map { item in
+                let diff = (1...3).contains(item.difficulty ?? 2) ? (item.difficulty ?? 2) : 2
+                let rawTopic = item.topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let topic = rawTopic.isEmpty ? "綜合" : rawTopic
+                let diffWeight = profile.difficultyWeights[diff] ?? 0.35
+                let cov = Double(topicCounts[topic] ?? 0)
+
+                let breadthBoost: Double
+                switch profile.mode {
+                case .expand:
+                    breadthBoost = 1.0 / (1.0 + cov * 0.8)
+                case .balanced:
+                    breadthBoost = 1.0 / (1.0 + cov * 0.35)
+                case .consolidate:
+                    breadthBoost = 1.0
+                }
+
+                let batchPenalty: Double
+                if pickedTopicsInBatch.contains(topic) {
+                    switch profile.mode {
+                    case .expand: batchPenalty = 0.25
+                    case .balanced: batchPenalty = 0.4
+                    case .consolidate: batchPenalty = 0.6
+                    }
+                } else {
+                    batchPenalty = 1.0
+                }
+
+                return max(0.01, diffWeight * breadthBoost * batchPenalty)
+            }
+
+            let totalWeight = weights.reduce(0.0, +)
+            var r = Double.random(in: 0..<max(totalWeight, 0.0001))
+            var chosenIdx = candidates.count - 1
+            for (idx, w) in weights.enumerated() {
+                r -= w
+                if r <= 0 {
+                    chosenIdx = idx
+                    break
+                }
+            }
+
+            let chosen = candidates.remove(at: chosenIdx)
+            picks.append(chosen)
+            let rawTopic = chosen.topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let chosenTopic = rawTopic.isEmpty ? "綜合" : rawTopic
+            pickedTopicsInBatch.insert(chosenTopic)
+            topicCounts[chosenTopic, default: 0] += 1
+        }
+
+        return picks
+    }
+
     public static func pullDailyWords(
         cards: [VocabCard],
         deliveredIds: [String],
         bank: [DailyBankItem],
         countPerLang: Int,
         targetLanguages: [Language] = [.fr, .ja, .en],
-        nowMs: Double = Date().timeIntervalSince1970 * 1000
+        nowMs: Double = Date().timeIntervalSince1970 * 1000,
+        recentOutcomes: [String: [RecentAnswerRecord]] = [:]
     ) -> (addedCards: [VocabCard], addedIds: [String], countsByLang: [Language: Int]) {
         let remaining = remainingBankItems(cards: cards, deliveredIds: deliveredIds, bank: bank)
         var addedCards: [VocabCard] = []
@@ -63,8 +222,15 @@ public enum DailyDropEngine {
 
         var offset: Double = 0
         for lang in targetLanguages {
-            let langPool = remaining.filter { $0.language == lang }.shuffled()
-            let picks = langPool.prefix(max(0, countPerLang))
+            let langPool = remaining.filter { $0.language == lang }
+            let existingLangCards = cards.filter { $0.language == lang }
+            let profile = computeAdaptiveProfile(outcomes: recentOutcomes[lang.rawValue] ?? [])
+            let picks = pickWeightedBreadthBatch(
+                langPool: langPool,
+                count: countPerLang,
+                existingLangCards: existingLangCards,
+                profile: profile
+            )
             for item in picks {
                 addedIds.append(item.id)
                 countsByLang[lang, default: 0] += 1
@@ -82,6 +248,8 @@ public enum DailyDropEngine {
                         reading: item.reading,
                         furigana: item.furigana,
                         phonetic: item.phonetic,
+                        difficulty: item.difficulty,
+                        topic: item.topic,
                         srs: SRSData(dueAt: 0),
                         createdAt: nowMs + offset,
                         updatedAt: nowMs + offset

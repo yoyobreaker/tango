@@ -12,6 +12,17 @@ export type AppTab = 'study' | 'quiz' | 'library' | 'settings';
 
 export type StrictStage = 0 | 1 | 2 | 3 | 4;
 
+export type DifficultyLevel = 1 | 2 | 3;
+
+export type AdaptiveMode = 'consolidate' | 'balanced' | 'expand';
+
+export interface RecentAnswerRecord {
+  score: number; // 1 = correct/good/easy, 0.5 = hard, 0 = wrong/again
+  difficulty: DifficultyLevel;
+  topic: string;
+  at: number;
+}
+
 export interface SRSData {
   repetitions: number;
   intervalDays: number;
@@ -37,6 +48,8 @@ export interface VocabCard {
   furigana?: string;
   // English-specific fields
   phonetic?: string;
+  difficulty?: DifficultyLevel;
+  topic?: string;
   srs: SRSData;
   createdAt: number;
   updatedAt: number;
@@ -55,6 +68,8 @@ export interface ExternalWordItem {
   reading?: string;
   furigana?: string;
   phonetic?: string;
+  difficulty?: DifficultyLevel;
+  topic?: string;
 }
 
 export interface AppSettings {
@@ -93,6 +108,7 @@ export interface PersistedState {
   dailyDrop: DailyDropState;
   wordBankPool: ExternalWordItem[];
   wordBankSyncedAt: number | null;
+  recentOutcomes: Record<Language, RecentAnswerRecord[]>;
 }
 
 export type LockScreenTab = 'audio' | 'widget' | 'wallpaper';

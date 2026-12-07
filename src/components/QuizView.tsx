@@ -7,7 +7,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { ExternalWordItem, Language, SRSData, VocabCard } from '../types/vocab';
+import type { ExternalWordItem, Language, RecentAnswerRecord, SRSData, VocabCard } from '../types/vocab';
+import { computeAdaptiveProfile } from '../utils/dailyDrop';
 import {
   buildQuizQuestions,
   getStageBreakdown,
@@ -29,6 +30,7 @@ interface QuizViewProps {
   activeLanguage: Language;
   languageCards: VocabCard[];
   wordBankPool: ExternalWordItem[];
+  recentOutcomes: RecentAnswerRecord[];
   showJaFurigana: boolean;
   speakingTarget: 'word' | 'example' | null;
   remainingForActiveLang: number;
@@ -118,6 +120,7 @@ export function QuizView({
   activeLanguage,
   languageCards,
   wordBankPool,
+  recentOutcomes,
   showJaFurigana,
   speakingTarget,
   remainingForActiveLang,
@@ -135,6 +138,7 @@ export function QuizView({
   const [isFinished, setIsFinished] = useState(false);
 
   const breakdown = useMemo(() => getStageBreakdown(languageCards), [languageCards]);
+  const adaptiveProfile = useMemo(() => computeAdaptiveProfile(recentOutcomes), [recentOutcomes]);
 
   // Reset active session if user switches language
   useEffect(() => {
@@ -530,6 +534,22 @@ export function QuizView({
           <p className="text-[11.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
             嚴格依 <strong>1 → 3 → 7 天</strong> 推進；熟記後仍會於 <strong>14 天與每 21 天</strong> 自動回來回訪，答錯即退回重走 1-3-7。
           </p>
+
+          <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <span className="font-semibold text-[#1C1C1E] dark:text-white">
+              抽發策略：{adaptiveProfile.labelZh}
+              {adaptiveProfile.sampleCount > 0
+                ? ` · 近 ${adaptiveProfile.sampleCount} 題 ${Math.round(adaptiveProfile.recentAccuracy * 100)}%`
+                : ''}
+            </span>
+            <span className="text-zinc-500 dark:text-zinc-400 truncate">
+              {adaptiveProfile.mode === 'expand'
+                ? '優先跨主題拓展'
+                : adaptiveProfile.mode === 'consolidate'
+                  ? '補強基礎高頻'
+                  : '均衡分散主題'}
+            </span>
+          </div>
         </div>
 
         {/* Mastered Recall Callout */}

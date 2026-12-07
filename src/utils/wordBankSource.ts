@@ -2,7 +2,7 @@ import {
   DEFAULT_REMOTE_WORD_BANK_URL,
   LOCAL_FALLBACK_WORD_BANK_URL,
 } from '../data/dailyWordBank';
-import type { ExternalWordItem, FrenchGender, Language } from '../types/vocab';
+import type { DifficultyLevel, ExternalWordItem, FrenchGender, Language } from '../types/vocab';
 import { parseCSVRows } from './importExport';
 
 function normalizeLanguage(val: unknown): Language | null {
@@ -26,6 +26,12 @@ function makeSlug(text: string, fallbackIndex: number): string {
     .replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]+/g, '-')
     .replace(/^-+|-+$/g, '');
   return cleaned || `w${fallbackIndex}`;
+}
+
+function normalizeDifficulty(val: unknown): DifficultyLevel | undefined {
+  const num = typeof val === 'number' ? val : typeof val === 'string' ? Number(val.trim()) : NaN;
+  if (num === 1 || num === 2 || num === 3) return num;
+  return undefined;
 }
 
 function buildItemFromRaw(
@@ -58,6 +64,8 @@ function buildItemFromRaw(
     reading: cleanOpt(raw.reading),
     furigana: cleanOpt(raw.furigana),
     phonetic: cleanOpt(raw.phonetic),
+    difficulty: normalizeDifficulty(raw.difficulty),
+    topic: cleanOpt(raw.topic),
   };
 }
 

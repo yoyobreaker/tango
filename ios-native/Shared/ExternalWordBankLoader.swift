@@ -95,7 +95,9 @@ public enum ExternalWordBankLoader {
                     gender: item.gender,
                     reading: item.reading?.trimmingCharacters(in: .whitespacesAndNewlines),
                     furigana: item.furigana?.trimmingCharacters(in: .whitespacesAndNewlines),
-                    phonetic: item.phonetic?.trimmingCharacters(in: .whitespacesAndNewlines)
+                    phonetic: item.phonetic?.trimmingCharacters(in: .whitespacesAndNewlines),
+                    difficulty: (item.difficulty.map { (1...3).contains($0) ? $0 : 2 }),
+                    topic: item.topic?.trimmingCharacters(in: .whitespacesAndNewlines)
                 )
             )
         }
@@ -223,6 +225,9 @@ public enum ExternalWordBankLoader {
                 return v.isEmpty ? nil : v
             }
 
+            let diffRaw = Int(dict["difficulty"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
+            let validDifficulty = diffRaw.flatMap { (1...3).contains($0) ? $0 : nil }
+
             items.append(
                 DailyBankItem(
                     id: opt("id") ?? "ext-\(lang.rawValue)-\(idx + 1)",
@@ -236,7 +241,9 @@ public enum ExternalWordBankLoader {
                     gender: gender,
                     reading: opt("reading"),
                     furigana: opt("furigana"),
-                    phonetic: opt("phonetic")
+                    phonetic: opt("phonetic"),
+                    difficulty: validDifficulty,
+                    topic: opt("topic")
                 )
             )
         }

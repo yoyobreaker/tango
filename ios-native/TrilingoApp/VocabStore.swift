@@ -35,8 +35,10 @@ final class VocabStore: ObservableObject {
             )
             WidgetCenter.shared.reloadAllTimelines()
         }
+        let needsUpgrade = state.settings.wordBankUrl == AppConfig.defaultWordBankURL &&
+            (pool.count < 900 || pool.first?.topic == nil)
         Task {
-            if pool.isEmpty {
+            if pool.isEmpty || needsUpgrade {
                 await syncExternalWordBank(silent: true)
             }
             await NotificationManager.shared.refreshAuthorizationStatus()
@@ -118,13 +120,15 @@ final class VocabStore: ObservableObject {
         externalPool = storage.loadExternalPool()
         let result = storage.loadAndAutoDropIfNeeded()
         state = result.state
+        let needsUpgrade = state.settings.wordBankUrl == AppConfig.defaultWordBankURL &&
+            (externalPool.count < 900 || externalPool.first?.topic == nil)
         if let counts = result.droppedCounts {
             showToast(
                 "今日隨機新單字已送達：FR +\(counts[.fr] ?? 0) · JA +\(counts[.ja] ?? 0) · EN +\(counts[.en] ?? 0)"
             )
             WidgetCenter.shared.reloadAllTimelines()
             Task { await syncNotifications() }
-        } else if externalPool.isEmpty {
+        } else if externalPool.isEmpty || needsUpgrade {
             Task { await syncExternalWordBank(silent: true) }
         }
     }
@@ -211,6 +215,7 @@ final class VocabStore: ObservableObject {
         isFlipped = false
 
         let nowMs = Date().timeIntervalSince1970 * 1000
+        let score: Double = rating == .again ? 0 : (rating == .hard ? 0.5 : 1.0)
         if let idx = state.cards.firstIndex(where: { $0.id == card.id }) {
             var nextSRS = SRSEngine.computeNextSRS(card.srs, rating: rating, nowMs: nowMs)
             if rating == .again {
@@ -220,6 +225,16 @@ final class VocabStore: ObservableObject {
             state.cards[idx].updatedAt = nowMs
         }
         state.dailyLogs = DailyDropEngine.incrementDailyLog(state.dailyLogs, language: card.language)
+        state.recentOutcomes = DailyDropEngine.appendRecentOutcome(
+            state.recentOutcomes,
+            language: card.language,
+            record: RecentAnswerRecord(
+                score: score,
+                difficulty: card.difficulty ?? 2,
+                topic: card.topic ?? "綜合",
+                at: nowMs
+            )
+        )
 
         if isPracticeMode {
             practiceIndex += 1
@@ -239,12 +254,26 @@ final class VocabStore: ObservableObject {
         )
 
         var cardLang = activeLanguage
+        var diff = 2
+        var topic = "綜合"
         if let idx = state.cards.firstIndex(where: { $0.id == cardId }) {
             cardLang = state.cards[idx].language
+            diff = state.cards[idx].difficulty ?? 2
+            topic = state.cards[idx].topic ?? "綜合"
             state.cards[idx].srs = outcome.nextSrs
             state.cards[idx].updatedAt = nowMs
         }
         state.dailyLogs = DailyDropEngine.incrementDailyLog(state.dailyLogs, language: cardLang)
+        state.recentOutcomes = DailyDropEngine.appendRecentOutcome(
+            state.recentOutcomes,
+            language: cardLang,
+            record: RecentAnswerRecord(
+                score: isCorrect ? 1.0 : 0.0,
+                difficulty: diff,
+                topic: topic,
+                at: nowMs
+            )
+        )
         persistAndReloadWidget()
         return outcome
     }
@@ -281,7 +310,8 @@ final class VocabStore: ObservableObject {
             deliveredIds: state.dailyDrop.deliveredIds,
             bank: externalPool,
             countPerLang: state.settings.dailyNewPerLang,
-            targetLanguages: langs
+            targetLanguages: langs,
+            recentOutcomes: state.recentOutcomes
         )
 
         guard !result.addedCards.isEmpty else {

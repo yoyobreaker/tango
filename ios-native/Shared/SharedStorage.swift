@@ -111,11 +111,12 @@ public final class SharedStorage: @unchecked Sendable {
     public func makeInitialState() -> PersistedState {
         let bank = loadWordBank()
         return PersistedState(
-            version: 3,
+            version: 4,
             cards: bank.seedCards,
             settings: AppSettings(),
             dailyLogs: [:],
-            dailyDrop: DailyDropState()
+            dailyDrop: DailyDropState(),
+            recentOutcomes: [:]
         )
     }
 
@@ -176,7 +177,7 @@ public final class SharedStorage: @unchecked Sendable {
         }
 
         var next = state
-        next.version = 3
+        next.version = 4
         next.cards = nextCards
         next.dailyDrop.deliveredIds = nextDeliveredIds
         return next
@@ -189,7 +190,7 @@ public final class SharedStorage: @unchecked Sendable {
 
         if let data = try? Data(contentsOf: fileURL),
            let decoded = try? JSONDecoder().decode(PersistedState.self, from: data) {
-            if decoded.version < 3 {
+            if decoded.version < 4 {
                 let migrated = migrateToCurrentVersion(decoded)
                 saveState(migrated)
                 return migrated
@@ -240,7 +241,8 @@ public final class SharedStorage: @unchecked Sendable {
             deliveredIds: state.dailyDrop.deliveredIds,
             bank: pool,
             countPerLang: state.settings.dailyNewPerLang,
-            nowMs: date.timeIntervalSince1970 * 1000
+            nowMs: date.timeIntervalSince1970 * 1000,
+            recentOutcomes: state.recentOutcomes
         )
 
         if !result.addedCards.isEmpty {

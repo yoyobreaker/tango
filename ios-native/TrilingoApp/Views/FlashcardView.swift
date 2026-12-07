@@ -16,6 +16,16 @@ struct FlashcardView: View {
                 if card.language == .fr, let gender = card.gender, gender != .none {
                     genderPill(gender)
                 }
+                if let topic = card.topic, !topic.isEmpty {
+                    let level = card.difficulty.map { " · L\($0)" } ?? ""
+                    Text("\(topic)\(level)")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Color.primary.opacity(0.06))
+                        .foregroundColor(.secondary)
+                        .clipShape(Capsule())
+                }
                 Spacer()
                 statusPill
             }

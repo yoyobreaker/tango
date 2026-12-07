@@ -140,6 +140,29 @@ struct QuizView: View {
                         Text("嚴格依 1 → 3 → 7 天推進；熟記後仍會於 14 天與每 21 天自動回來回訪，答錯即退回重走 1-3-7。")
                             .font(.system(size: 11.5))
                             .foregroundColor(.secondary)
+
+                        let profile = DailyDropEngine.computeAdaptiveProfile(
+                            outcomes: store.state.recentOutcomes[store.activeLanguage.rawValue] ?? []
+                        )
+                        let accStr = profile.sampleCount > 0
+                            ? " · 近 \(profile.sampleCount) 題 \(Int((profile.recentAccuracy * 100).rounded()))%"
+                            : ""
+                        HStack {
+                            Text("抽發策略：\(profile.labelZh)\(accStr)")
+                                .font(.system(size: 11, weight: .semibold))
+                            Spacer()
+                            Text(
+                                profile.mode == .expand
+                                ? "優先跨主題拓展"
+                                : (profile.mode == .consolidate ? "補強基礎高頻" : "均衡分散主題")
+                            )
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color(uiColor: .systemGroupedBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .padding(14)
                     .background(Color(uiColor: .secondarySystemGroupedBackground))

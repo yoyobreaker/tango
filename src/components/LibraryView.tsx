@@ -221,6 +221,12 @@ export function LibraryView({
                         {card.srs.intervalDays}天
                       </span>
                     )}
+                    {card.topic && (
+                      <span className="px-1.5 py-0.5 rounded-md text-[10.5px] font-medium bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
+                        {card.topic}
+                        {card.difficulty ? `·L${card.difficulty}` : ''}
+                      </span>
+                    )}
                     {card.pos && (
                       <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
                         {card.pos}
