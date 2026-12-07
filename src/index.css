@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+      "PingFang TC", "Hiragino Sans", "Noto Sans TC", sans-serif;
+  }
+
+  body {
+    background-color: #e5e5ea;
+  }
+
+  html.dark body {
+    background-color: #111113;
+  }
+
+  button {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+}
+
+ruby {
+  ruby-position: over;
+}
+
+ruby rt {
+  font-size: 0.4em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #6b7280;
+}
+
+html.dark ruby rt {
+  color: #a1a1aa;
+}

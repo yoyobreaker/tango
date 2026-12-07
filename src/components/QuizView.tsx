@@ -1,0 +1,601 @@
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  RotateCcw,
+  Sparkles,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Language, SRSData, VocabCard } from '../types/vocab';
+import {
+  buildQuizQuestions,
+  getStageBreakdown,
+  type QuizMode,
+  type QuizOption,
+  type QuizQuestion,
+  type QuizScope,
+} from '../utils/quiz';
+import { formatFrenchDisplayWord, stopSpeech } from '../utils/speech';
+import { getStageLabel } from '../utils/srs';
+
+interface QuizAnswerOutcome {
+  nextSrs: SRSData;
+  scheduleChanged: boolean;
+  summaryZh: string;
+}
+
+interface QuizViewProps {
+  activeLanguage: Language;
+  languageCards: VocabCard[];
+  showJaFurigana: boolean;
+  speakingTarget: 'word' | 'example' | null;
+  remainingForActiveLang: number;
+  dailyNewPerLang: number;
+  onSpeakWord: (card: VocabCard) => void;
+  onSubmitAnswer: (cardId: string, isCorrect: boolean, wasDue: boolean) => QuizAnswerOutcome;
+  onClaimLanguageWords: () => void;
+}
+
+interface QuizResultItem {
+  card: VocabCard;
+  isCorrect: boolean;
+  wasDue: boolean;
+  isMasteredRecall: boolean;
+  nextSrs: SRSData;
+  summaryZh: string;
+}
+
+const MODE_OPTIONS: Array<{ id: QuizMode; label: string }> = [
+  { id: 'word-to-zh', label: '看字選義' },
+  { id: 'zh-to-word', label: '看義選字' },
+  { id: 'listen', label: '聽音辨字' },
+];
+
+function renderJapaneseText(card: VocabCard, showFurigana: boolean): ReactNode {
+  if (!showFurigana) return <span>{card.word}</span>;
+  if (card.furigana && card.furigana.includes('[')) {
+    const parts: ReactNode[] = [];
+    const regex = /([^\[\]\s]+)\[([^\]]+)\]/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+    let idx = 0;
+
+    while ((match = regex.exec(card.furigana)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push(<span key={`t-${idx++}`}>{card.furigana.slice(lastIndex, match.index)}</span>);
+      }
+      parts.push(
+        <ruby key={`r-${idx++}`}>
+          {match[1]}
+          <rt>{match[2]}</rt>
+        </ruby>
+      );
+      lastIndex = regex.lastIndex;
+    }
+    if (lastIndex < card.furigana.length) {
+      parts.push(<span key={`e-${idx++}`}>{card.furigana.slice(lastIndex)}</span>);
+    }
+    return <span className="inline-flex flex-wrap items-baseline justify-center">{parts}</span>;
+  }
+  if (card.reading && card.reading !== card.word) {
+    return (
+      <ruby>
+        {card.word}
+        <rt>{card.reading}</rt>
+      </ruby>
+    );
+  }
+  return <span>{card.word}</span>;
+}
+
+function renderFrenchWord(card: VocabCard): ReactNode {
+  const article = (card.article ?? '').trim();
+  const isMasc = card.gender === 'm';
+  const isFem = card.gender === 'f';
+  const articleCls = isMasc
+    ? 'text-[#007AFF] dark:text-[#64D2FF]'
+    : isFem
+      ? 'text-[#FF2D55] dark:text-[#FF6482]'
+      : 'text-zinc-500 dark:text-zinc-400';
+  const needsSpace = article && !article.endsWith("'") && !article.endsWith('’');
+
+  return (
+    <span className="text-[30px] font-bold leading-tight tracking-tight">
+      {article && (
+        <span className={`${articleCls} font-extrabold`}>
+          {article}
+          {needsSpace ? ' ' : ''}
+        </span>
+      )}
+      <span className="text-[#1C1C1E] dark:text-white">{card.word}</span>
+    </span>
+  );
+}
+
+export function QuizView({
+  activeLanguage,
+  languageCards,
+  showJaFurigana,
+  speakingTarget,
+  remainingForActiveLang,
+  dailyNewPerLang,
+  onSpeakWord,
+  onSubmitAnswer,
+  onClaimLanguageWords,
+}: QuizViewProps) {
+  const [mode, setMode] = useState<QuizMode>('word-to-zh');
+  const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [currentOutcome, setCurrentOutcome] = useState<QuizAnswerOutcome | null>(null);
+  const [results, setResults] = useState<QuizResultItem[]>([]);
+  const [isFinished, setIsFinished] = useState(false);
+
+  const breakdown = useMemo(() => getStageBreakdown(languageCards), [languageCards]);
+
+  // Reset active session if user switches language
+  useEffect(() => {
+    stopSpeech();
+    setQuestions(null);
+    setCurrentIndex(0);
+    setSelectedOptionId(null);
+    setCurrentOutcome(null);
+    setResults([]);
+    setIsFinished(false);
+  }, [activeLanguage]);
+
+  const currentQuestion =
+    questions && !isFinished && currentIndex < questions.length
+      ? questions[currentIndex]
+      : null;
+
+  // Auto-play audio in listening mode when advancing questions
+  useEffect(() => {
+    if (!currentQuestion || mode !== 'listen' || selectedOptionId !== null) return;
+    onSpeakWord(currentQuestion.card);
+  }, [currentQuestion?.card.id, currentIndex, mode, selectedOptionId, onSpeakWord]);
+
+  const startSession = (scope: QuizScope, forcedCards?: VocabCard[]) => {
+    stopSpeech();
+    const built = buildQuizQuestions(
+      languageCards,
+      activeLanguage,
+      mode,
+      scope,
+      10,
+      Date.now(),
+      forcedCards
+    );
+    if (built.length === 0) return;
+    setQuestions(built);
+    setCurrentIndex(0);
+    setSelectedOptionId(null);
+    setCurrentOutcome(null);
+    setResults([]);
+    setIsFinished(false);
+  };
+
+  const exitSession = () => {
+    stopSpeech();
+    setQuestions(null);
+    setCurrentIndex(0);
+    setSelectedOptionId(null);
+    setCurrentOutcome(null);
+    setResults([]);
+    setIsFinished(false);
+  };
+
+  const handleSelectOption = (option: QuizOption) => {
+    if (!currentQuestion || selectedOptionId !== null) return;
+    setSelectedOptionId(option.id);
+    const outcome = onSubmitAnswer(
+      currentQuestion.card.id,
+      option.isCorrect,
+      currentQuestion.wasDue
+    );
+    setCurrentOutcome(outcome);
+    setResults((prev) => [
+      ...prev,
+      {
+        card: currentQuestion.card,
+        isCorrect: option.isCorrect,
+        wasDue: currentQuestion.wasDue,
+        isMasteredRecall: currentQuestion.isMasteredRecall,
+        nextSrs: outcome.nextSrs,
+        summaryZh: outcome.summaryZh,
+      },
+    ]);
+  };
+
+  const handleNext = () => {
+    stopSpeech();
+    if (!questions) return;
+    if (currentIndex + 1 >= questions.length) {
+      setIsFinished(true);
+      return;
+    }
+    setCurrentIndex((prev) => prev + 1);
+    setSelectedOptionId(null);
+    setCurrentOutcome(null);
+  };
+
+  // ========================
+  // 1. Summary Screen
+  // ========================
+  if (questions && isFinished) {
+    const correctCount = results.filter((r) => r.isCorrect).length;
+    const totalCount = results.length;
+    const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+    const wrongCards = results.filter((r) => !r.isCorrect).map((r) => r.card);
+    const masteredCount = results.filter(
+      (r) => r.isCorrect && r.nextSrs.intervalDays >= 7
+    ).length;
+
+    return (
+      <section className="flex-1 min-h-0 flex flex-col px-4 py-3 overflow-hidden">
+        <div className="shrink-0 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-4 text-center shadow-xs">
+          <div className="text-[12px] font-semibold text-[#007AFF] dark:text-[#64D2FF]">
+            小考結算 · {activeLanguage.toUpperCase()}
+          </div>
+          <div className="text-[32px] font-extrabold text-[#1C1C1E] dark:text-white mt-0.5">
+            {correctCount} / {totalCount}
+            <span className="text-[18px] font-bold text-zinc-500 dark:text-zinc-400 ml-2">
+              ({accuracy}%)
+            </span>
+          </div>
+          <div className="text-[12.5px] text-zinc-500 dark:text-zinc-400 mt-1">
+            {wrongCards.length === 0
+              ? `全對！已依 1-3-7 記憶曲線安排下次小考（含 ${masteredCount} 個熟記追蹤）`
+              : `答對 ${correctCount} 題推進排程 · 答錯 ${wrongCards.length} 題退回重走 1-3-7`}
+          </div>
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto py-2.5 space-y-2">
+          {results.map((item, idx) => (
+            <div
+              key={`${item.card.id}-${idx}`}
+              className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0 flex items-center gap-2.5">
+                {item.isCorrect ? (
+                  <CheckCircle2 className="w-5 h-5 text-[#34C759] shrink-0" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-[#FF3B30] shrink-0" />
+                )}
+                <div className="min-w-0">
+                  <div className="text-[15px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                    {item.card.language === 'fr'
+                      ? formatFrenchDisplayWord(item.card)
+                      : item.card.word}
+                  </div>
+                  <div className="text-[12px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {item.card.meaningZh}
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-semibold ${
+                  item.isCorrect
+                    ? 'bg-[#34C759]/14 text-[#248A3D] dark:text-[#30D158]'
+                    : 'bg-[#FF3B30]/12 text-[#D70015] dark:text-[#FF6961]'
+                }`}
+              >
+                {getStageLabel(item.nextSrs)}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="shrink-0 flex flex-col gap-2 pt-1">
+          {wrongCards.length > 0 && (
+            <button
+              type="button"
+              onClick={() => startSession('strict-due', wrongCards)}
+              className="w-full min-h-[48px] rounded-2xl bg-[#FF9500] text-white font-semibold text-[15px] flex items-center justify-center gap-1.5 active:opacity-90"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>錯題立刻重考（{wrongCards.length} 題）</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={exitSession}
+            className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[15px] active:opacity-90"
+          >
+            返回小考區
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  // ========================
+  // 2. Active Question Screen
+  // ========================
+  if (currentQuestion) {
+    const q = currentQuestion;
+    const isAnswered = selectedOptionId !== null;
+    const stageText = q.isMasteredRecall ? '熟記回訪' : getStageLabel(q.card.srs);
+
+    return (
+      <section className="flex-1 min-h-0 flex flex-col px-4 pt-1.5 pb-2 overflow-hidden">
+        {/* Progress & Stage Strip */}
+        <div className="shrink-0 flex items-center justify-between gap-2 h-7">
+          <div className="flex items-center gap-2">
+            <span className="text-[12.5px] font-bold text-[#1C1C1E] dark:text-white">
+              第 {currentIndex + 1}/{questions!.length} 題
+            </span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                q.isMasteredRecall
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/22 dark:text-[#64D2FF]'
+              }`}
+            >
+              {stageText}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={exitSession}
+            className="px-2.5 py-1 rounded-lg text-[12px] font-semibold text-zinc-500 dark:text-zinc-400 bg-black/5 dark:bg-white/10"
+          >
+            結束
+          </button>
+        </div>
+
+        {/* Prompt Card */}
+        <div className="shrink-0 mt-1.5 rounded-[22px] bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-4 shadow-xs flex flex-col items-center justify-center text-center min-h-[126px]">
+          {mode === 'word-to-zh' && (
+            <>
+              {q.card.language === 'fr' && renderFrenchWord(q.card)}
+              {q.card.language === 'ja' && (
+                <div className="text-[30px] font-bold text-[#1C1C1E] dark:text-white leading-snug">
+                  {renderJapaneseText(q.card, showJaFurigana)}
+                </div>
+              )}
+              {q.card.language === 'en' && (
+                <div>
+                  <div className="text-[30px] font-bold text-[#1C1C1E] dark:text-white leading-tight">
+                    {q.card.word}
+                  </div>
+                  {q.card.phonetic && (
+                    <div className="text-[14px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
+                      {q.card.phonetic}
+                    </div>
+                  )}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => onSpeakWord(q.card)}
+                className={`mt-2.5 px-3.5 h-[32px] rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 ${
+                  speakingTarget === 'word'
+                    ? 'bg-[#007AFF] text-white'
+                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#007AFF] dark:text-[#64D2FF]'
+                }`}
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>發音提示</span>
+              </button>
+            </>
+          )}
+
+          {mode === 'zh-to-word' && (
+            <div className="space-y-1.5">
+              {q.card.pos && (
+                <span className="inline-block px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-[11.5px] font-semibold text-zinc-500 dark:text-zinc-300">
+                  {q.card.pos}
+                </span>
+              )}
+              <div className="text-[22px] font-bold text-[#1C1C1E] dark:text-white leading-snug">
+                {q.card.meaningZh}
+              </div>
+            </div>
+          )}
+
+          {mode === 'listen' && (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => onSpeakWord(q.card)}
+                className={`px-5 min-h-[48px] rounded-2xl text-[15px] font-bold inline-flex items-center gap-2 transition-colors ${
+                  speakingTarget === 'word'
+                    ? 'bg-[#007AFF] text-white'
+                    : 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/22 dark:text-[#64D2FF]'
+                }`}
+              >
+                <Volume2 className="w-5 h-5" />
+                <span>點擊重聽發音</span>
+              </button>
+              <div className="text-[12px] text-zinc-500 dark:text-zinc-400">
+                聽發音並選出正確單字{isAnswered ? `：${q.card.meaningZh}` : ''}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 4 Option Buttons */}
+        <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 py-2 overflow-y-auto">
+          {q.options.map((opt) => {
+            const isSelected = selectedOptionId === opt.id;
+            let btnCls =
+              'bg-white dark:bg-[#1C1C1E] border-black/8 dark:border-white/10 text-[#1C1C1E] dark:text-white';
+            if (isAnswered) {
+              if (opt.isCorrect) {
+                btnCls =
+                  'bg-[#34C759]/15 border-[#34C759] text-[#1D7A34] dark:text-[#30D158]';
+              } else if (isSelected) {
+                btnCls =
+                  'bg-[#FF3B30]/14 border-[#FF3B30] text-[#D70015] dark:text-[#FF6961]';
+              } else {
+                btnCls =
+                  'bg-white/60 dark:bg-[#1C1C1E]/60 border-black/5 dark:border-white/5 text-zinc-400 dark:text-zinc-500';
+              }
+            }
+
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                disabled={isAnswered}
+                onClick={() => handleSelectOption(opt)}
+                className={`w-full min-h-[48px] px-3.5 py-2 rounded-2xl border text-left flex items-center justify-between gap-2 transition-colors ${btnCls}`}
+              >
+                <span className="text-[15px] font-bold leading-snug">{opt.primary}</span>
+                {opt.secondary && (
+                  <span className="text-[12px] font-medium opacity-75 shrink-0">
+                    {opt.secondary}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Answer Feedback & Next Button */}
+        {isAnswered && currentOutcome && (
+          <div className="shrink-0 space-y-2 pt-0.5">
+            <div
+              className={`rounded-xl px-3 py-2 text-[12.5px] font-semibold ${
+                results[results.length - 1]?.isCorrect
+                  ? 'bg-[#34C759]/14 text-[#1D7A34] dark:text-[#30D158]'
+                  : 'bg-[#FF3B30]/12 text-[#D70015] dark:text-[#FF6961]'
+              }`}
+            >
+              <div>{currentOutcome.summaryZh}</div>
+              {q.card.example && (
+                <div className="text-[11.5px] font-normal text-zinc-600 dark:text-zinc-300 mt-0.5 truncate">
+                  {q.card.example}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleNext}
+              className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[15.5px] active:opacity-90"
+            >
+              {currentIndex + 1 >= questions!.length ? '查看小考成績' : '下一題'}
+            </button>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  // ========================
+  // 3. Lobby Screen
+  // ========================
+  const stagePills = [
+    { label: '新字/重來', count: breakdown.stage0, cls: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200' },
+    { label: '1天階', count: breakdown.stage1, cls: 'bg-amber-500/14 text-amber-700 dark:text-amber-300' },
+    { label: '3天階', count: breakdown.stage2, cls: 'bg-orange-500/14 text-orange-700 dark:text-orange-300' },
+    { label: '7天熟記', count: breakdown.stage3, cls: 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#64D2FF]' },
+    { label: '14–21天回訪', count: breakdown.stage4, cls: 'bg-emerald-500/14 text-emerald-700 dark:text-emerald-300' },
+  ];
+
+  return (
+    <section className="flex-1 min-h-0 flex flex-col justify-between px-4 py-3 overflow-y-auto gap-3">
+      <div className="space-y-3">
+        {/* 1-3-7 Ladder Dashboard */}
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <ClipboardCheck className="w-4 h-4 text-[#007AFF] dark:text-[#64D2FF]" />
+              <h2 className="text-[14.5px] font-bold text-[#1C1C1E] dark:text-white">
+                嚴格 1-3-7 記憶階梯
+              </h2>
+            </div>
+            <span className="text-[12px] font-semibold text-zinc-500 dark:text-zinc-400">
+              共 {languageCards.length} 字
+            </span>
+          </div>
+
+          <div className="grid grid-cols-5 gap-1.5">
+            {stagePills.map((p) => (
+              <div
+                key={p.label}
+                className={`rounded-xl py-2 px-1 text-center ${p.cls}`}
+              >
+                <div className="text-[16px] font-extrabold leading-tight">{p.count}</div>
+                <div className="text-[10px] font-semibold mt-0.5 leading-tight">{p.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-[11.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            嚴格依 <strong>1 → 3 → 7 天</strong> 推進；熟記後仍會於 <strong>14 天與每 21 天</strong> 自動回來回訪，答錯即退回重走 1-3-7。
+          </p>
+        </div>
+
+        {/* Mastered Recall Callout */}
+        {breakdown.masteredRecallDue > 0 && (
+          <div className="rounded-2xl bg-emerald-500/14 border border-emerald-500/25 px-3.5 py-2.5 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300">
+            有 {breakdown.masteredRecallDue} 個已熟記單字到回訪日，回來接受複習考驗囉！
+          </div>
+        )}
+
+        {/* Quiz Mode Selector */}
+        <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-3.5 space-y-2">
+          <div className="text-[12.5px] font-semibold text-zinc-500 dark:text-zinc-400">
+            選擇小考題型
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 p-0.5 rounded-xl bg-black/5 dark:bg-white/8">
+            {MODE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setMode(opt.id)}
+                className={`h-[36px] rounded-[10px] text-[13px] font-semibold transition-colors ${
+                  mode === opt.id
+                    ? 'bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white shadow-xs'
+                    : 'text-zinc-500 dark:text-zinc-400'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Thumb-Zone Actions */}
+      <div className="shrink-0 flex flex-col gap-2 pt-1">
+        <button
+          type="button"
+          disabled={breakdown.dueTotal === 0}
+          onClick={() => startSession('strict-due')}
+          className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] disabled:opacity-45 text-white font-semibold text-[15px] active:opacity-90"
+        >
+          {breakdown.dueTotal === 0
+            ? '目前無到期單字（1-3-7 等待中）'
+            : `開始 1-3-7 嚴格小考（到期 ${breakdown.dueTotal} 題）`}
+        </button>
+
+        {languageCards.length > 0 && (
+          <button
+            type="button"
+            onClick={() => startSession('mixed-recall')}
+            className="w-full min-h-[48px] rounded-2xl bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white font-semibold text-[14.5px] border border-black/8 dark:border-white/10 active:opacity-90"
+          >
+            綜合＋熟記回訪抽考（最多 {Math.min(10, languageCards.length)} 題）
+          </button>
+        )}
+
+        {breakdown.dueTotal === 0 && remainingForActiveLang > 0 && (
+          <button
+            type="button"
+            onClick={onClaimLanguageWords}
+            className="w-full min-h-[48px] rounded-2xl bg-[#34C759] dark:bg-[#30D158] text-white font-semibold text-[14.5px] flex items-center justify-center gap-1.5 active:opacity-90"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>
+              領取下一批 {Math.min(dailyNewPerLang, remainingForActiveLang)} 個新單字（庫存 {remainingForActiveLang}）
+            </span>
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

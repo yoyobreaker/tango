@@ -1,0 +1,450 @@
+import { CalendarPlus, Flame, Lock, RotateCcw, Smartphone, Volume2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { LANGUAGE_LEVEL_LABELS } from '../data/dailyWordBank';
+import type { AppSettings, DailyLog, Language, ThemeMode, VocabCard } from '../types/vocab';
+import { getBankTotalsByLang } from '../utils/dailyDrop';
+import {
+  getResolvedVoice,
+  getVoicesForLanguage,
+  speakText,
+  subscribeVoicesChanged,
+} from '../utils/speech';
+import { getCardStatus, isCardDue } from '../utils/srs';
+import { calculateStreakDays, getLocalDateKey } from '../utils/storage';
+
+interface SettingsStatsViewProps {
+  cards: VocabCard[];
+  settings: AppSettings;
+  dailyLogs: DailyLog;
+  isLockModeActive: boolean;
+  remainingBankCounts: Record<Language | 'total', number>;
+  lastDropDate: string | null;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  onClaimAllWords: () => void;
+  onOpenLockScreen: () => void;
+  onResetDemo: () => void;
+}
+
+const LANG_META: Array<{ code: Language; name: string; color: string }> = [
+  { code: 'fr', name: '法文 Français', color: 'bg-[#FF2D55]' },
+  { code: 'ja', name: '日文 日本語', color: 'bg-[#FF9500]' },
+  { code: 'en', name: '英文 English', color: 'bg-[#007AFF]' },
+];
+
+const VOICE_SAMPLES: Array<{ code: Language; label: string; sample: string }> = [
+  { code: 'en', label: 'EN', sample: 'average' },
+  { code: 'ja', label: 'JA', sample: 'しゅうかん' },
+  { code: 'fr', label: 'FR', sample: 'le soleil' },
+];
+
+export function SettingsStatsView({
+  cards,
+  settings,
+  dailyLogs,
+  isLockModeActive,
+  remainingBankCounts,
+  lastDropDate,
+  onUpdateSettings,
+  onClaimAllWords,
+  onOpenLockScreen,
+  onResetDemo,
+}: SettingsStatsViewProps) {
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [, setVoiceTick] = useState(0);
+
+  useEffect(() => subscribeVoicesChanged(() => setVoiceTick((t) => t + 1)), []);
+
+  const todayKey = getLocalDateKey();
+  const todayCount = dailyLogs[todayKey]?.total ?? 0;
+  const streak = calculateStreakDays(dailyLogs);
+  const bankTotals = useMemo(() => getBankTotalsByLang(), []);
+  const droppedToday = lastDropDate === todayKey;
+
+  return (
+    <section className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3.5">
+      {/* Featured Lock Screen Companion Card */}
+      <div className="rounded-2xl bg-gradient-to-br from-[#0A84FF] to-[#5856D6] p-4 text-white shadow-md">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-white/85">
+              <Lock className="w-3.5 h-3.5" />
+              <span>iOS 鎖定螢幕常駐方案</span>
+              {isLockModeActive && (
+                <span className="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">
+                  播放中
+                </span>
+              )}
+            </div>
+            <h2 className="text-[18px] font-bold mt-1">鎖屏背單字工具組</h2>
+            <p className="text-[12.5px] text-white/85 mt-1 leading-snug">
+              結合「鎖屏播放卡片」、「iOS Scriptable 鎖屏小工具」與「750×1334 單字桌布」，鎖定畫面也能即時背單字。
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenLockScreen}
+          className="mt-3 w-full min-h-[48px] rounded-xl bg-white text-[#0A84FF] font-bold text-[15px] shadow-xs active:opacity-90"
+        >
+          開啟鎖屏工具與設定
+        </button>
+      </div>
+
+      {/* Study Statistics */}
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">學習統計</h3>
+          <div className="flex items-center gap-3 text-[12.5px] font-semibold">
+            <span className="text-[#007AFF] dark:text-[#64D2FF]">今日 {todayCount} 題</span>
+            <span className="flex items-center gap-1 text-[#FF9500]">
+              <Flame className="w-3.5 h-3.5" />
+              連續 {streak} 天
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          {LANG_META.map(({ code, name, color }) => {
+            const langCards = cards.filter((c) => c.language === code);
+            const mastered = langCards.filter((c) => getCardStatus(c) === 'mastered').length;
+            const learning = langCards.filter((c) => getCardStatus(c) === 'learning').length;
+            const due = langCards.filter((c) => isCardDue(c)).length;
+            const total = langCards.length;
+            const pct = total > 0 ? Math.round(((mastered + learning * 0.4) / total) * 100) : 0;
+
+            return (
+              <div key={code} className="space-y-1">
+                <div className="flex items-center justify-between text-[12.5px]">
+                  <span className="font-semibold text-[#1C1C1E] dark:text-zinc-200">{name}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    熟記 {mastered}/{total} · 待複習 {due}
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-black/6 dark:bg-white/10 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${color} transition-all duration-300`}
+                    style={{ width: `${Math.min(100, pct)}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Daily Automatic Word Drip */}
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <CalendarPlus className="w-4 h-4 text-[#34C759]" />
+            <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
+              每日固定新單字配給
+            </h3>
+          </div>
+          <span
+            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+              droppedToday
+                ? 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]'
+                : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+            }`}
+          >
+            {droppedToday ? '今日已派發' : '等待派發'}
+          </span>
+        </div>
+
+        <div className="space-y-1.5">
+          {LANG_META.map(({ code, name }) => (
+            <div
+              key={code}
+              className="flex items-center justify-between text-[12px] px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]"
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-semibold text-[#1C1C1E] dark:text-white truncate">
+                  {name.split(' ')[0]}
+                </span>
+                <span className="px-1.5 py-0.5 rounded-md bg-white dark:bg-[#3A3A3C] text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300">
+                  {LANGUAGE_LEVEL_LABELS[code]}
+                </span>
+              </div>
+              <span className="text-zinc-500 dark:text-zinc-400 font-medium shrink-0">
+                剩餘 {remainingBankCounts[code]}/{bankTotals[code]}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <label className="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
+          <div>
+            <div className="text-[13.5px] font-semibold text-[#1C1C1E] dark:text-white">
+              每日開啟 App 自動補充新單字
+            </div>
+            <div className="text-[11.5px] text-zinc-500 dark:text-zinc-400">
+              每天自動把新單字放進待複習佇列
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={settings.autoDailyDrop}
+            onChange={(e) => onUpdateSettings({ autoDailyDrop: e.target.checked })}
+            className="w-5 h-5 accent-[#007AFF]"
+          />
+        </label>
+
+        <div>
+          <div className="text-[12px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">
+            每日每語配給量
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {([3, 5, 8] as const).map((quota) => (
+              <button
+                key={quota}
+                type="button"
+                onClick={() => onUpdateSettings({ dailyNewPerLang: quota })}
+                className={`h-[34px] rounded-xl text-[12px] font-semibold ${
+                  settings.dailyNewPerLang === quota
+                    ? 'bg-[#007AFF] text-white'
+                    : 'bg-black/5 dark:bg-white/8 text-zinc-600 dark:text-zinc-300'
+                }`}
+              >
+                每語 {quota} 字/天
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={remainingBankCounts.total === 0}
+          onClick={onClaimAllWords}
+          className="w-full min-h-[48px] rounded-2xl bg-[#34C759] dark:bg-[#30D158] disabled:opacity-45 text-white font-semibold text-[14.5px] active:opacity-90"
+        >
+          {remainingBankCounts.total === 0
+            ? '內建單字庫已全數領取完畢'
+            : `立即加領一組新單字（每語 +${settings.dailyNewPerLang}）`}
+        </button>
+      </div>
+
+      {/* Preferences */}
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-3.5">
+        <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">個人化設定</h3>
+
+        {/* Theme */}
+        <div>
+          <div className="text-[12.5px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">
+            外觀模式
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 p-0.5 rounded-xl bg-black/5 dark:bg-white/8">
+            {(
+              [
+                { id: 'light', label: '淺色' },
+                { id: 'dark', label: '深色' },
+                { id: 'system', label: '跟隨系統' },
+              ] as Array<{ id: ThemeMode; label: string }>
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onUpdateSettings({ theme: opt.id })}
+                className={`h-[34px] rounded-[10px] text-[12.5px] font-semibold ${
+                  settings.theme === opt.id
+                    ? 'bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white shadow-xs'
+                    : 'text-zinc-500 dark:text-zinc-400'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Toggle Rows */}
+        <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+          <div>
+            <div className="text-[14px] font-semibold text-[#1C1C1E] dark:text-white">
+              日文正面預設顯示假名
+            </div>
+            <div className="text-[11.5px] text-zinc-500 dark:text-zinc-400">
+              關閉時只顯示漢字，適合進階測驗
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={settings.showJaFurigana}
+            onChange={(e) => onUpdateSettings({ showJaFurigana: e.target.checked })}
+            className="w-5 h-5 accent-[#007AFF]"
+          />
+        </label>
+
+        <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+          <div>
+            <div className="text-[14px] font-semibold text-[#1C1C1E] dark:text-white">
+              切換卡片時自動朗讀
+            </div>
+            <div className="text-[11.5px] text-zinc-500 dark:text-zinc-400">
+              自動依語言切換 fr-FR / ja-JP / en-US
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={settings.autoSpeak}
+            onChange={(e) => onUpdateSettings({ autoSpeak: e.target.checked })}
+            className="w-5 h-5 accent-[#007AFF]"
+          />
+        </label>
+
+        {/* Speech Speed */}
+        <div>
+          <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">
+            <Volume2 className="w-3.5 h-3.5" />
+            <span>語音朗讀速度</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {[
+              { rate: 0.75, label: '0.75x 慢速' },
+              { rate: 1.0, label: '1.0x 標準' },
+              { rate: 1.15, label: '1.15x 稍快' },
+            ].map((item) => (
+              <button
+                key={item.rate}
+                type="button"
+                onClick={() => onUpdateSettings({ speechRate: item.rate })}
+                className={`h-[34px] rounded-xl text-[12px] font-semibold ${
+                  settings.speechRate === item.rate
+                    ? 'bg-[#007AFF] text-white'
+                    : 'bg-black/5 dark:bg-white/8 text-zinc-600 dark:text-zinc-300'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Online Trilingual Native Audio Toggle */}
+        <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+          <div>
+            <div className="text-[14px] font-semibold text-[#1C1C1E] dark:text-white">
+              三語優先使用雲端原生語音 (FR / JA / EN)
+            </div>
+            <div className="text-[11.5px] text-zinc-500 dark:text-zinc-400">
+              連網時各語系分別使用純正法／日／美語原聲，離線自動切換本地語音
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={settings.preferOnlineAudio}
+            onChange={(e) => onUpdateSettings({ preferOnlineAudio: e.target.checked })}
+            className="w-5 h-5 accent-[#007AFF]"
+          />
+        </label>
+
+        {/* Per-language Voice Picker */}
+        <div className="space-y-2 pt-1 border-t border-black/6 dark:border-white/8">
+          <div className="text-[12.5px] font-semibold text-zinc-500 dark:text-zinc-400">
+            離線／本地發音人選擇（指定後優先使用該裝置聲音）
+          </div>
+          {VOICE_SAMPLES.map(({ code, label, sample }) => {
+            const voices = getVoicesForLanguage(code);
+            const autoVoice = getResolvedVoice(code);
+            const selectedName = settings.preferredVoices[code] ?? '';
+
+            return (
+              <div key={code} className="flex items-center gap-2">
+                <span className="w-8 shrink-0 text-[12px] font-bold text-center py-1 rounded-lg bg-black/5 dark:bg-white/10 text-[#1C1C1E] dark:text-white">
+                  {label}
+                </span>
+                <select
+                  aria-label={`${label} 發音人`}
+                  value={selectedName}
+                  onChange={(e) =>
+                    onUpdateSettings({
+                      preferredVoices: {
+                        ...settings.preferredVoices,
+                        [code]: e.target.value,
+                      },
+                    })
+                  }
+                  className="flex-1 min-w-0 h-[38px] px-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[12.5px] text-[#1C1C1E] dark:text-white border border-black/6 dark:border-white/10 truncate"
+                >
+                  <option value="">
+                    {autoVoice ? `自動最佳 (${autoVoice.name})` : '自動最佳 (系統預設)'}
+                  </option>
+                  {voices.map((v) => (
+                    <option key={`${v.name}-${v.lang}`} value={v.name}>
+                      {v.name} ({v.lang})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakText(sample, code, {
+                      rate: settings.speechRate,
+                      preferredVoiceName: selectedName,
+                      preferOnlineAudio: settings.preferOnlineAudio,
+                    })
+                  }
+                  className="shrink-0 min-h-[38px] px-3 rounded-xl bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/22 dark:text-[#64D2FF] text-[12px] font-semibold"
+                >
+                  試聽
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* iOS PWA Install Guide */}
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-2">
+        <div className="flex items-center gap-1.5 text-[14px] font-bold text-[#1C1C1E] dark:text-white">
+          <Smartphone className="w-4 h-4 text-[#007AFF]" />
+          <span>iPhone SE 3 加入主畫面（全螢幕離線）</span>
+        </div>
+        <ol className="text-[12.5px] text-zinc-600 dark:text-zinc-300 space-y-1 list-decimal list-inside leading-relaxed">
+          <li>用 iPhone 的 <strong>Safari</strong> 開啟本網址。</li>
+          <li>點擊底部工具列中間的「<strong>分享</strong>」按鈕（方框向上箭頭）。</li>
+          <li>選擇「<strong>加入主畫面</strong>」，之後從桌面啟動即享全螢幕離線 App 體驗。</li>
+        </ol>
+      </div>
+
+      {/* Reset Demo */}
+      <div className="pb-2">
+        {!confirmReset ? (
+          <button
+            type="button"
+            onClick={() => setConfirmReset(true)}
+            className="w-full min-h-[48px] rounded-2xl bg-white dark:bg-[#1C1C1E] text-[#FF3B30] dark:text-[#FF6961] font-semibold text-[14px] border border-black/6 dark:border-white/10 flex items-center justify-center gap-1.5"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span>重置預設 15 筆三語範例資料與進度</span>
+          </button>
+        ) : (
+          <div className="rounded-2xl bg-[#FF3B30]/10 p-3 space-y-2">
+            <div className="text-[13px] font-semibold text-[#D70015] dark:text-[#FF6961] text-center">
+              確定要清除目前單字與學習紀錄並還原預設 15 筆資料嗎？
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="min-h-[44px] rounded-xl bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white font-semibold text-[13.5px]"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onResetDemo();
+                  setConfirmReset(false);
+                }}
+                className="min-h-[44px] rounded-xl bg-[#FF3B30] text-white font-semibold text-[13.5px]"
+              >
+                確定重置
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

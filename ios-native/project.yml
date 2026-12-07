@@ -1,0 +1,51 @@
+name: TrilingoSE3
+options:
+  bundleIdPrefix: com.trilingo
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: "NO"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+
+targets:
+  TrilingoSE3:
+    type: application
+    platform: iOS
+    sources:
+      - path: TrilingoApp
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.trilingo.se3
+        INFOPLIST_FILE: TrilingoApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: TrilingoApp/TrilingoSE3.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - target: TrilingoWidgetExtension
+        embed: true
+
+  TrilingoWidgetExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TrilingoWidget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.trilingo.se3.widget
+        INFOPLIST_FILE: TrilingoWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: TrilingoWidget/TrilingoWidget.entitlements
+        SKIP_INSTALL: "YES"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework

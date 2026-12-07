@@ -1,0 +1,222 @@
+import Foundation
+
+public struct BackupEnvelope: Codable, Sendable {
+    public var exportedAt: String
+    public var app: String
+    public var count: Int
+    public var cards: [VocabCard]
+
+    public init(cards: [VocabCard]) {
+        self.exportedAt = ISO8601DateFormatter().string(from: Date())
+        self.app = "trilingo-se3-ios"
+        self.count = cards.count
+        self.cards = cards
+    }
+}
+
+public final class SharedStorage: @unchecked Sendable {
+    public static let shared = SharedStorage()
+
+    private let lock = NSLock()
+    private let stateURLOverride: URL?
+    private let wordBankURLOverride: URL?
+    private var cachedWordBank: WordBankBundle?
+
+    public init(stateFileURL: URL? = nil, wordBankFileURL: URL? = nil) {
+        self.stateURLOverride = stateFileURL
+        self.wordBankURLOverride = wordBankFileURL
+    }
+
+    private func resolveStateFileURL() -> URL {
+        if let override = stateURLOverride {
+            return override
+        }
+        if let groupURL = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: AppConfig.appGroupID
+        ) {
+            return groupURL.appendingPathComponent(AppConfig.stateFilename)
+        }
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return docs.appendingPathComponent(AppConfig.stateFilename)
+    }
+
+    public func loadWordBank() -> WordBankBundle {
+        lock.lock()
+        defer { lock.unlock() }
+
+        if let cached = cachedWordBank {
+            return cached
+        }
+
+        let candidateURL: URL? = wordBankURLOverride
+            ?? Bundle.main.url(forResource: "TrilingoWordBank", withExtension: "json")
+            ?? Bundle(for: SharedStorage.self).url(forResource: "TrilingoWordBank", withExtension: "json")
+
+        if let url = candidateURL,
+           let data = try? Data(contentsOf: url),
+           let decoded = try? JSONDecoder().decode(WordBankBundle.self, from: data) {
+            cachedWordBank = decoded
+            return decoded
+        }
+
+        let empty = WordBankBundle(version: 1, seedCards: [], dailyBank: [])
+        cachedWordBank = empty
+        return empty
+    }
+
+    public func makeInitialState() -> PersistedState {
+        let bank = loadWordBank()
+        return PersistedState(
+            version: 2,
+            cards: bank.seedCards,
+            settings: AppSettings(),
+            dailyLogs: [:],
+            dailyDrop: DailyDropState()
+        )
+    }
+
+    private func migrateV1ToV2(_ state: PersistedState) -> PersistedState {
+        let legacyEnSeedIds: Set<String> = [
+            "en-resilient",
+            "en-ephemeral",
+            "en-articulate",
+            "en-momentum",
+            "en-nuance",
+        ]
+
+        let bank = loadWordBank()
+        let currentEnBankIds = Set(bank.dailyBank.filter { $0.language == .en }.map(\.id))
+
+        func isLegacyEnBankId(_ id: String) -> Bool {
+            id.hasPrefix("bank-en-") && !currentEnBankIds.contains(id)
+        }
+
+        let replacedBankCount = state.cards.filter { isLegacyEnBankId($0.id) }.count
+
+        var nextCards = state.cards.filter { card in
+            !legacyEnSeedIds.contains(card.id) && !isLegacyEnBankId(card.id)
+        }
+        var nextDeliveredIds = state.dailyDrop.deliveredIds.filter { !isLegacyEnBankId($0) }
+
+        let existingEnWords = Set(
+            nextCards
+                .filter { $0.language == .en }
+                .map { $0.word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+        )
+
+        let newEnSeeds = bank.seedCards.filter {
+            $0.language == .en && !existingEnWords.contains($0.word.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+        }
+        if !newEnSeeds.isEmpty {
+            nextCards.append(contentsOf: newEnSeeds)
+        }
+
+        if replacedBankCount > 0 {
+            let pulled = DailyDropEngine.pullDailyWords(
+                cards: nextCards,
+                deliveredIds: nextDeliveredIds,
+                bank: bank.dailyBank,
+                countPerLang: replacedBankCount,
+                targetLanguages: [.en]
+            )
+            if !pulled.addedCards.isEmpty {
+                nextCards.append(contentsOf: pulled.addedCards)
+                nextDeliveredIds.append(contentsOf: pulled.addedIds)
+            }
+        }
+
+        var next = state
+        next.version = 2
+        next.cards = nextCards
+        next.dailyDrop.deliveredIds = nextDeliveredIds
+        return next
+    }
+
+    public func loadState() -> PersistedState {
+        lock.lock()
+        let fileURL = resolveStateFileURL()
+        lock.unlock()
+
+        if let data = try? Data(contentsOf: fileURL),
+           let decoded = try? JSONDecoder().decode(PersistedState.self, from: data) {
+            if decoded.version < 2 {
+                let migrated = migrateV1ToV2(decoded)
+                saveState(migrated)
+                return migrated
+            }
+            return decoded
+        }
+        return makeInitialState()
+    }
+
+    public func saveState(_ state: PersistedState) {
+        lock.lock()
+        let fileURL = resolveStateFileURL()
+        lock.unlock()
+
+        do {
+            let parent = fileURL.deletingLastPathComponent()
+            if !FileManager.default.fileExists(atPath: parent.path) {
+                try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+            }
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted]
+            let data = try encoder.encode(state)
+            try data.write(to: fileURL, options: [.atomic])
+        } catch {
+            // Keep app resilient if container write fails
+        }
+    }
+
+    /// Loads persisted state and automatically delivers today's new words if autoDailyDrop is enabled
+    /// and today's date hasn't been dropped yet. Safe to invoke from BOTH the App and WidgetKit.
+    public func loadAndAutoDropIfNeeded(
+        date: Date = Date()
+    ) -> (state: PersistedState, droppedCounts: [Language: Int]?) {
+        var state = loadState()
+        let todayKey = DailyDropEngine.getLocalDateKey(date: date)
+
+        guard state.settings.autoDailyDrop, state.dailyDrop.lastDropDate != todayKey else {
+            return (state, nil)
+        }
+
+        let bank = loadWordBank().dailyBank
+        let result = DailyDropEngine.pullDailyWords(
+            cards: state.cards,
+            deliveredIds: state.dailyDrop.deliveredIds,
+            bank: bank,
+            countPerLang: state.settings.dailyNewPerLang,
+            nowMs: date.timeIntervalSince1970 * 1000
+        )
+
+        if !result.addedCards.isEmpty {
+            state.cards.append(contentsOf: result.addedCards)
+            state.dailyDrop.deliveredIds.append(contentsOf: result.addedIds)
+        }
+        state.dailyDrop.lastDropDate = todayKey
+        saveState(state)
+
+        let totalAdded = result.addedCards.count
+        return (state, totalAdded > 0 ? result.countsByLang : nil)
+    }
+
+    public func exportJSONData(cards: [VocabCard]) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(BackupEnvelope(cards: cards))
+    }
+
+    /// Supports both native `{ cards: [...] }` backup envelopes (same as Web PWA) and raw `[VocabCard]` arrays.
+    public func parseImportedJSON(data: Data) throws -> [VocabCard] {
+        let decoder = JSONDecoder()
+        if let envelope = try? decoder.decode(BackupEnvelope.self, from: data) {
+            return envelope.cards
+        }
+        if let cards = try? decoder.decode([VocabCard].self, from: data) {
+            return cards
+        }
+        let state = try decoder.decode(PersistedState.self, from: data)
+        return state.cards
+    }
+}
