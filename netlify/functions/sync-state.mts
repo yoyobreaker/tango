@@ -1,4 +1,4 @@
-import { getDatabase } from '@netlify/database';
+import { getStore } from '@netlify/blobs';
 import type { Config, Context } from '@netlify/functions';
 import { getUser, verifyRequestOrigin } from '@netlify/identity';
 
@@ -15,10 +15,10 @@ function jsonResponse(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: SECURITY_HEADERS });
 }
 
-interface SyncRow {
-  state_json: unknown;
+interface SyncBlobRecord {
+  state: Record<string, unknown>;
   revision: number;
-  updated_at: string;
+  updatedAt: string;
 }
 
 function sanitizeIncomingState(raw: unknown): Record<string, unknown> | null {
@@ -60,18 +60,19 @@ export default async (req: Request, _context: Context): Promise<Response> => {
     return jsonResponse({ error: '請先登入帳號再同步學習紀錄' }, 401);
   }
 
-  const db = getDatabase();
+  const deployContext = Netlify.env.get('CONTEXT') || 'production';
+  const storeName =
+    deployContext === 'production' ? 'trilingo-sync-prod' : 'trilingo-sync-preview';
+  const store = getStore({ name: storeName, consistency: 'strong' });
+  const blobKey = `users/${user.id}`;
 
   if (req.method === 'GET') {
     try {
-      const rows = await db.sql<SyncRow>`
-        SELECT state_json, revision, updated_at
-        FROM user_sync_state
-        WHERE user_id = ${user.id}
-        LIMIT 1
-      `;
-      const row = rows[0];
-      if (!row) {
+      const existing = await store.getWithMetadata(blobKey, {
+        type: 'json',
+        consistency: 'strong',
+      });
+      if (!existing || !existing.data) {
         return jsonResponse({
           exists: false,
           state: null,
@@ -79,14 +80,15 @@ export default async (req: Request, _context: Context): Promise<Response> => {
           updatedAt: null,
         });
       }
+      const record = existing.data as SyncBlobRecord;
       return jsonResponse({
         exists: true,
-        state: row.state_json,
-        revision: Number(row.revision) || 1,
-        updatedAt: row.updated_at,
+        state: record.state,
+        revision: Number(record.revision) || 1,
+        updatedAt: record.updatedAt ?? null,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Database read failed';
+      const msg = err instanceof Error ? err.message : 'Blob read failed';
       return jsonResponse({ error: `讀取雲端紀錄失敗：${msg}` }, 500);
     }
   }
@@ -104,13 +106,10 @@ export default async (req: Request, _context: Context): Promise<Response> => {
 
   if (req.method === 'DELETE') {
     try {
-      await db.sql`
-        DELETE FROM user_sync_state
-        WHERE user_id = ${user.id}
-      `;
+      await store.delete(blobKey);
       return jsonResponse({ ok: true });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Database delete failed';
+      const msg = err instanceof Error ? err.message : 'Blob delete failed';
       return jsonResponse({ error: `清除雲端紀錄失敗：${msg}` }, 500);
     }
   }
@@ -153,51 +152,63 @@ export default async (req: Request, _context: Context): Promise<Response> => {
     const force = payload.force === true;
 
     try {
-      const existingRows = await db.sql<SyncRow>`
-        SELECT state_json, revision, updated_at
-        FROM user_sync_state
-        WHERE user_id = ${user.id}
-        LIMIT 1
-      `;
-      const existing = existingRows[0];
+      const existing = await store.getWithMetadata(blobKey, {
+        type: 'json',
+        consistency: 'strong',
+      });
+      const existingRecord = (existing?.data as SyncBlobRecord | null) ?? null;
+      const existingRevision = existingRecord ? Number(existingRecord.revision) || 1 : 0;
 
-      if (
-        existing &&
-        !force &&
-        baseRevision !== null &&
-        Number(existing.revision) > baseRevision
-      ) {
+      if (existingRecord && !force && baseRevision !== null && existingRevision > baseRevision) {
         return jsonResponse(
           {
             conflict: true,
-            state: existing.state_json,
-            revision: Number(existing.revision),
-            updatedAt: existing.updated_at,
+            state: existingRecord.state,
+            revision: existingRevision,
+            updatedAt: existingRecord.updatedAt,
           },
           409
         );
       }
 
-      const serialized = JSON.stringify(sanitizedState);
-      const savedRows = await db.sql<{ revision: number; updated_at: string }>`
-        INSERT INTO user_sync_state (user_id, email, state_json, revision, updated_at)
-        VALUES (${user.id}, ${user.email ?? null}, ${serialized}::jsonb, 1, NOW())
-        ON CONFLICT (user_id) DO UPDATE
-        SET
-          email = EXCLUDED.email,
-          state_json = EXCLUDED.state_json,
-          revision = user_sync_state.revision + 1,
-          updated_at = NOW()
-        RETURNING revision, updated_at
-      `;
-      const saved = savedRows[0];
+      const nextRevision = existingRevision + 1;
+      const updatedAt = new Date().toISOString();
+      const recordToSave: SyncBlobRecord = {
+        state: sanitizedState,
+        revision: nextRevision,
+        updatedAt,
+      };
+      const writeResult = force
+        ? await store.setJSON(blobKey, recordToSave)
+        : await store.setJSON(
+            blobKey,
+            recordToSave,
+            existing?.etag ? { onlyIfMatch: existing.etag } : { onlyIfNew: true }
+          );
+
+      if (!force && !writeResult.modified) {
+        const latest = (await store.get(blobKey, {
+          type: 'json',
+          consistency: 'strong',
+        })) as SyncBlobRecord | null;
+        return jsonResponse(
+          {
+            conflict: true,
+            state: latest?.state ?? null,
+            revision: Number(latest?.revision) || nextRevision,
+            updatedAt: latest?.updatedAt ?? null,
+          },
+          409
+        );
+      }
+
       return jsonResponse({
         ok: true,
-        revision: Number(saved?.revision) || 1,
-        updatedAt: saved?.updated_at ?? new Date().toISOString(),
+        revision: nextRevision,
+        updatedAt,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Database write failed';
+      const msg = err instanceof Error ? err.message : 'Blob write failed';
       return jsonResponse({ error: `寫入雲端紀錄失敗：${msg}` }, 500);
     }
   }
