@@ -95,7 +95,7 @@ function FrenchHeadline({
   return (
     <span
       className={`font-bold tracking-tight ${
-        compact ? 'text-[22px] leading-tight' : 'text-[31px] leading-tight'
+        compact ? 'text-[22px] leading-tight' : 'text-[length:var(--word-fr-size)] leading-tight'
       }`}
     >
       {article && (
@@ -163,7 +163,7 @@ export function Flashcard({
           onFlip();
         }
       }}
-      className="w-full h-full rounded-[24px] bg-white dark:bg-[#1C1C1E] shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] border border-black/5 dark:border-white/10 p-4 flex flex-col justify-between overflow-hidden cursor-pointer select-none transition-transform active:scale-[0.995]"
+      className="w-full h-full rounded-[var(--card-radius)] bg-white dark:bg-[#1C1C1E] shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] border border-black/5 dark:border-white/10 p-[var(--card-pad)] flex flex-col justify-between overflow-hidden cursor-pointer select-none transition-transform active:scale-[0.995]"
     >
       {/* Card Top Badges */}
       <div className="shrink-0 flex items-center justify-between gap-2">
@@ -194,14 +194,14 @@ export function Flashcard({
           {card.language === 'fr' && <FrenchHeadline card={card} />}
 
           {card.language === 'ja' && (
-            <div className="text-[34px] font-bold leading-snug text-[#1C1C1E] dark:text-white tracking-wide">
+            <div className="text-[length:var(--word-ja-size)] font-bold leading-snug text-[#1C1C1E] dark:text-white tracking-wide">
               {renderJapaneseWithFurigana(card, showJaFurigana)}
             </div>
           )}
 
           {card.language === 'en' && (
             <>
-              <div className="text-[32px] font-bold leading-tight text-[#1C1C1E] dark:text-white break-words">
+              <div className="text-[length:var(--word-en-size)] font-bold leading-tight text-[#1C1C1E] dark:text-white break-words">
                 {card.word}
               </div>
               {card.phonetic && (
@@ -255,7 +255,7 @@ export function Flashcard({
             <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-0.5">
               中文意思
             </div>
-            <div className="text-[21px] font-bold leading-snug text-[#1C1C1E] dark:text-white">
+            <div className="text-[length:var(--meaning-size)] font-bold leading-snug text-[#1C1C1E] dark:text-white">
               {card.meaningZh}
             </div>
           </div>

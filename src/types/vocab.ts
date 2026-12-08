@@ -10,6 +10,12 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 
 export type AppTab = 'study' | 'quiz' | 'library' | 'settings';
 
+export type DeviceLayoutTier = 'compact' | 'mini' | 'standard' | 'large';
+
+export type DeviceProfileOverride = 'auto' | DeviceLayoutTier;
+
+export type TopHardwareType = 'classic' | 'notch' | 'dynamic-island' | 'none';
+
 export type StrictStage = 0 | 1 | 2 | 3 | 4;
 
 export type DifficultyLevel = 1 | 2 | 3;
@@ -84,6 +90,7 @@ export interface AppSettings {
   dailyNewPerLang: 3 | 5 | 8;
   wordBankUrl: string;
   wordBankName: string;
+  deviceProfileOverride: DeviceProfileOverride;
 }
 
 export interface DailyDropState {

@@ -7,12 +7,18 @@ import {
 import type {
   AppSettings,
   DailyLog,
+  DeviceProfileOverride,
   ExternalWordItem,
   Language,
   RecentAnswerRecord,
   ThemeMode,
   VocabCard,
 } from '../types/vocab';
+import {
+  TIER_LABELS,
+  TOP_HARDWARE_LABELS,
+  type DeviceProfile,
+} from '../utils/deviceProfile';
 import {
   computeAdaptiveProfile,
   getBankTotalsByLang,
@@ -39,6 +45,7 @@ interface SettingsStatsViewProps {
   recentOutcomes: Record<Language, RecentAnswerRecord[]>;
   remainingBankCounts: Record<Language | 'total', number>;
   lastDropDate: string | null;
+  deviceProfile: DeviceProfile;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onSyncWordBank: (url?: string) => void;
   onImportWordBankPool: (text: string, filename: string, mode: 'replace' | 'merge') => void;
@@ -72,6 +79,7 @@ export function SettingsStatsView({
   recentOutcomes,
   remainingBankCounts,
   lastDropDate,
+  deviceProfile,
   onUpdateSettings,
   onSyncWordBank,
   onImportWordBankPool,
@@ -123,7 +131,7 @@ export function SettingsStatsView({
             </div>
             <h2 className="text-[18px] font-bold mt-1">鎖屏背單字工具組</h2>
             <p className="text-[12.5px] text-white/85 mt-1 leading-snug">
-              結合「鎖屏播放卡片」、「iOS Scriptable 鎖屏小工具」與「750×1334 單字桌布」，鎖定畫面也能即時背單字。
+              結合「鎖屏播放卡片」、「iOS Scriptable 鎖屏小工具」與「{deviceProfile.physicalWidth}×{deviceProfile.physicalHeight} 單字桌布（已適配 {deviceProfile.shortLabel}）」，鎖定畫面也能即時背單字。
             </p>
           </div>
         </div>
@@ -134,6 +142,71 @@ export function SettingsStatsView({
         >
           開啟鎖屏工具與設定
         </button>
+      </div>
+
+      {/* Detected iPhone Model & Adaptive Layout Card */}
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Smartphone className="w-4 h-4 text-[#007AFF] shrink-0" />
+            <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white truncate">
+              裝置與 iPhone 型號適配
+            </h3>
+          </div>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/22 dark:text-[#64D2FF]">
+            {deviceProfile.isOverridden ? '手動覆寫' : '自動偵測'} · {TIER_LABELS[deviceProfile.activeTier].title}
+          </span>
+        </div>
+
+        <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2 text-[12px] space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-[#1C1C1E] dark:text-white truncate">
+              {deviceProfile.modelName}
+            </span>
+            <span className="text-zinc-500 dark:text-zinc-400 shrink-0 font-mono text-[11px]">
+              {deviceProfile.logicalWidth}×{deviceProfile.logicalHeight} @{deviceProfile.dpr}x
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+            <span>{TOP_HARDWARE_LABELS[deviceProfile.topHardware]}</span>
+            <span>
+              桌布 {deviceProfile.physicalWidth}×{deviceProfile.physicalHeight}
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <div className="text-[11.5px] font-medium text-zinc-500 dark:text-zinc-400">
+            介面尺寸模式（桌面可預覽各機型排版）
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {(
+              [
+                { id: 'auto', label: '自動' },
+                { id: 'compact', label: 'SE' },
+                { id: 'mini', label: 'Mini' },
+                { id: 'standard', label: '標準' },
+                { id: 'large', label: 'Max' },
+              ] as Array<{ id: DeviceProfileOverride; label: string }>
+            ).map((opt) => {
+              const active = settings.deviceProfileOverride === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onUpdateSettings({ deviceProfileOverride: opt.id })}
+                  className={`h-[34px] rounded-xl text-[12px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-[#007AFF] text-white'
+                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-zinc-600 dark:text-zinc-300'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Study Statistics */}

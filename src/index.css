@@ -1,6 +1,91 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --app-px: 16px;
+  --header-h: 52px;
+  --header-top-extra: 0px;
+  --nav-h: 56px;
+  --card-pad: 18px;
+  --card-radius: 26px;
+  --word-ja-size: 38px;
+  --word-en-size: 35px;
+  --word-fr-size: 34px;
+  --meaning-size: 23px;
+  --news-body-size: 15.5px;
+  --action-btn-h: 50px;
+  --rating-btn-h: 58px;
+  --desktop-shell-w: 412px;
+}
+
+html[data-device-tier='compact'] {
+  --app-px: 14px;
+  --header-h: 48px;
+  --nav-h: 52px;
+  --card-pad: 14px;
+  --card-radius: 22px;
+  --word-ja-size: 32px;
+  --word-en-size: 30px;
+  --word-fr-size: 29px;
+  --meaning-size: 20px;
+  --news-body-size: 14.5px;
+  --action-btn-h: 46px;
+  --rating-btn-h: 54px;
+  --desktop-shell-w: 390px;
+}
+
+html[data-device-tier='mini'] {
+  --app-px: 14px;
+  --header-h: 50px;
+  --nav-h: 54px;
+  --card-pad: 16px;
+  --card-radius: 24px;
+  --word-ja-size: 34px;
+  --word-en-size: 32px;
+  --word-fr-size: 31px;
+  --meaning-size: 21px;
+  --news-body-size: 15px;
+  --action-btn-h: 48px;
+  --rating-btn-h: 56px;
+  --desktop-shell-w: 390px;
+}
+
+html[data-device-tier='standard'] {
+  --app-px: 16px;
+  --header-h: 52px;
+  --nav-h: 56px;
+  --card-pad: 18px;
+  --card-radius: 26px;
+  --word-ja-size: 38px;
+  --word-en-size: 35px;
+  --word-fr-size: 34px;
+  --meaning-size: 23px;
+  --news-body-size: 15.5px;
+  --action-btn-h: 50px;
+  --rating-btn-h: 58px;
+  --desktop-shell-w: 412px;
+}
+
+html[data-device-tier='large'] {
+  --app-px: 18px;
+  --header-h: 54px;
+  --nav-h: 58px;
+  --card-pad: 22px;
+  --card-radius: 28px;
+  --word-ja-size: 42px;
+  --word-en-size: 38px;
+  --word-fr-size: 37px;
+  --meaning-size: 25px;
+  --news-body-size: 16.5px;
+  --action-btn-h: 52px;
+  --rating-btn-h: 62px;
+  --desktop-shell-w: 440px;
+}
+
+html[data-top-hardware='dynamic-island'] {
+  --header-top-extra: 2px;
+}
+
 @layer base {
   html,
   body,

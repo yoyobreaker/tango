@@ -30,6 +30,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dailyNewPerLang: 3,
   wordBankUrl: DEFAULT_REMOTE_WORD_BANK_URL,
   wordBankName: 'GitHub 外部高頻單字庫',
+  deviceProfileOverride: 'auto',
 };
 
 export function getLocalDateKey(date = new Date()): string {
@@ -100,6 +101,13 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
       ...state.settings,
       wordBankUrl: state.settings.wordBankUrl?.trim() || DEFAULT_REMOTE_WORD_BANK_URL,
       wordBankName: state.settings.wordBankName?.trim() || DEFAULT_SETTINGS.wordBankName,
+      deviceProfileOverride:
+        state.settings.deviceProfileOverride === 'compact' ||
+        state.settings.deviceProfileOverride === 'mini' ||
+        state.settings.deviceProfileOverride === 'standard' ||
+        state.settings.deviceProfileOverride === 'large'
+          ? state.settings.deviceProfileOverride
+          : 'auto',
     },
     dailyDrop: {
       ...state.dailyDrop,

@@ -14,6 +14,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import type { AutoAdvanceSeconds } from '../hooks/useLockScreenSession';
 import type { Language, LockScreenTab, VocabCard } from '../types/vocab';
+import type { DeviceProfile } from '../utils/deviceProfile';
 import {
   downloadTextFile,
 } from '../utils/importExport';
@@ -28,6 +29,7 @@ import {
 interface LockScreenModalProps {
   cards: VocabCard[];
   isDark: boolean;
+  deviceProfile: DeviceProfile;
   lockSession: {
     isActive: boolean;
     currentCard: VocabCard | null;
@@ -56,6 +58,7 @@ const INTERVAL_OPTIONS: Array<{ sec: AutoAdvanceSeconds; label: string }> = [
 export function LockScreenModal({
   cards,
   isDark,
+  deviceProfile,
   lockSession,
   onClose,
 }: LockScreenModalProps) {
@@ -91,9 +94,20 @@ export function LockScreenModal({
     const url = renderLockScreenWallpaper(cards, {
       theme: wallpaperTheme,
       languageFilter: wallpaperFilter,
+      width: deviceProfile.physicalWidth,
+      height: deviceProfile.physicalHeight,
+      topHardware: deviceProfile.topHardware,
     });
     setWallpaperDataUrl(url);
-  }, [activeTab, cards, wallpaperTheme, wallpaperFilter]);
+  }, [
+    activeTab,
+    cards,
+    wallpaperTheme,
+    wallpaperFilter,
+    deviceProfile.physicalWidth,
+    deviceProfile.physicalHeight,
+    deviceProfile.topHardware,
+  ]);
 
   const handleCopyScript = async () => {
     try {
@@ -111,11 +125,14 @@ export function LockScreenModal({
       renderLockScreenWallpaper(cards, {
         theme: wallpaperTheme,
         languageFilter: wallpaperFilter,
+        width: deviceProfile.physicalWidth,
+        height: deviceProfile.physicalHeight,
+        topHardware: deviceProfile.topHardware,
       });
     if (!url) return;
     const a = document.createElement('a');
     a.href = url;
-    a.download = `trilingo-se3-lockscreen-${wallpaperTheme}.png`;
+    a.download = `trilingo-${deviceProfile.physicalWidth}x${deviceProfile.physicalHeight}-lockscreen-${wallpaperTheme}.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -406,7 +423,7 @@ export function LockScreenModal({
                 <ol className="text-[12px] text-zinc-600 dark:text-zinc-300 space-y-1 list-decimal list-inside leading-relaxed">
                   <li>因為 iOS 限制網頁無法直接註冊原生 WidgetKit，請先從 App Store 安裝免費的 <strong>Scriptable</strong>。</li>
                   <li>打開 Scriptable 點右上角「+」，貼上上方複製的腳本並命名為 <strong>Trilingo</strong>。</li>
-                  <li>長按 iPhone SE 3 鎖定畫面 → 點「<strong>自訂</strong>」→ 選「<strong>鎖定畫面</strong>」→ 點時間下方小工具區。</li>
+                  <li>長按 {deviceProfile.shortLabel} 鎖定畫面 → 點「<strong>自訂</strong>」→ 選「<strong>鎖定畫面</strong>」→ 點時間下方小工具區。</li>
                   <li>加入 <strong>Scriptable</strong> 矩形小工具並指定執行 <strong>Trilingo</strong> 腳本即可！</li>
                 </ol>
               </div>
@@ -451,13 +468,18 @@ export function LockScreenModal({
                   </div>
                 </div>
 
-                {/* Live 750x1334 Wallpaper Preview with iOS Clock Overlay Guide */}
+                {/* Live iPhone Wallpaper Preview with iOS Clock Overlay Guide */}
                 <div className="flex justify-center">
-                  <div className="relative w-[176px] aspect-[375/667] rounded-[22px] overflow-hidden border-2 border-black/15 dark:border-white/20 shadow-md">
+                  <div
+                    className="relative w-[176px] rounded-[22px] overflow-hidden border-2 border-black/15 dark:border-white/20 shadow-md"
+                    style={{
+                      aspectRatio: `${deviceProfile.logicalWidth} / ${deviceProfile.logicalHeight}`,
+                    }}
+                  >
                     {wallpaperDataUrl && (
                       <img
                         src={wallpaperDataUrl}
-                        alt="750x1334 鎖屏單字桌布預覽"
+                        alt={`${deviceProfile.physicalWidth}×${deviceProfile.physicalHeight} 鎖屏單字桌布預覽`}
                         className="w-full h-full object-cover"
                       />
                     )}
@@ -487,11 +509,13 @@ export function LockScreenModal({
                   className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] text-white font-semibold text-[15px] flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>下載 750×1334 鎖屏桌布 (PNG)</span>
+                  <span>
+                    下載 {deviceProfile.physicalWidth}×{deviceProfile.physicalHeight} 鎖屏桌布 (PNG)
+                  </span>
                 </button>
               </div>
               <p className="text-[12px] text-zinc-500 dark:text-zinc-400 leading-relaxed px-1">
-                已為 iPhone SE 3 預留頂部時鐘與底部手電筒安全區，長按下載圖片存入「照片」後設為鎖定畫面背景即可隨時掃視複習。
+                已自動偵測為 {deviceProfile.modelName} 並預留頂部時鐘與底部安全區，長按下載圖片存入「照片」後設為鎖定畫面背景即可隨時掃視複習。
               </p>
             </>
           )}

@@ -1,4 +1,4 @@
-import type { Language, VocabCard } from '../types/vocab';
+import type { Language, TopHardwareType, VocabCard } from '../types/vocab';
 import { formatFrenchDisplayWord } from './speech';
 import { isCardDue } from './srs';
 
@@ -312,24 +312,33 @@ Script.complete();
 export interface WallpaperOptions {
   theme: 'light' | 'dark';
   languageFilter: Language | 'all';
+  width?: number;
+  height?: number;
+  topHardware?: TopHardwareType;
 }
 
 /**
- * Renders a 750x1334 (iPhone SE 3 @2x) Lock Screen Wallpaper PNG Data URL.
- * Top safe zone (0..420px) stays clean for iOS Lock Screen clock/date;
- * Bottom safe zone (1180..1334px) stays clean for flashlight/camera buttons.
+ * Renders a Lock Screen Wallpaper PNG Data URL sized for the detected iPhone resolution
+ * (e.g. 750x1334 for SE 3, 1179x2556 for iPhone 15/16, 1320x2868 for Pro Max).
+ * Keeps top clock/island safe zone and bottom flashlight/camera safe zone clear.
  */
 export function renderLockScreenWallpaper(
   cards: VocabCard[],
   options: WallpaperOptions
 ): string {
-  const width = 750;
-  const height = 1334;
+  const width = options.width ?? 750;
+  const height = options.height ?? 1334;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
+
+  const sx = width / 750;
+  const isTallModern =
+    height / width > 1.9 ||
+    options.topHardware === 'notch' ||
+    options.topHardware === 'dynamic-island';
 
   const isDark = options.theme === 'dark';
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
@@ -346,13 +355,27 @@ export function renderLockScreenWallpaper(
   ctx.fillRect(0, 0, width, height);
 
   // Subtle decorative glow orbs behind cards
-  const glow1 = ctx.createRadialGradient(140, 540, 20, 140, 540, 320);
+  const glow1 = ctx.createRadialGradient(
+    width * 0.19,
+    height * 0.4,
+    20 * sx,
+    width * 0.19,
+    height * 0.4,
+    320 * sx
+  );
   glow1.addColorStop(0, isDark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.16)');
   glow1.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow1;
   ctx.fillRect(0, 0, width, height);
 
-  const glow2 = ctx.createRadialGradient(620, 960, 20, 620, 960, 340);
+  const glow2 = ctx.createRadialGradient(
+    width * 0.83,
+    height * 0.72,
+    20 * sx,
+    width * 0.83,
+    height * 0.72,
+    340 * sx
+  );
   glow2.addColorStop(0, isDark ? 'rgba(255,45,85,0.18)' : 'rgba(255,45,85,0.12)');
   glow2.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow2;
@@ -364,23 +387,32 @@ export function renderLockScreenWallpaper(
   const due = pool.filter((c) => isCardDue(c));
   const selected = (due.length > 0 ? due : pool).slice(0, 5);
 
-  // Header label just above middle band (y = 408)
-  ctx.fillStyle = isDark ? 'rgba(255,255,255,0.55)' : 'rgba(28,28,30,0.55)';
-  ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
-  ctx.fillText('今日鎖屏單字卡 · TRILINGO', 48, 412);
+  const bandTop = isTallModern ? Math.round(height * 0.285) : Math.round(height * 0.309);
+  const bandBottom = isTallModern ? Math.round(height * 0.855) : Math.round(height * 0.882);
+  const marginX = Math.round(44 * sx);
+  const headerY = bandTop - Math.round(24 * sx);
 
-  const startY = 436;
-  const cardH = 132;
-  const gap = 16;
+  // Header label just above middle band
+  ctx.fillStyle = isDark ? 'rgba(255,255,255,0.55)' : 'rgba(28,28,30,0.55)';
+  ctx.font = `600 ${Math.round(22 * sx)}px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif`;
+  ctx.fillText('今日鎖屏單字卡 · TRILINGO', Math.round(48 * sx), headerY);
+
+  const gap = Math.round(16 * sx);
+  const maxBandH = bandBottom - bandTop;
+  const cardH = Math.min(
+    Math.round((maxBandH - gap * 4) / 5),
+    Math.round(168 * sx)
+  );
+  const startY = bandTop;
 
   selected.forEach((card, index) => {
     const y = startY + index * (cardH + gap);
-    drawRoundedRect(ctx, 44, y, width - 88, cardH, 26);
+    drawRoundedRect(ctx, marginX, y, width - marginX * 2, cardH, Math.round(26 * sx));
     ctx.fillStyle = isDark ? 'rgba(30, 30, 36, 0.84)' : 'rgba(255, 255, 255, 0.88)';
     ctx.fill();
 
     ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.06)';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = Math.max(2, Math.round(2 * sx));
     ctx.stroke();
 
     const accent =
@@ -393,7 +425,14 @@ export function renderLockScreenWallpaper(
           : '#0A84FF';
 
     // Left accent stripe
-    drawRoundedRect(ctx, 60, y + 22, 8, cardH - 44, 4);
+    drawRoundedRect(
+      ctx,
+      marginX + Math.round(16 * sx),
+      y + Math.round(cardH * 0.16),
+      Math.round(8 * sx),
+      cardH - Math.round(cardH * 0.32),
+      Math.round(4 * sx)
+    );
     ctx.fillStyle = accent;
     ctx.fill();
 
@@ -405,20 +444,31 @@ export function renderLockScreenWallpaper(
           ? `JA · ${card.reading ?? ''}`
           : `EN · ${card.phonetic ?? ''}`;
 
+    const textX = marginX + Math.round(42 * sx);
     ctx.fillStyle = accent;
-    ctx.font = 'bold 21px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText(tagText, 86, y + 36, 560);
+    ctx.font = `bold ${Math.round(21 * sx)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.fillText(tagText, textX, y + Math.round(cardH * 0.3), width - marginX * 2 - Math.round(70 * sx));
 
     // Primary word
     ctx.fillStyle = isDark ? '#FFFFFF' : '#1C1C1E';
-    ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText(getCardPrimaryLine(card), 86, y + 78, 360);
+    ctx.font = `bold ${Math.round(33 * sx)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.fillText(
+      getCardPrimaryLine(card),
+      textX,
+      y + Math.round(cardH * 0.68),
+      Math.round(width * 0.47)
+    );
 
     // Meaning on right side
     ctx.fillStyle = isDark ? '#D1D1D6' : '#3A3A3C';
-    ctx.font = '600 25px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+    ctx.font = `600 ${Math.round(24 * sx)}px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif`;
     ctx.textAlign = 'right';
-    ctx.fillText(card.meaningZh, width - 68, y + 80, 270);
+    ctx.fillText(
+      card.meaningZh,
+      width - marginX - Math.round(24 * sx),
+      y + Math.round(cardH * 0.69),
+      Math.round(width * 0.36)
+    );
     ctx.textAlign = 'left';
   });
 

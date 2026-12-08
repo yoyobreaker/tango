@@ -19,7 +19,7 @@ export function BottomNav({ activeTab, onSelectTab }: BottomNavProps) {
       aria-label="主導覽列"
       className="shrink-0 bg-white/90 dark:bg-[#1C1C1E]/92 backdrop-blur-md border-t border-black/10 dark:border-white/10 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="h-[54px] grid grid-cols-4">
+      <div className="h-[var(--nav-h)] grid grid-cols-4">
         {TABS.map(({ id, label, Icon }) => {
           const active = activeTab === id;
           return (

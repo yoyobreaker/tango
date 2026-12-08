@@ -192,7 +192,7 @@ export function JapaneseNewsView({
   const isSpeakingFull = speakingNewsId === 'news-full';
 
   return (
-    <section className="flex-1 min-h-0 overflow-y-auto px-3.5 pt-1 pb-6 space-y-3">
+    <section className="flex-1 min-h-0 overflow-y-auto px-[var(--app-px)] pt-1 pb-6 space-y-3">
       {/* Archive Date Bar */}
       <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/6 dark:border-white/10 p-2.5 shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -366,7 +366,7 @@ export function JapaneseNewsView({
               </button>
             </div>
 
-            <div className="space-y-3 text-[15px] text-[#1C1C1E] dark:text-zinc-100 news-ruby">
+            <div className="space-y-3 text-[length:var(--news-body-size)] text-[#1C1C1E] dark:text-zinc-100 news-ruby">
               {paragraphsJp.map((para, idx) => (
                 <p key={idx} className="leading-[2.15]">
                   <RubyText text={para} showFurigana={showJaFurigana} />

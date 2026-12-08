@@ -10,6 +10,7 @@ import { SettingsStatsView } from './components/SettingsStatsView';
 import { StudyView } from './components/StudyView';
 import { LibraryView } from './components/LibraryView';
 import { QuizView } from './components/QuizView';
+import { useDeviceProfile } from './hooks/useDeviceProfile';
 import { useLockScreenSession } from './hooks/useLockScreenSession';
 import { DEFAULT_REMOTE_WORD_BANK_URL } from './data/dailyWordBank';
 import { createInitialSRS } from './data/seedData';
@@ -75,6 +76,8 @@ export function App() {
   const isDark =
     state.settings.theme === 'dark' ||
     (state.settings.theme === 'system' && systemPrefersDark);
+
+  const deviceProfile = useDeviceProfile(state.settings.deviceProfileOverride);
 
   // Sync html.dark & theme-color meta for iOS Safari status bar
   useEffect(() => {
@@ -646,13 +649,19 @@ export function App() {
 
   const todayReviewed = state.dailyLogs[getLocalDateKey()]?.total ?? 0;
 
+  const shellWidthClass = deviceProfile.isIPhone
+    ? 'w-full'
+    : 'w-full max-w-[var(--desktop-shell-w)]';
+
   return (
-    <div className="relative h-[100dvh] w-full max-w-[430px] mx-auto overflow-hidden flex flex-col bg-[#F2F2F7] dark:bg-black text-[#1C1C1E] dark:text-[#F2F2F7] shadow-2xl">
+    <div
+      className={`relative h-[100dvh] ${shellWidthClass} mx-auto overflow-hidden flex flex-col bg-[#F2F2F7] dark:bg-black text-[#1C1C1E] dark:text-[#F2F2F7] shadow-2xl`}
+    >
       {dropToast && (
         <div
           role="status"
           onClick={() => setDropToast(null)}
-          className="absolute top-[56px] inset-x-3 z-40 rounded-2xl bg-[#1C1C1E]/92 dark:bg-white/95 text-white dark:text-[#1C1C1E] px-3.5 py-2.5 text-[12.5px] font-semibold shadow-lg backdrop-blur-md text-center cursor-pointer"
+          className="absolute top-[calc(var(--header-h)+env(safe-area-inset-top)+var(--header-top-extra,0px)+8px)] inset-x-3 z-40 rounded-2xl bg-[#1C1C1E]/92 dark:bg-white/95 text-white dark:text-[#1C1C1E] px-3.5 py-2.5 text-[12.5px] font-semibold shadow-lg backdrop-blur-md text-center cursor-pointer"
         >
           {dropToast}
         </div>
@@ -805,6 +814,7 @@ export function App() {
             recentOutcomes={state.recentOutcomes}
             remainingBankCounts={remainingBankCounts}
             lastDropDate={state.dailyDrop.lastDropDate}
+            deviceProfile={deviceProfile}
             onUpdateSettings={handleUpdateSettings}
             onSyncWordBank={(url) => void handleSyncWordBank(url)}
             onImportWordBankPool={handleImportWordBankPool}
@@ -850,6 +860,7 @@ export function App() {
         <LockScreenModal
           cards={state.cards}
           isDark={isDark}
+          deviceProfile={deviceProfile}
           lockSession={lockSession}
           onClose={() => setIsLockModalOpen(false)}
         />

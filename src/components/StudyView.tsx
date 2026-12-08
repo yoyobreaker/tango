@@ -79,7 +79,7 @@ export function StudyView({
 
   if (!currentCard) {
     return (
-      <section className="flex-1 min-h-0 flex flex-col justify-between px-4 py-3 overflow-hidden">
+      <section className="flex-1 min-h-0 flex flex-col justify-between px-[var(--app-px)] py-3 overflow-hidden">
         <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center px-4">
           <div className="w-16 h-16 rounded-full bg-[#34C759]/15 text-[#34C759] flex items-center justify-center mb-3">
             <CheckCircle2 className="w-9 h-9" />
@@ -134,7 +134,7 @@ export function StudyView({
   const intervals = previewIntervals(currentCard.srs);
 
   return (
-    <section className="flex-1 min-h-0 flex flex-col px-4 pt-1.5 pb-2 overflow-hidden">
+    <section className="flex-1 min-h-0 flex flex-col px-[var(--app-px)] pt-1.5 pb-2 overflow-hidden">
       {/* Slim Status Strip */}
       <div className="shrink-0 flex items-center gap-2.5 h-6">
         <div className="flex-1 h-1.5 rounded-full bg-black/8 dark:bg-white/12 overflow-hidden">
@@ -175,7 +175,7 @@ export function StudyView({
           <button
             type="button"
             onClick={onSpeakWord}
-            className={`flex-1 min-h-[48px] rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-2 border transition-colors ${
+            className={`flex-1 min-h-[var(--action-btn-h)] rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-2 border transition-colors ${
               speakingTarget === 'word'
                 ? 'bg-[#007AFF] text-white border-transparent'
                 : 'bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white border-black/8 dark:border-white/10 active:bg-zinc-100 dark:active:bg-zinc-800'
@@ -189,7 +189,7 @@ export function StudyView({
             <button
               type="button"
               onClick={onToggleFurigana}
-              className="min-h-[48px] px-4 rounded-2xl font-semibold text-[14px] flex items-center justify-center gap-1.5 bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white border border-black/8 dark:border-white/10 active:bg-zinc-100 dark:active:bg-zinc-800"
+              className="min-h-[var(--action-btn-h)] px-4 rounded-2xl font-semibold text-[14px] flex items-center justify-center gap-1.5 bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white border border-black/8 dark:border-white/10 active:bg-zinc-100 dark:active:bg-zinc-800"
             >
               {showJaFurigana ? (
                 <>
@@ -209,7 +209,7 @@ export function StudyView({
             <button
               type="button"
               onClick={onSpeakExample}
-              className={`flex-1 min-h-[48px] rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-2 border transition-colors ${
+              className={`flex-1 min-h-[var(--action-btn-h)] rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-2 border transition-colors ${
                 speakingTarget === 'example'
                   ? 'bg-[#007AFF] text-white border-transparent'
                   : 'bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white border-black/8 dark:border-white/10 active:bg-zinc-100 dark:active:bg-zinc-800'
@@ -226,7 +226,7 @@ export function StudyView({
           <button
             type="button"
             onClick={onFlip}
-            className="w-full min-h-[54px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[17px] shadow-sm active:opacity-90 transition-opacity"
+            className="w-full min-h-[var(--rating-btn-h)] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[17px] shadow-sm active:opacity-90 transition-opacity"
           >
             顯示答案
           </button>
@@ -237,7 +237,7 @@ export function StudyView({
                 key={rating}
                 type="button"
                 onClick={() => onRate(rating)}
-                className={`min-h-[56px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors ${cls}`}
+                className={`min-h-[var(--rating-btn-h)] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors ${cls}`}
               >
                 <span className="text-[15px] font-bold leading-tight">{label}</span>
                 <span className="text-[11px] font-semibold opacity-85 leading-tight">
