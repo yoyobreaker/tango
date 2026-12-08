@@ -244,9 +244,17 @@ export function App() {
   useEffect(() => {
     const url = state.settings.wordBankUrl.trim();
     const needsInitial = state.wordBankPool.length === 0 && Boolean(url);
+    const hasLegacyMathPool = state.wordBankPool.some(
+      (w) =>
+        w.language === 'en' &&
+        (w.topic === '數學核心' ||
+          w.topic === '代數與函數' ||
+          w.topic === '幾何與空間' ||
+          w.topic === '機率與統計')
+    );
     const needsUpgradeTo900 =
       url === DEFAULT_REMOTE_WORD_BANK_URL &&
-      (state.wordBankPool.length < 900 || !state.wordBankPool[0]?.topic);
+      (state.wordBankPool.length < 900 || !state.wordBankPool[0]?.topic || hasLegacyMathPool);
 
     if (needsInitial || needsUpgradeTo900) {
       void handleSyncWordBank(url, { silent: true });

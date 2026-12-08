@@ -9,13 +9,20 @@ import type {
 } from '../types/vocab';
 
 const STORAGE_KEY = 'trilingo_se3_state_v1';
-const CURRENT_STATE_VERSION = 4;
+const CURRENT_STATE_VERSION = 5;
 const LEGACY_EN_SEED_IDS = new Set([
   'en-resilient',
   'en-ephemeral',
   'en-articulate',
   'en-momentum',
   'en-nuance',
+]);
+const LEGACY_MATH_SEED_IDS = new Set(['en-average', 'en-equation']);
+const LEGACY_MATH_TOPICS = new Set([
+  '數學核心',
+  '代數與函數',
+  '幾何與空間',
+  '機率與統計',
 ]);
 
 const CANONICAL_LANGUAGES: Language[] = ['en', 'ja', 'fr'];
@@ -104,6 +111,35 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
     );
     if (newEnSeeds.length > 0) {
       nextCards = [...nextCards, ...newEnSeeds];
+    }
+  }
+
+  if (fromVersion < 5) {
+    const isUnreviewedMathEn = (c: PersistedState['cards'][number]) =>
+      c.language === 'en' &&
+      c.srs.repetitions === 0 &&
+      c.srs.lastReviewedAt === null &&
+      (LEGACY_MATH_SEED_IDS.has(c.id) || (c.topic ? LEGACY_MATH_TOPICS.has(c.topic) : false));
+
+    const removedIds = new Set(
+      nextCards.filter(isUnreviewedMathEn).map((c) => c.id)
+    );
+    if (removedIds.size > 0) {
+      nextCards = nextCards.filter((c) => !removedIds.has(c.id));
+      nextDeliveredIds = nextDeliveredIds.filter((id) => !removedIds.has(id));
+    }
+
+    const remainingEn = nextCards.filter((c) => c.language === 'en');
+    if (remainingEn.length < 3) {
+      const existingEnWords = new Set(
+        remainingEn.map((c) => c.word.trim().toLowerCase())
+      );
+      const freshEnSeeds = createSeedCards().filter(
+        (c) => c.language === 'en' && !existingEnWords.has(c.word.trim().toLowerCase())
+      );
+      if (freshEnSeeds.length > 0) {
+        nextCards = [...nextCards, ...freshEnSeeds];
+      }
     }
   }
 

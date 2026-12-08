@@ -63,7 +63,7 @@ const LANG_META: Array<{ code: Language; name: string; color: string }> = [
 ];
 
 const VOICE_SAMPLES: Array<{ code: Language; label: string; sample: string }> = [
-  { code: 'en', label: 'EN', sample: 'average' },
+  { code: 'en', label: 'EN', sample: 'unwind' },
   { code: 'ja', label: 'JA', sample: 'しゅうかん' },
   { code: 'fr', label: 'FR', sample: 'le soleil' },
 ];
