@@ -45,9 +45,13 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FORCE_FLAG: ${{ inputs.force == true && '--force' || '' }}
+          FORCE_INPUT: ${{ github.event.inputs.force }}
         run: |
-          node scripts/fetch-asahi-news.mjs $FORCE_FLAG
+          if [ "$FORCE_INPUT" = "true" ]; then
+            node scripts/fetch-asahi-news.mjs --force
+          else
+            node scripts/fetch-asahi-news.mjs
+          fi
 
       - name: Commit and push daily news update
         run: |
@@ -64,11 +68,15 @@ jobs:
           git push origin main
 
       - name: Build and deploy to Netlify (optional)
-        if: ${{ secrets.NETLIFY_AUTH_TOKEN != '' }}
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID || '5d577a2b-13d8-4066-a8ab-8166b64c8549' }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "NETLIFY_AUTH_TOKEN not set; skipping Netlify deploy."
+            exit 0
+          fi
+          SITE_ID="${NETLIFY_SITE_ID:-5d577a2b-13d8-4066-a8ab-8166b64c8549}"
           npm ci
           npm run build
-          npx --yes netlify-cli deploy --prod --dir=dist --site "$NETLIFY_SITE_ID"
+          npx --yes netlify-cli deploy --prod --dir=dist --site "$SITE_ID"
