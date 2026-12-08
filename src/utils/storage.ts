@@ -53,6 +53,7 @@ export function getInitialState(): PersistedState {
     wordBankPool: [],
     wordBankSyncedAt: null,
     recentOutcomes: { en: [], ja: [], fr: [] },
+    newsReviews: {},
   };
 }
 
@@ -120,6 +121,8 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
       ja: Array.isArray(state.recentOutcomes?.ja) ? state.recentOutcomes.ja : [],
       fr: Array.isArray(state.recentOutcomes?.fr) ? state.recentOutcomes.fr : [],
     },
+    newsReviews:
+      state.newsReviews && typeof state.newsReviews === 'object' ? state.newsReviews : {},
   };
 }
 
@@ -162,6 +165,10 @@ export function loadPersistedState(): PersistedState {
         ja: Array.isArray(parsed.recentOutcomes?.ja) ? parsed.recentOutcomes.ja : [],
         fr: Array.isArray(parsed.recentOutcomes?.fr) ? parsed.recentOutcomes.fr : [],
       },
+      newsReviews:
+        parsed.newsReviews && typeof parsed.newsReviews === 'object'
+          ? parsed.newsReviews
+          : {},
     };
     return parsedVersion < CURRENT_STATE_VERSION
       ? migrateToCurrentVersion(hydrated, parsedVersion)

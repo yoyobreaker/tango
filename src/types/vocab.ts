@@ -1,3 +1,5 @@
+import type { NewsReviewProgress } from './news';
+
 export type Language = 'en' | 'ja' | 'fr';
 
 export type FrenchGender = 'm' | 'f' | 'none';
@@ -116,6 +118,7 @@ export interface PersistedState {
   wordBankPool: ExternalWordItem[];
   wordBankSyncedAt: number | null;
   recentOutcomes: Record<Language, RecentAnswerRecord[]>;
+  newsReviews: Record<string, NewsReviewProgress>;
 }
 
 export type LockScreenTab = 'audio' | 'widget' | 'wallpaper';

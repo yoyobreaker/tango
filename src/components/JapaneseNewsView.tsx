@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Calendar,
   Check,
   ChevronDown,
   ChevronUp,
+  ClipboardCheck,
   ExternalLink,
   Eye,
   EyeOff,
+  Headphones,
   Languages,
   Newspaper,
   Plus,
@@ -18,20 +20,47 @@ import {
 import type {
   JapaneseNewsArticle,
   JapaneseNewsIndexEntry,
+  NewsReviewProgress,
   NewsVocabularyItem,
 } from '../types/news';
 import { fetchNewsArticle, fetchNewsIndex } from '../utils/japaneseNews';
+import { getDueNewsEntries, getNewsReviewStatus } from '../utils/newsPractice';
 import { parseRubySegments, splitParagraphs, stripRubyMarkup } from '../utils/rubyParser';
+import { NewsShadowingPanel } from './NewsShadowingPanel';
+import { NewsVocabPracticePanel } from './NewsVocabPracticePanel';
 
 interface JapaneseNewsViewProps {
   showJaFurigana: boolean;
   onToggleFurigana: () => void;
   existingJaWords: Set<string>;
+  newsReviews: Record<string, NewsReviewProgress>;
+  preferredVoiceName: string;
+  preferOnlineAudio: boolean;
   onAddVocabToDeck: (item: NewsVocabularyItem, articleDate: string) => void;
+  onBatchAddVocabToDeck: (items: NewsVocabularyItem[], articleDate: string) => void;
+  onToggleMasteredSentence: (
+    date: string,
+    titlePlain: string,
+    category: string | undefined,
+    sentenceIndex: number
+  ) => void;
+  onRecordNewsReview: (
+    date: string,
+    titlePlain: string,
+    category: string | undefined,
+    outcome: 'pass' | 'again',
+    extras: {
+      shadowingCompleted?: boolean;
+      vocabAccuracy?: number;
+      masteredSentences?: number[];
+    }
+  ) => void;
   onSpeakText: (text: string, targetId: string) => void;
   onStopSpeak: () => void;
   speakingNewsId: string | null;
 }
+
+type NewsSubTab = 'read' | 'shadowing' | 'vocab';
 
 function RubyText({
   text,
@@ -75,7 +104,13 @@ export function JapaneseNewsView({
   showJaFurigana,
   onToggleFurigana,
   existingJaWords,
+  newsReviews,
+  preferredVoiceName,
+  preferOnlineAudio,
   onAddVocabToDeck,
+  onBatchAddVocabToDeck,
+  onToggleMasteredSentence,
+  onRecordNewsReview,
   onSpeakText,
   onStopSpeak,
   speakingNewsId,
@@ -83,11 +118,22 @@ export function JapaneseNewsView({
   const [entries, setEntries] = useState<JapaneseNewsIndexEntry[]>([]);
   const [preferredSource, setPreferredSource] = useState<'remote' | 'local'>('remote');
   const [selectedDate, setSelectedDate] = useState<string>('');
+  const [activeSubTab, setActiveSubTab] = useState<NewsSubTab>('read');
   const [article, setArticle] = useState<JapaneseNewsArticle | null>(null);
   const [loadingIndex, setLoadingIndex] = useState(true);
   const [loadingArticle, setLoadingArticle] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showTranslation, setShowTranslation] = useState(false);
+
+  const dueEntries = useMemo(
+    () => getDueNewsEntries(entries, newsReviews),
+    [entries, newsReviews]
+  );
+
+  const currentReviewStatus = useMemo(
+    () => (selectedDate ? getNewsReviewStatus(selectedDate, newsReviews) : null),
+    [selectedDate, newsReviews]
+  );
 
   const loadIndex = useCallback(async (keepDate?: string) => {
     setLoadingIndex(true);
@@ -232,6 +278,7 @@ export function JapaneseNewsView({
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {entries.map((entry, idx) => {
             const active = entry.date === selectedDate;
+            const revStatus = getNewsReviewStatus(entry.date, newsReviews);
             return (
               <button
                 key={entry.date}
@@ -243,6 +290,20 @@ export function JapaneseNewsView({
                     : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-zinc-600 dark:text-zinc-300'
                 }`}
               >
+                {revStatus.status === 'due' && (
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      active ? 'bg-amber-300' : 'bg-[#FF9500]'
+                    }`}
+                  />
+                )}
+                {(revStatus.status === 'scheduled' || revStatus.status === 'mastered') && (
+                  <Check
+                    className={`w-3 h-3 ${
+                      active ? 'text-emerald-200' : 'text-[#34C759]'
+                    }`}
+                  />
+                )}
                 <span>{formatShortDate(entry.date)}</span>
                 {idx === 0 && (
                   <span
@@ -259,6 +320,69 @@ export function JapaneseNewsView({
             );
           })}
         </div>
+
+        {/* Due News Review Banner */}
+        {dueEntries.length > 0 && (
+          <div className="rounded-xl bg-[#FF9500]/12 dark:bg-[#FF9F0A]/18 border border-[#FF9500]/25 px-2.5 py-2 space-y-1.5">
+            <div className="text-[11.5px] font-bold text-[#C93400] dark:text-[#FFB340]">
+              今日新聞複習待辦（{dueEntries.length} 篇到期）
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {dueEntries.map((de) => (
+                <button
+                  key={de.date}
+                  type="button"
+                  onClick={() => {
+                    onStopSpeak();
+                    setSelectedDate(de.date);
+                    setActiveSubTab('shadowing');
+                  }}
+                  className="h-7 px-2.5 rounded-lg bg-[#FF9500] text-white text-[11px] font-bold flex items-center gap-1"
+                >
+                  <Headphones className="w-3 h-3" />
+                  <span>複習 {formatShortDate(de.date)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 3-Segment Practice Switcher */}
+      <div
+        role="tablist"
+        aria-label="每日新聞學習模式"
+        className="grid grid-cols-3 p-0.5 rounded-xl bg-black/7 dark:bg-white/12"
+      >
+        {(
+          [
+            { id: 'read', label: '精讀筆記', Icon: BookOpen },
+            { id: 'shadowing', label: 'Shadowing', Icon: Headphones },
+            { id: 'vocab', label: '單字練習', Icon: ClipboardCheck },
+          ] as Array<{ id: NewsSubTab; label: string; Icon: typeof BookOpen }>
+        ).map(({ id, label, Icon }) => {
+          const active = activeSubTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                onStopSpeak();
+                setActiveSubTab(id);
+              }}
+              className={`h-[34px] rounded-[10px] text-[12px] font-semibold flex items-center justify-center gap-1 transition-all ${
+                active
+                  ? 'bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white shadow-sm'
+                  : 'text-zinc-600 dark:text-zinc-400'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {loadingArticle && (
@@ -268,7 +392,55 @@ export function JapaneseNewsView({
         </div>
       )}
 
-      {!loadingArticle && article && (
+      {!loadingArticle && article && activeSubTab === 'shadowing' && (
+        <NewsShadowingPanel
+          article={article}
+          reviewProgress={currentReviewStatus?.progress ?? null}
+          preferredVoiceName={preferredVoiceName}
+          preferOnlineAudio={preferOnlineAudio}
+          onToggleMasteredSentence={(sentenceIndex) =>
+            onToggleMasteredSentence(
+              article.date,
+              stripRubyMarkup(article.title),
+              article.category,
+              sentenceIndex
+            )
+          }
+          onCompleteReview={(outcome, masteredSentences) =>
+            onRecordNewsReview(
+              article.date,
+              stripRubyMarkup(article.title),
+              article.category,
+              outcome,
+              { shadowingCompleted: true, masteredSentences }
+            )
+          }
+        />
+      )}
+
+      {!loadingArticle && article && activeSubTab === 'vocab' && (
+        <NewsVocabPracticePanel
+          article={article}
+          existingJaWords={existingJaWords}
+          showJaFurigana={showJaFurigana}
+          reviewProgress={currentReviewStatus?.progress ?? null}
+          speakingNewsId={speakingNewsId}
+          onSpeakText={onSpeakText}
+          onAddVocabToDeck={onAddVocabToDeck}
+          onBatchAddVocabToDeck={onBatchAddVocabToDeck}
+          onCompleteVocabReview={(outcome, accuracy) =>
+            onRecordNewsReview(
+              article.date,
+              stripRubyMarkup(article.title),
+              article.category,
+              outcome,
+              { vocabAccuracy: accuracy }
+            )
+          }
+        />
+      )}
+
+      {!loadingArticle && article && activeSubTab === 'read' && (
         <>
           {/* 1. Headline Card */}
           <article className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/6 dark:border-white/10 p-3.5 shadow-xs space-y-2.5">
@@ -284,9 +456,15 @@ export function JapaneseNewsView({
               <span className="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
                 {article.date}
               </span>
-              {article.char_count && (
-                <span className="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-zinc-500 dark:text-zinc-400">
-                  約 {article.char_count} 字
+              {currentReviewStatus && currentReviewStatus.status !== 'new' && (
+                <span
+                  className={`px-2 py-0.5 rounded-full ${
+                    currentReviewStatus.status === 'due'
+                      ? 'bg-[#FF9500]/16 text-[#C93400] dark:text-[#FFB340]'
+                      : 'bg-[#34C759]/14 text-[#248A3D] dark:text-[#30D158]'
+                  }`}
+                >
+                  {currentReviewStatus.label}
                 </span>
               )}
             </div>
@@ -409,13 +587,34 @@ export function JapaneseNewsView({
 
           {/* 3. Key Vocabulary Cards */}
           <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/6 dark:border-white/10 p-3.5 shadow-xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
-                重點生難字彙表
-              </h3>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FF9500]/14 text-[#C93400] dark:bg-[#FF9F0A]/22 dark:text-[#FFB340]">
-                {article.vocabulary.length} 詞
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
+                  重點生難字彙表
+                </h3>
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FF9500]/14 text-[#C93400] dark:bg-[#FF9F0A]/22 dark:text-[#FFB340]">
+                  {article.vocabulary.length} 詞
+                </span>
+              </div>
+              {(() => {
+                const unsynced = article.vocabulary.filter(
+                  (v) => !existingJaWords.has(v.word.trim().toLowerCase())
+                );
+                return unsynced.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => onBatchAddVocabToDeck(unsynced, article.date)}
+                    className="h-7 px-2.5 rounded-lg bg-[#34C759] dark:bg-[#30D158] text-white text-[11px] font-bold flex items-center gap-1 active:opacity-85"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>全部加入 ({unsynced.length})</span>
+                  </button>
+                ) : (
+                  <span className="text-[11px] font-semibold text-[#34C759] dark:text-[#30D158]">
+                    已全數加入 ✓
+                  </span>
+                );
+              })()}
             </div>
 
             <div className="space-y-2.5">
@@ -595,6 +794,37 @@ export function JapaneseNewsView({
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Practice CTA Banner */}
+          <div className="rounded-2xl bg-gradient-to-br from-[#007AFF]/10 to-[#5856D6]/10 dark:from-[#0A84FF]/18 dark:to-[#5E5CE6]/18 border border-[#007AFF]/20 p-3.5 space-y-2.5">
+            <div className="text-[13.5px] font-bold text-[#1C1C1E] dark:text-white">
+              讀完這篇朝日新聞了？馬上開始雙主軸強化！
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onStopSpeak();
+                  setActiveSubTab('shadowing');
+                }}
+                className="min-h-[42px] rounded-xl bg-[#007AFF] dark:bg-[#0A84FF] text-white text-[12.5px] font-bold flex items-center justify-center gap-1.5"
+              >
+                <Headphones className="w-4 h-4" />
+                <span>Shadowing 跟讀</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onStopSpeak();
+                  setActiveSubTab('vocab');
+                }}
+                className="min-h-[42px] rounded-xl bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white border border-black/8 dark:border-white/10 text-[12.5px] font-bold flex items-center justify-center gap-1.5"
+              >
+                <ClipboardCheck className="w-4 h-4 text-[#34C759]" />
+                <span>新聞單字練習</span>
+              </button>
             </div>
           </div>
 

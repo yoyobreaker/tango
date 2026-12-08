@@ -43,3 +43,42 @@ export interface JapaneseNewsIndex {
   updatedAt: string;
   articles: JapaneseNewsIndexEntry[];
 }
+
+export interface ShadowingSentence {
+  index: number;
+  rubyText: string;
+  plainText: string;
+  zhParagraph: string;
+  paragraphIndex: number;
+}
+
+export type NewsVocabQuizMode = 'cloze' | 'word-to-zh' | 'listen';
+
+export interface NewsVocabOption {
+  id: string;
+  label: string;
+  subLabel?: string;
+  isCorrect: boolean;
+}
+
+export interface NewsVocabQuestion {
+  item: NewsVocabularyItem;
+  mode: NewsVocabQuizMode;
+  promptPrimary: string;
+  promptSecondary?: string;
+  options: NewsVocabOption[];
+}
+
+export interface NewsReviewProgress {
+  date: string;
+  titlePlain: string;
+  category?: string;
+  shadowingPasses: number;
+  vocabPracticeRuns: number;
+  bestVocabAccuracy: number;
+  masteredSentences: number[];
+  stage: 0 | 1 | 2 | 3 | 4;
+  intervalDays: number;
+  dueAt: number;
+  lastPracticedAt: number | null;
+}

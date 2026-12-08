@@ -138,6 +138,10 @@ export function QuizView({
   const [isFinished, setIsFinished] = useState(false);
 
   const breakdown = useMemo(() => getStageBreakdown(languageCards), [languageCards]);
+  const newsCards = useMemo(
+    () => languageCards.filter((c) => c.topic === '朝日新聞'),
+    [languageCards]
+  );
   const adaptiveProfile = useMemo(() => computeAdaptiveProfile(recentOutcomes), [recentOutcomes]);
 
   // Reset active session if user switches language
@@ -603,6 +607,16 @@ export function QuizView({
             className="w-full min-h-[48px] rounded-2xl bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white font-semibold text-[14.5px] border border-black/8 dark:border-white/10 active:opacity-90"
           >
             綜合＋熟記回訪抽考（最多 {Math.min(10, languageCards.length)} 題）
+          </button>
+        )}
+
+        {activeLanguage === 'ja' && newsCards.length > 0 && (
+          <button
+            type="button"
+            onClick={() => startSession('mixed-recall', newsCards)}
+            className="w-full min-h-[46px] rounded-2xl bg-[#FF9500]/14 dark:bg-[#FF9F0A]/22 text-[#C93400] dark:text-[#FFB340] font-semibold text-[14px] border border-[#FF9500]/25 active:opacity-90"
+          >
+            朝日新聞單字專考（已收錄 {newsCards.length} 詞）
           </button>
         )}
 

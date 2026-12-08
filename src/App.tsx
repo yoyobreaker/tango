@@ -15,6 +15,7 @@ import { useLockScreenSession } from './hooks/useLockScreenSession';
 import { DEFAULT_REMOTE_WORD_BANK_URL } from './data/dailyWordBank';
 import { createInitialSRS } from './data/seedData';
 import type { NewsVocabularyItem } from './types/news';
+import { computeNextNewsReview, createInitialNewsReview } from './utils/newsPractice';
 import type {
   AppSettings,
   AppTab,
@@ -615,6 +616,132 @@ export function App() {
     setSpeakingNewsId(null);
   }, []);
 
+  const handleBatchAddNewsVocabToDeck = useCallback(
+    (items: NewsVocabularyItem[], articleDate: string) => {
+      if (items.length === 0) return;
+      const now = Date.now();
+      let addedCount = 0;
+
+      setState((prev) => {
+        const existingSet = new Set(
+          prev.cards
+            .filter((c) => c.language === 'ja')
+            .map((c) => c.word.trim().toLowerCase())
+        );
+        const newCards: VocabCard[] = [];
+        items.forEach((item, idx) => {
+          const norm = item.word.trim().toLowerCase();
+          if (!norm || existingSet.has(norm)) return;
+          existingSet.add(norm);
+          newCards.push({
+            id: `ja-news-${now.toString(36)}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+            language: 'ja',
+            word: item.word.trim(),
+            reading: item.reading.trim(),
+            furigana: item.word.trim(),
+            pos: item.pos.trim(),
+            meaningZh: item.meaning_zh.trim(),
+            example: item.context_sentence.trim(),
+            exampleZh: `朝日新聞 ${articleDate} 精讀例句`,
+            topic: '朝日新聞',
+            difficulty: 2,
+            srs: createInitialSRS(now),
+            createdAt: now,
+            updatedAt: now,
+          });
+        });
+
+        addedCount = newCards.length;
+        if (newCards.length === 0) return prev;
+        return {
+          ...prev,
+          cards: [...newCards, ...prev.cards],
+        };
+      });
+
+      if (addedCount > 0) {
+        setDropToast(`已將 ${addedCount} 個朝日新聞單字加入每日 1-3-7 字庫！`);
+      } else {
+        setDropToast('本篇新聞單字都已在你的日文單字庫中囉！');
+      }
+    },
+    []
+  );
+
+  const handleToggleMasteredSentence = useCallback(
+    (
+      date: string,
+      titlePlain: string,
+      category: string | undefined,
+      sentenceIndex: number
+    ) => {
+      setState((prev) => {
+        const current =
+          prev.newsReviews[date] ??
+          createInitialNewsReview(date, titlePlain, category);
+        const exists = current.masteredSentences.includes(sentenceIndex);
+        const nextSentences = exists
+          ? current.masteredSentences.filter((i) => i !== sentenceIndex)
+          : [...current.masteredSentences, sentenceIndex].sort((a, b) => a - b);
+
+        return {
+          ...prev,
+          newsReviews: {
+            ...prev.newsReviews,
+            [date]: {
+              ...current,
+              titlePlain: titlePlain || current.titlePlain,
+              category: category ?? current.category,
+              masteredSentences: nextSentences,
+            },
+          },
+        };
+      });
+    },
+    []
+  );
+
+  const handleRecordNewsReview = useCallback(
+    (
+      date: string,
+      titlePlain: string,
+      category: string | undefined,
+      outcome: 'pass' | 'again',
+      extras: {
+        shadowingCompleted?: boolean;
+        vocabAccuracy?: number;
+        masteredSentences?: number[];
+      }
+    ) => {
+      const now = Date.now();
+      let nextIntervalDays = 1;
+      setState((prev) => {
+        const updated = computeNextNewsReview(
+          prev.newsReviews[date],
+          { date, titlePlain, category },
+          outcome,
+          extras,
+          now
+        );
+        nextIntervalDays = updated.intervalDays;
+        return {
+          ...prev,
+          dailyLogs: incrementDailyLog(prev.dailyLogs, 'ja'),
+          newsReviews: {
+            ...prev.newsReviews,
+            [date]: updated,
+          },
+        };
+      });
+      setDropToast(
+        outcome === 'pass'
+          ? `已完成 ${date} 新聞複習！排程推進至 ${nextIntervalDays} 天後回訪`
+          : `已標記 ${date} 新聞明天繼續加強複習！`
+      );
+    },
+    []
+  );
+
   const handleSpeakNewsText = useCallback(
     (text: string, targetId: string) => {
       if (speakingNewsId === targetId) {
@@ -730,7 +857,13 @@ export function App() {
               handleUpdateSettings({ showJaFurigana: !state.settings.showJaFurigana })
             }
             existingJaWords={existingJaWords}
+            newsReviews={state.newsReviews}
+            preferredVoiceName={state.settings.preferredVoices.ja}
+            preferOnlineAudio={state.settings.preferOnlineAudio}
             onAddVocabToDeck={handleAddNewsVocabToDeck}
+            onBatchAddVocabToDeck={handleBatchAddNewsVocabToDeck}
+            onToggleMasteredSentence={handleToggleMasteredSentence}
+            onRecordNewsReview={handleRecordNewsReview}
             onSpeakText={handleSpeakNewsText}
             onStopSpeak={handleStopNewsSpeak}
             speakingNewsId={speakingNewsId}
