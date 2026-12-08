@@ -1,12 +1,14 @@
 import {
   CheckCircle2,
   ClipboardCheck,
+  Layers,
+  Newspaper,
   RotateCcw,
   Sparkles,
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ExternalWordItem, Language, RecentAnswerRecord, SRSData, VocabCard } from '../types/vocab';
 import { computeAdaptiveProfile } from '../utils/dailyDrop';
 import {
@@ -31,13 +33,18 @@ interface QuizViewProps {
   languageCards: VocabCard[];
   wordBankPool: ExternalWordItem[];
   recentOutcomes: RecentAnswerRecord[];
+  todayReviewed: number;
   showJaFurigana: boolean;
+  isDesktopLayout: boolean;
+  isAnyModalOpen: boolean;
   speakingTarget: 'word' | 'example' | null;
   remainingForActiveLang: number;
   dailyNewPerLang: number;
   onSpeakWord: (card: VocabCard) => void;
   onSubmitAnswer: (cardId: string, isCorrect: boolean, wasDue: boolean) => QuizAnswerOutcome;
   onClaimLanguageWords: () => void;
+  onOpenFlashcards: () => void;
+  onOpenJaNews?: () => void;
 }
 
 interface QuizResultItem {
@@ -121,13 +128,18 @@ export function QuizView({
   languageCards,
   wordBankPool,
   recentOutcomes,
+  todayReviewed,
   showJaFurigana,
+  isDesktopLayout,
+  isAnyModalOpen,
   speakingTarget,
   remainingForActiveLang,
   dailyNewPerLang,
   onSpeakWord,
   onSubmitAnswer,
   onClaimLanguageWords,
+  onOpenFlashcards,
+  onOpenJaNews,
 }: QuizViewProps) {
   const [mode, setMode] = useState<QuizMode>('word-to-zh');
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
@@ -197,29 +209,32 @@ export function QuizView({
     setIsFinished(false);
   };
 
-  const handleSelectOption = (option: QuizOption) => {
-    if (!currentQuestion || selectedOptionId !== null) return;
-    setSelectedOptionId(option.id);
-    const outcome = onSubmitAnswer(
-      currentQuestion.card.id,
-      option.isCorrect,
-      currentQuestion.wasDue
-    );
-    setCurrentOutcome(outcome);
-    setResults((prev) => [
-      ...prev,
-      {
-        card: currentQuestion.card,
-        isCorrect: option.isCorrect,
-        wasDue: currentQuestion.wasDue,
-        isMasteredRecall: currentQuestion.isMasteredRecall,
-        nextSrs: outcome.nextSrs,
-        summaryZh: outcome.summaryZh,
-      },
-    ]);
-  };
+  const handleSelectOption = useCallback(
+    (option: QuizOption) => {
+      if (!currentQuestion || selectedOptionId !== null) return;
+      setSelectedOptionId(option.id);
+      const outcome = onSubmitAnswer(
+        currentQuestion.card.id,
+        option.isCorrect,
+        currentQuestion.wasDue
+      );
+      setCurrentOutcome(outcome);
+      setResults((prev) => [
+        ...prev,
+        {
+          card: currentQuestion.card,
+          isCorrect: option.isCorrect,
+          wasDue: currentQuestion.wasDue,
+          isMasteredRecall: currentQuestion.isMasteredRecall,
+          nextSrs: outcome.nextSrs,
+          summaryZh: outcome.summaryZh,
+        },
+      ]);
+    },
+    [currentQuestion, selectedOptionId, onSubmitAnswer]
+  );
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     stopSpeech();
     if (!questions) return;
     if (currentIndex + 1 >= questions.length) {
@@ -229,7 +244,54 @@ export function QuizView({
     setCurrentIndex((prev) => prev + 1);
     setSelectedOptionId(null);
     setCurrentOutcome(null);
-  };
+  }, [questions, currentIndex]);
+
+  // Desktop / Mac keyboard shortcuts for QuizView
+  useEffect(() => {
+    if (!isDesktopLayout || isAnyModalOpen || !currentQuestion) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        onSpeakWord(currentQuestion.card);
+        return;
+      }
+
+      if (selectedOptionId === null) {
+        const idx = ['1', '2', '3', '4'].indexOf(e.key);
+        if (idx !== -1 && currentQuestion.options[idx]) {
+          e.preventDefault();
+          handleSelectOption(currentQuestion.options[idx]);
+        }
+      } else if (e.key === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    isDesktopLayout,
+    isAnyModalOpen,
+    currentQuestion,
+    selectedOptionId,
+    handleSelectOption,
+    handleNext,
+    onSpeakWord,
+  ]);
 
   // ========================
   // 1. Summary Screen
@@ -299,6 +361,16 @@ export function QuizView({
         </div>
 
         <div className="shrink-0 flex flex-col gap-2 pt-1">
+          {breakdown.dueTotal > 0 && (
+            <button
+              type="button"
+              onClick={() => startSession('strict-due')}
+              className="w-full min-h-[48px] rounded-2xl bg-[#34C759] dark:bg-[#30D158] text-white font-semibold text-[15px] flex items-center justify-center gap-1.5 active:opacity-90"
+            >
+              <ClipboardCheck className="w-4 h-4" />
+              <span>繼續下一輪今日小考（尚餘 {breakdown.dueTotal} 題）</span>
+            </button>
+          )}
           {wrongCards.length > 0 && (
             <button
               type="button"
@@ -314,7 +386,7 @@ export function QuizView({
             onClick={exitSession}
             className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[15px] active:opacity-90"
           >
-            返回小考區
+            返回每日小考
           </button>
         </div>
       </section>
@@ -430,7 +502,7 @@ export function QuizView({
         {/* 4 Option Buttons */}
         <div className="flex-1 min-h-0 flex flex-col justify-center py-2 overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          {q.options.map((opt) => {
+          {q.options.map((opt, idx) => {
             const isSelected = selectedOptionId === opt.id;
             let btnCls =
               'bg-white dark:bg-[#1C1C1E] border-black/8 dark:border-white/10 text-[#1C1C1E] dark:text-white';
@@ -455,7 +527,12 @@ export function QuizView({
                 onClick={() => handleSelectOption(opt)}
                 className={`w-full min-h-[48px] px-3.5 py-2 rounded-2xl border text-left flex items-center justify-between gap-2 transition-colors ${btnCls}`}
               >
-                <span className="text-[15px] font-bold leading-snug">{opt.primary}</span>
+                <span className="text-[15px] font-bold leading-snug flex items-center gap-2 min-w-0">
+                  <kbd className="hidden lg:inline-flex w-5 h-5 items-center justify-center rounded-md bg-black/6 dark:bg-white/10 text-[11px] font-mono shrink-0">
+                    {idx + 1}
+                  </kbd>
+                  <span className="truncate">{opt.primary}</span>
+                </span>
                 {opt.secondary && (
                   <span className="text-[12px] font-medium opacity-75 shrink-0">
                     {opt.secondary}
@@ -487,9 +564,12 @@ export function QuizView({
             <button
               type="button"
               onClick={handleNext}
-              className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[15.5px] active:opacity-90"
+              className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[15.5px] active:opacity-90 flex items-center justify-center gap-2"
             >
-              {currentIndex + 1 >= questions!.length ? '查看小考成績' : '下一題'}
+              <span>{currentIndex + 1 >= questions!.length ? '查看小考成績' : '下一題'}</span>
+              <kbd className="hidden lg:inline-block text-[11px] px-1.5 py-0.5 rounded bg-white/20 font-mono">
+                Enter
+              </kbd>
             </button>
           </div>
         )}
@@ -513,11 +593,29 @@ export function QuizView({
       <div className="space-y-3">
         {/* 1-3-7 Ladder Dashboard */}
         <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-3.5 space-y-2.5">
+          {/* 今日每日複習狀態列 */}
+          <div className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 bg-black/[0.03] dark:bg-white/[0.05]">
+            <span
+              className={`text-[12px] font-bold ${
+                breakdown.dueTotal === 0
+                  ? 'text-[#248A3D] dark:text-[#30D158]'
+                  : 'text-[#007AFF] dark:text-[#64D2FF]'
+              }`}
+            >
+              {breakdown.dueTotal === 0
+                ? '今日複習已完成 ✓'
+                : `今日待小考 ${breakdown.dueTotal} 題`}
+            </span>
+            <span className="text-[11.5px] font-semibold text-zinc-500 dark:text-zinc-400">
+              今日已完成 {todayReviewed} 題
+            </span>
+          </div>
+
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <ClipboardCheck className="w-4 h-4 text-[#007AFF] dark:text-[#64D2FF]" />
               <h2 className="text-[14.5px] font-bold text-[#1C1C1E] dark:text-white">
-                嚴格 1-3-7 記憶階梯
+                每日複習小考 · 1-3-7 階梯
               </h2>
             </div>
             <span className="text-[12px] font-semibold text-zinc-500 dark:text-zinc-400">
@@ -598,8 +696,10 @@ export function QuizView({
           className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] disabled:opacity-45 text-white font-semibold text-[15px] active:opacity-90"
         >
           {breakdown.dueTotal === 0
-            ? '目前無到期單字（1-3-7 等待中）'
-            : `開始 1-3-7 嚴格小考（到期 ${breakdown.dueTotal} 題）`}
+            ? '今日複習小考已完成（1-3-7 等待中）'
+            : breakdown.dueTotal > 10
+              ? `開始今日複習小考（本輪 10 / 共 ${breakdown.dueTotal} 題）`
+              : `開始今日複習小考（到期 ${breakdown.dueTotal} 題）`}
         </button>
 
         {languageCards.length > 0 && (
@@ -634,6 +734,31 @@ export function QuizView({
             </span>
           </button>
         )}
+
+        <div
+          className={`grid gap-2 ${
+            activeLanguage === 'ja' && onOpenJaNews ? 'grid-cols-2' : 'grid-cols-1'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={onOpenFlashcards}
+            className="min-h-[40px] rounded-xl bg-black/5 dark:bg-white/8 text-zinc-700 dark:text-zinc-200 font-semibold text-[13px] flex items-center justify-center gap-1.5 active:opacity-80"
+          >
+            <Layers className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#64D2FF]" />
+            <span>隨時翻今日字卡</span>
+          </button>
+          {activeLanguage === 'ja' && onOpenJaNews && (
+            <button
+              type="button"
+              onClick={onOpenJaNews}
+              className="min-h-[40px] rounded-xl bg-black/5 dark:bg-white/8 text-zinc-700 dark:text-zinc-200 font-semibold text-[13px] flex items-center justify-center gap-1.5 active:opacity-80"
+            >
+              <Newspaper className="w-3.5 h-3.5 text-[#FF9500]" />
+              <span>每日朝日新聞</span>
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

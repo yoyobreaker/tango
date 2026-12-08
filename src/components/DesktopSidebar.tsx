@@ -70,16 +70,27 @@ export function DesktopSidebar({
   const visibleLangs = LANG_ITEMS.filter((item) => enabledLanguages.includes(item.code));
   const isJaEnabled = enabledLanguages.includes('ja');
 
+  const activeDue = dueCounts[activeLanguage];
+
   const navItems: Array<{
     id: string;
     label: string;
     Icon: typeof Layers;
     active: boolean;
+    badge?: number;
     onClick: () => void;
   }> = [
     {
+      id: 'quiz',
+      label: '每日小考複習',
+      Icon: ClipboardCheck,
+      active: activeTab === 'quiz',
+      badge: activeDue > 0 ? activeDue : undefined,
+      onClick: () => onSelectNav('quiz'),
+    },
+    {
       id: 'study',
-      label: '單字卡學習',
+      label: '翻字卡（今日）',
       Icon: Layers,
       active: activeTab === 'study' && !(activeLanguage === 'ja' && jaStudyMode === 'news'),
       onClick: () => onSelectNav('study', { jaMode: 'cards' }),
@@ -95,13 +106,6 @@ export function DesktopSidebar({
           },
         ]
       : []),
-    {
-      id: 'quiz',
-      label: '1-3-7 小考區',
-      Icon: ClipboardCheck,
-      active: activeTab === 'quiz',
-      onClick: () => onSelectNav('quiz'),
-    },
     {
       id: 'library',
       label: '單字庫管理',
@@ -281,19 +285,26 @@ export function DesktopSidebar({
           <div className="px-1 text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
             學習功能
           </div>
-          {navItems.map(({ id, label, Icon, active, onClick }) => (
+          {navItems.map(({ id, label, Icon, active, badge, onClick }) => (
             <button
               key={id}
               type="button"
               onClick={onClick}
-              className={`w-full px-2.5 py-2.5 rounded-xl flex items-center gap-2.5 text-[13px] font-semibold transition-colors ${
+              className={`w-full px-2.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-[13px] font-semibold transition-colors ${
                 active
                   ? 'bg-[#007AFF]/12 text-[#0066CC] dark:bg-[#0A84FF]/22 dark:text-[#64D2FF]'
                   : 'text-zinc-700 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/8'
               }`}
             >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span className="truncate">{label}</span>
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{label}</span>
+              </span>
+              {badge !== undefined && (
+                <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-[#FF3B30] text-white text-[10.5px] font-bold leading-none">
+                  {badge}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -318,8 +329,9 @@ export function DesktopSidebar({
         </button>
 
         <div className="text-[10.5px] text-zinc-400 dark:text-zinc-500 leading-relaxed px-0.5">
-          快捷鍵：<kbd className="px-1 py-0.5 rounded bg-black/6 dark:bg-white/10">Space</kbd> 翻面 ·{' '}
-          <kbd className="px-1 py-0.5 rounded bg-black/6 dark:bg-white/10">1–4</kbd> 評分 ·{' '}
+          快捷鍵：<kbd className="px-1 py-0.5 rounded bg-black/6 dark:bg-white/10">Space</kbd> 翻面/下一題 ·{' '}
+          <kbd className="px-1 py-0.5 rounded bg-black/6 dark:bg-white/10">←→</kbd> 切卡 ·{' '}
+          <kbd className="px-1 py-0.5 rounded bg-black/6 dark:bg-white/10">1–4</kbd> 作答 ·{' '}
           <kbd className="px-1 py-0.5 rounded bg-black/6 dark:bg-white/10">R</kbd> 發音
         </div>
       </div>

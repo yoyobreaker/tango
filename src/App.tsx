@@ -24,11 +24,10 @@ import type {
   AppTab,
   Language,
   PersistedState,
-  ReviewRating,
   VocabCard,
 } from './types/vocab';
 import { getRemainingBankCounts, pullDailyWords } from './utils/dailyDrop';
-import { applyQuizResult, computeNextSRS, isCardDue } from './utils/srs';
+import { applyQuizResult, isCardDue } from './utils/srs';
 import { getCardSpeechText, speakText, stopSpeech } from './utils/speech';
 import {
   appendRecentOutcome,
@@ -48,10 +47,7 @@ import {
 
 export function App() {
   const [state, setState] = useState<PersistedState>(() => loadPersistedState());
-  const [activeTab, setActiveTab] = useState<AppTab>('study');
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [isPracticeMode, setIsPracticeMode] = useState(false);
-  const [practiceIndex, setPracticeIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState<AppTab>('quiz');
   const [speakingTarget, setSpeakingTarget] = useState<'word' | 'example' | null>(null);
   const [jaStudyMode, setJaStudyMode] = useState<'cards' | 'news'>('cards');
   const [speakingNewsId, setSpeakingNewsId] = useState<string | null>(null);
@@ -352,16 +348,6 @@ export function App() {
       .sort((a, b) => a.srs.dueAt - b.srs.dueAt);
   }, [languageCards]);
 
-  const currentCard: VocabCard | null = useMemo(() => {
-    if (dueQueue.length > 0 && !isPracticeMode) {
-      return dueQueue[0];
-    }
-    if (isPracticeMode && languageCards.length > 0) {
-      return languageCards[practiceIndex % languageCards.length];
-    }
-    return null;
-  }, [dueQueue, isPracticeMode, languageCards, practiceIndex]);
-
   // Lock screen audio / MediaSession queue (prioritize due cards across active language or enabled languages)
   const lockPool = useMemo(() => {
     const langDue = dueQueue;
@@ -378,42 +364,10 @@ export function App() {
     preferOnlineAudio: state.settings.preferOnlineAudio,
   });
 
-  // Auto-speak when card changes in StudyView if enabled
-  useEffect(() => {
-    if (
-      activeTab !== 'study' ||
-      (activeLanguage === 'ja' && jaStudyMode === 'news') ||
-      !currentCard ||
-      !state.settings.autoSpeak
-    ) {
-      return;
-    }
-    speakText(getCardSpeechText(currentCard), currentCard.language, {
-      rate: state.settings.speechRate,
-      preferredVoiceName: state.settings.preferredVoices[currentCard.language],
-      preferOnlineAudio: state.settings.preferOnlineAudio,
-      onStart: () => setSpeakingTarget('word'),
-      onEnd: () => setSpeakingTarget(null),
-      onError: () => setSpeakingTarget(null),
-    });
-  }, [
-    activeTab,
-    activeLanguage,
-    jaStudyMode,
-    currentCard?.id,
-    state.settings.autoSpeak,
-    state.settings.speechRate,
-    state.settings.preferredVoices,
-    state.settings.preferOnlineAudio,
-  ]);
-
   const handleSelectLanguage = useCallback((lang: Language) => {
     stopSpeech();
     setSpeakingTarget(null);
     setSpeakingNewsId(null);
-    setIsFlipped(false);
-    setIsPracticeMode(false);
-    setPracticeIndex(0);
     setState((prev) => ({
       ...prev,
       settings: { ...prev.settings, activeLanguage: lang },
@@ -460,9 +414,6 @@ export function App() {
           stopSpeech();
           setSpeakingTarget(null);
           setSpeakingNewsId(null);
-          setIsFlipped(false);
-          setIsPracticeMode(false);
-          setPracticeIndex(0);
         }
         enabledAfter = false;
         return {
@@ -496,46 +447,6 @@ export function App() {
       );
     }
   }, []);
-
-  const handleRateCard = useCallback(
-    (rating: ReviewRating) => {
-      if (!currentCard) return;
-      stopSpeech();
-      setSpeakingTarget(null);
-      setIsFlipped(false);
-
-      const now = Date.now();
-      const score = rating === 'again' ? 0 : rating === 'hard' ? 0.5 : 1;
-      setState((prev) => {
-        const updatedCards = prev.cards.map((c) => {
-          if (c.id !== currentCard.id) return c;
-          const nextSrs = computeNextSRS(c.srs, rating, now);
-          // If 'again' in due mode, push slightly ahead in queue order via updatedAt tiebreaker
-          return {
-            ...c,
-            srs: rating === 'again' ? { ...nextSrs, dueAt: now + 1 } : nextSrs,
-            updatedAt: now,
-          };
-        });
-        return {
-          ...prev,
-          cards: updatedCards,
-          dailyLogs: incrementDailyLog(prev.dailyLogs, currentCard.language),
-          recentOutcomes: appendRecentOutcome(prev.recentOutcomes, currentCard.language, {
-            score,
-            difficulty: currentCard.difficulty ?? 2,
-            topic: currentCard.topic ?? '綜合',
-            at: now,
-          }),
-        };
-      });
-
-      if (isPracticeMode) {
-        setPracticeIndex((prev) => prev + 1);
-      }
-    },
-    [currentCard, isPracticeMode]
-  );
 
   const handleQuizAnswer = useCallback(
     (cardId: string, isCorrect: boolean, wasDue: boolean) => {
@@ -865,9 +776,6 @@ export function App() {
 
   const handleResetDemo = useCallback(() => {
     stopSpeech();
-    setIsFlipped(false);
-    setIsPracticeMode(false);
-    setPracticeIndex(0);
     setState(getInitialState());
   }, []);
 
@@ -887,9 +795,6 @@ export function App() {
     stopSpeech();
     setSpeakingTarget(null);
     setSpeakingNewsId(null);
-    setIsFlipped(false);
-    setIsPracticeMode(false);
-    setPracticeIndex(0);
     clearPersistedState();
     setState(getInitialState());
   }, []);
@@ -908,92 +813,8 @@ export function App() {
     }
   }, [cloudSync.shouldOpenAuthModal, cloudSync]);
 
-  // Desktop / Mac keyboard shortcuts for flashcard study
-  useEffect(() => {
-    if (!deviceProfile.isDesktopLayout) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isCardFormOpen || isImportExportOpen || isLockModalOpen || isAuthModalOpen) {
-        return;
-      }
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-
-      if (activeTab !== 'study' || (activeLanguage === 'ja' && jaStudyMode === 'news')) {
-        return;
-      }
-      if (!currentCard) return;
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        setIsFlipped((f) => !f);
-        return;
-      }
-
-      if (isFlipped) {
-        if (e.key === '1') {
-          e.preventDefault();
-          handleRateCard('again');
-          return;
-        }
-        if (e.key === '2') {
-          e.preventDefault();
-          handleRateCard('hard');
-          return;
-        }
-        if (e.key === '3') {
-          e.preventDefault();
-          handleRateCard('good');
-          return;
-        }
-        if (e.key === '4') {
-          e.preventDefault();
-          handleRateCard('easy');
-          return;
-        }
-      }
-
-      const low = e.key.toLowerCase();
-      if (low === 'r') {
-        e.preventDefault();
-        handleSpeakWord(currentCard);
-      } else if (low === 'e' && currentCard.example) {
-        e.preventDefault();
-        handleSpeakExample(currentCard);
-      } else if (low === 'f' && activeLanguage === 'ja') {
-        e.preventDefault();
-        handleUpdateSettings({ showJaFurigana: !state.settings.showJaFurigana });
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [
-    deviceProfile.isDesktopLayout,
-    isCardFormOpen,
-    isImportExportOpen,
-    isLockModalOpen,
-    isAuthModalOpen,
-    activeTab,
-    activeLanguage,
-    jaStudyMode,
-    currentCard,
-    isFlipped,
-    handleRateCard,
-    handleSpeakWord,
-    handleSpeakExample,
-    handleUpdateSettings,
-    state.settings.showJaFurigana,
-  ]);
+  const isAnyModalOpen =
+    isCardFormOpen || isImportExportOpen || isLockModalOpen || isAuthModalOpen;
 
   const shellClassName = deviceProfile.isDesktopLayout
     ? 'relative h-[100dvh] w-full overflow-hidden flex flex-row bg-[#F2F2F7] dark:bg-[#0B0B0D] text-[#1C1C1E] dark:text-[#F2F2F7]'
@@ -1034,9 +855,6 @@ export function App() {
             setSpeakingTarget(null);
             setSpeakingNewsId(null);
             if (opts?.language && opts.language !== activeLanguage) {
-              setIsFlipped(false);
-              setIsPracticeMode(false);
-              setPracticeIndex(0);
               setState((prev) => ({
                 ...prev,
                 settings: { ...prev.settings, activeLanguage: opts.language! },
@@ -1092,7 +910,7 @@ export function App() {
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>單字卡複習</span>
+                <span>今日翻字卡</span>
               </button>
               <button
                 type="button"
@@ -1139,30 +957,28 @@ export function App() {
         {activeTab === 'study' && !(activeLanguage === 'ja' && jaStudyMode === 'news') && (
           <StudyView
             activeLanguage={activeLanguage}
-            currentCard={currentCard}
+            languageCards={languageCards}
             dueCount={dueQueue.length}
-            totalLanguageCards={languageCards.length}
             todayReviewed={todayReviewed}
-            isPracticeMode={isPracticeMode}
-            isFlipped={isFlipped}
             showJaFurigana={state.settings.showJaFurigana}
+            autoSpeak={state.settings.autoSpeak}
+            isDesktopLayout={deviceProfile.isDesktopLayout}
+            isAnyModalOpen={isAnyModalOpen}
             speakingTarget={speakingTarget}
-            onFlip={() => setIsFlipped((f) => !f)}
-            onRate={handleRateCard}
-            onSpeakWord={() => currentCard && handleSpeakWord(currentCard)}
-            onSpeakExample={() => currentCard && handleSpeakExample(currentCard)}
+            remainingForActiveLang={remainingBankCounts[activeLanguage]}
+            dailyNewPerLang={state.settings.dailyNewPerLang}
+            onSpeakWord={handleSpeakWord}
+            onSpeakExample={handleSpeakExample}
             onToggleFurigana={() =>
               handleUpdateSettings({ showJaFurigana: !state.settings.showJaFurigana })
             }
-            onStartPracticeAll={() => {
-              setIsPracticeMode(true);
-              setPracticeIndex(0);
-              setIsFlipped(false);
+            onClaimLanguageWords={() => handleClaimBonusWords(activeLanguage)}
+            onOpenQuiz={() => {
+              stopSpeech();
+              setSpeakingTarget(null);
+              setActiveTab('quiz');
             }}
             onOpenLockScreen={() => setIsLockModalOpen(true)}
-            remainingForActiveLang={remainingBankCounts[activeLanguage]}
-            dailyNewPerLang={state.settings.dailyNewPerLang}
-            onClaimLanguageWords={() => handleClaimBonusWords(activeLanguage)}
           />
         )}
 
@@ -1172,13 +988,32 @@ export function App() {
             languageCards={languageCards}
             wordBankPool={state.wordBankPool}
             recentOutcomes={state.recentOutcomes[activeLanguage]}
+            todayReviewed={todayReviewed}
             showJaFurigana={state.settings.showJaFurigana}
+            isDesktopLayout={deviceProfile.isDesktopLayout}
+            isAnyModalOpen={isAnyModalOpen}
             speakingTarget={speakingTarget}
             remainingForActiveLang={remainingBankCounts[activeLanguage]}
             dailyNewPerLang={state.settings.dailyNewPerLang}
             onSpeakWord={handleSpeakWord}
             onSubmitAnswer={handleQuizAnswer}
             onClaimLanguageWords={() => handleClaimBonusWords(activeLanguage)}
+            onOpenFlashcards={() => {
+              stopSpeech();
+              setSpeakingTarget(null);
+              setJaStudyMode('cards');
+              setActiveTab('study');
+            }}
+            onOpenJaNews={
+              !deviceProfile.isDesktopLayout
+                ? () => {
+                    stopSpeech();
+                    setSpeakingTarget(null);
+                    setJaStudyMode('news');
+                    setActiveTab('study');
+                  }
+                : undefined
+            }
           />
         )}
 
@@ -1234,6 +1069,7 @@ export function App() {
       {!deviceProfile.isDesktopLayout && (
         <BottomNav
           activeTab={activeTab}
+          dueCount={dueQueue.length}
           onSelectTab={(tab) => {
             stopSpeech();
             setSpeakingTarget(null);
