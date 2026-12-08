@@ -33,6 +33,7 @@ import {
   getLocalDateKey,
   incrementDailyLog,
   loadPersistedState,
+  sanitizeEnabledLanguages,
   savePersistedState,
 } from './utils/storage';
 import {
@@ -95,14 +96,20 @@ export function App() {
     savePersistedState(state);
   }, [state]);
 
+  const enabledLanguages = useMemo(
+    () => sanitizeEnabledLanguages(state.settings.enabledLanguages),
+    [state.settings.enabledLanguages]
+  );
+
   const remainingBankCounts = useMemo(
     () =>
       getRemainingBankCounts(
         state.cards,
         state.dailyDrop.deliveredIds,
-        state.wordBankPool
+        state.wordBankPool,
+        enabledLanguages
       ),
-    [state.cards, state.dailyDrop.deliveredIds, state.wordBankPool]
+    [state.cards, state.dailyDrop.deliveredIds, state.wordBankPool, enabledLanguages]
   );
 
   // Automatic daily random word delivery (on open & across midnight)
@@ -116,6 +123,7 @@ export function App() {
       ) {
         return prev;
       }
+      const prevEnabled = sanitizeEnabledLanguages(prev.settings.enabledLanguages);
       const { addedCards, addedIds, countsByLang } = pullDailyWords(
         prev.cards,
         prev.dailyDrop.deliveredIds,
@@ -123,7 +131,8 @@ export function App() {
         prev.settings.dailyNewPerLang,
         'all',
         Date.now(),
-        prev.recentOutcomes
+        prev.recentOutcomes,
+        prevEnabled
       );
       if (addedCards.length === 0) {
         return {
@@ -136,9 +145,10 @@ export function App() {
       }
       if (lastToastedDropRef.current !== todayKey) {
         lastToastedDropRef.current = todayKey;
-        setDropToast(
-          `今日隨機新單字已送達：FR +${countsByLang.fr} · JA +${countsByLang.ja} · EN +${countsByLang.en}`
-        );
+        const summary = prevEnabled
+          .map((l) => `${l.toUpperCase()} +${countsByLang[l]}`)
+          .join(' · ');
+        setDropToast(`今日隨機新單字已送達：${summary}`);
       }
       return {
         ...prev,
@@ -270,6 +280,7 @@ export function App() {
         setDropToast('尚未載入外部單字庫，請先在「設定」同步網址或匯入字庫。');
         return prev;
       }
+      const prevEnabled = sanitizeEnabledLanguages(prev.settings.enabledLanguages);
       const { addedCards, addedIds, countsByLang } = pullDailyWords(
         prev.cards,
         prev.dailyDrop.deliveredIds,
@@ -277,16 +288,18 @@ export function App() {
         prev.settings.dailyNewPerLang,
         target,
         Date.now(),
-        prev.recentOutcomes
+        prev.recentOutcomes,
+        prevEnabled
       );
       if (addedCards.length === 0) {
         setDropToast('目前外部抽發池已全數抽發完畢，可在「設定」更換字庫或追加匯入！');
         return prev;
       }
       if (target === 'all') {
-        setDropToast(
-          `已隨機抽發新單字：FR +${countsByLang.fr} · JA +${countsByLang.ja} · EN +${countsByLang.en}`
-        );
+        const summary = prevEnabled
+          .map((l) => `${l.toUpperCase()} +${countsByLang[l]}`)
+          .join(' · ');
+        setDropToast(`已隨機抽發新單字：${summary}`);
       } else {
         setDropToast(`已隨機抽發 ${target.toUpperCase()} +${countsByLang[target]} 個新單字`);
       }
@@ -336,13 +349,13 @@ export function App() {
     return null;
   }, [dueQueue, isPracticeMode, languageCards, practiceIndex]);
 
-  // Lock screen audio / MediaSession queue (prioritize due cards across active language or all cards)
+  // Lock screen audio / MediaSession queue (prioritize due cards across active language or enabled languages)
   const lockPool = useMemo(() => {
     const langDue = dueQueue;
     if (langDue.length > 0) return langDue;
     if (languageCards.length > 0) return languageCards;
-    return state.cards;
-  }, [dueQueue, languageCards, state.cards]);
+    return state.cards.filter((c) => enabledLanguages.includes(c.language));
+  }, [dueQueue, languageCards, state.cards, enabledLanguages]);
 
   const lockSession = useLockScreenSession({
     cards: lockPool,
@@ -406,6 +419,69 @@ export function App() {
       ...prev,
       settings: { ...prev.settings, ...patch },
     }));
+  }, []);
+
+  const handleToggleLanguageEnabled = useCallback((lang: Language) => {
+    const langLabel: Record<Language, string> = {
+      en: 'EN 英文',
+      ja: 'JA 日文',
+      fr: 'FR 法文',
+    };
+    let rejected = false;
+    let enabledAfter = false;
+
+    setState((prev) => {
+      const current = sanitizeEnabledLanguages(prev.settings.enabledLanguages);
+      const isEnabled = current.includes(lang);
+
+      if (isEnabled) {
+        if (current.length <= 1) {
+          rejected = true;
+          return prev;
+        }
+        const nextEnabled = sanitizeEnabledLanguages(current.filter((l) => l !== lang));
+        const nextActive = nextEnabled.includes(prev.settings.activeLanguage)
+          ? prev.settings.activeLanguage
+          : nextEnabled[0];
+        if (nextActive !== prev.settings.activeLanguage) {
+          stopSpeech();
+          setSpeakingTarget(null);
+          setSpeakingNewsId(null);
+          setIsFlipped(false);
+          setIsPracticeMode(false);
+          setPracticeIndex(0);
+        }
+        enabledAfter = false;
+        return {
+          ...prev,
+          settings: {
+            ...prev.settings,
+            enabledLanguages: nextEnabled,
+            activeLanguage: nextActive,
+          },
+        };
+      }
+
+      const nextEnabled = sanitizeEnabledLanguages([...current, lang]);
+      enabledAfter = true;
+      return {
+        ...prev,
+        settings: {
+          ...prev.settings,
+          enabledLanguages: nextEnabled,
+        },
+      };
+    });
+
+    if (rejected) {
+      setDropToast('至少需保留 1 種學習語言');
+    } else {
+      setDropToast(
+        enabledAfter
+          ? `已開啟 ${langLabel[lang]}`
+          : `已隱藏 ${langLabel[lang]}（原有單字與進度仍完整保留）`
+      );
+    }
   }, []);
 
   const handleRateCard = useCallback(
@@ -531,10 +607,18 @@ export function App() {
       const nextCards = exists
         ? prev.cards.map((c) => (c.id === saved.id ? saved : c))
         : [saved, ...prev.cards];
+      const currentEnabled = sanitizeEnabledLanguages(prev.settings.enabledLanguages);
+      const nextEnabled = currentEnabled.includes(saved.language)
+        ? currentEnabled
+        : sanitizeEnabledLanguages([...currentEnabled, saved.language]);
       return {
         ...prev,
         cards: nextCards,
-        settings: { ...prev.settings, activeLanguage: saved.language },
+        settings: {
+          ...prev.settings,
+          enabledLanguages: nextEnabled,
+          activeLanguage: saved.language,
+        },
       };
     });
     setIsCardFormOpen(false);
@@ -795,10 +879,12 @@ export function App() {
       )}
       <HeaderBar
         activeLanguage={activeLanguage}
+        enabledLanguages={enabledLanguages}
         dueCounts={dueCounts}
         isDark={isDark}
         isLockModeActive={lockSession.isActive}
         onSelectLanguage={handleSelectLanguage}
+        onToggleLanguageEnabled={handleToggleLanguageEnabled}
         onToggleTheme={handleToggleTheme}
         onOpenLockScreen={() => setIsLockModalOpen(true)}
       />
@@ -949,6 +1035,7 @@ export function App() {
             lastDropDate={state.dailyDrop.lastDropDate}
             deviceProfile={deviceProfile}
             onUpdateSettings={handleUpdateSettings}
+            onToggleLanguageEnabled={handleToggleLanguageEnabled}
             onSyncWordBank={(url) => void handleSyncWordBank(url)}
             onImportWordBankPool={handleImportWordBankPool}
             onResetDeliveredHistory={handleResetDeliveredHistory}

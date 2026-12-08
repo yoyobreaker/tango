@@ -18,6 +18,19 @@ const LEGACY_EN_SEED_IDS = new Set([
   'en-nuance',
 ]);
 
+const CANONICAL_LANGUAGES: Language[] = ['en', 'ja', 'fr'];
+
+export function sanitizeEnabledLanguages(raw: unknown): Language[] {
+  if (!Array.isArray(raw)) return [...CANONICAL_LANGUAGES];
+  const valid = new Set(
+    raw.filter(
+      (item): item is Language => item === 'en' || item === 'ja' || item === 'fr'
+    )
+  );
+  const ordered = CANONICAL_LANGUAGES.filter((l) => valid.has(l));
+  return ordered.length > 0 ? ordered : [...CANONICAL_LANGUAGES];
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   showJaFurigana: true,
@@ -31,6 +44,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   wordBankUrl: DEFAULT_REMOTE_WORD_BANK_URL,
   wordBankName: 'GitHub 外部高頻單字庫',
   deviceProfileOverride: 'auto',
+  enabledLanguages: [...CANONICAL_LANGUAGES],
 };
 
 export function getLocalDateKey(date = new Date()): string {
@@ -93,6 +107,11 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
     }
   }
 
+  const safeEnabled = sanitizeEnabledLanguages(state.settings.enabledLanguages);
+  const safeActiveLanguage = safeEnabled.includes(state.settings.activeLanguage)
+    ? state.settings.activeLanguage
+    : safeEnabled[0];
+
   return {
     ...state,
     version: CURRENT_STATE_VERSION,
@@ -100,6 +119,8 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
     settings: {
       ...DEFAULT_SETTINGS,
       ...state.settings,
+      activeLanguage: safeActiveLanguage,
+      enabledLanguages: safeEnabled,
       wordBankUrl: state.settings.wordBankUrl?.trim() || DEFAULT_REMOTE_WORD_BANK_URL,
       wordBankName: state.settings.wordBankName?.trim() || DEFAULT_SETTINGS.wordBankName,
       deviceProfileOverride:
@@ -140,12 +161,20 @@ export function loadPersistedState(): PersistedState {
       return getInitialState();
     }
     const parsedVersion = typeof parsed.version === 'number' ? parsed.version : 1;
+    const rawSettings = (parsed.settings ?? {}) as Partial<AppSettings>;
+    const safeEnabled = sanitizeEnabledLanguages(rawSettings.enabledLanguages);
+    const mergedActive = rawSettings.activeLanguage ?? DEFAULT_SETTINGS.activeLanguage;
+    const safeActiveLanguage = safeEnabled.includes(mergedActive)
+      ? mergedActive
+      : safeEnabled[0];
     const hydrated: PersistedState = {
       version: parsedVersion,
       cards: parsed.cards,
       settings: {
         ...DEFAULT_SETTINGS,
-        ...(parsed.settings ?? {}),
+        ...rawSettings,
+        activeLanguage: safeActiveLanguage,
+        enabledLanguages: safeEnabled,
         preferredVoices: {
           ...DEFAULT_SETTINGS.preferredVoices,
           ...(parsed.settings?.preferredVoices ?? {}),

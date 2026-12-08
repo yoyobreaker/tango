@@ -93,6 +93,7 @@ export interface AppSettings {
   wordBankUrl: string;
   wordBankName: string;
   deviceProfileOverride: DeviceProfileOverride;
+  enabledLanguages: Language[];
 }
 
 export interface DailyDropState {

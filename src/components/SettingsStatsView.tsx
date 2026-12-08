@@ -1,4 +1,4 @@
-import { CalendarPlus, FileUp, Flame, Link2, Lock, RefreshCw, RotateCcw, Smartphone, Volume2 } from 'lucide-react';
+import { CalendarPlus, Check, FileUp, Flame, Languages, Link2, Lock, RefreshCw, RotateCcw, Smartphone, Volume2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEFAULT_REMOTE_WORD_BANK_URL,
@@ -47,6 +47,7 @@ interface SettingsStatsViewProps {
   lastDropDate: string | null;
   deviceProfile: DeviceProfile;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  onToggleLanguageEnabled: (lang: Language) => void;
   onSyncWordBank: (url?: string) => void;
   onImportWordBankPool: (text: string, filename: string, mode: 'replace' | 'merge') => void;
   onResetDeliveredHistory: () => void;
@@ -81,6 +82,7 @@ export function SettingsStatsView({
   lastDropDate,
   deviceProfile,
   onUpdateSettings,
+  onToggleLanguageEnabled,
   onSyncWordBank,
   onImportWordBankPool,
   onResetDeliveredHistory,
@@ -100,6 +102,13 @@ export function SettingsStatsView({
 
   useEffect(() => subscribeVoicesChanged(() => setVoiceTick((t) => t + 1)), []);
 
+  const enabledLanguages =
+    settings.enabledLanguages && settings.enabledLanguages.length > 0
+      ? settings.enabledLanguages
+      : (['en', 'ja', 'fr'] as Language[]);
+  const visibleLangMeta = LANG_META.filter((m) => enabledLanguages.includes(m.code));
+  const visibleVoiceSamples = VOICE_SAMPLES.filter((v) => enabledLanguages.includes(v.code));
+  const isJaEnabled = enabledLanguages.includes('ja');
   const todayKey = getLocalDateKey();
   const todayCount = dailyLogs[todayKey]?.total ?? 0;
   const streak = calculateStreakDays(dailyLogs);
@@ -209,6 +218,54 @@ export function SettingsStatsView({
         </div>
       </div>
 
+      {/* Enabled Languages Selector */}
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Languages className="w-4 h-4 text-[#007AFF]" />
+            <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white">
+              啟用學習語言
+            </h3>
+          </div>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/22 dark:text-[#64D2FF]">
+            已開啟 {enabledLanguages.length}/3 種
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              { code: 'en', title: 'EN 英文' },
+              { code: 'ja', title: 'JA 日文' },
+              { code: 'fr', title: 'FR 法文' },
+            ] as Array<{ code: Language; title: string }>
+          ).map(({ code, title }) => {
+            const enabled = enabledLanguages.includes(code);
+            const isOnlyOne = enabled && enabledLanguages.length <= 1;
+            return (
+              <button
+                key={code}
+                type="button"
+                disabled={isOnlyOne}
+                onClick={() => onToggleLanguageEnabled(code)}
+                className={`h-[38px] px-2 rounded-xl text-[12.5px] font-semibold flex items-center justify-center gap-1.5 border transition-colors ${
+                  enabled
+                    ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white border-transparent'
+                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-zinc-500 dark:text-zinc-400 border-transparent'
+                } ${isOnlyOne ? 'opacity-90 cursor-default' : ''}`}
+              >
+                {enabled && <Check className="w-3.5 h-3.5 stroke-[2.8]" />}
+                <span>{title}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="text-[11.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          關閉語言後只會隱藏頂部切換與每日派發，原本的單字、複習進度與新聞紀錄都會完整保留。
+        </p>
+      </div>
+
       {/* Study Statistics */}
       <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-3">
         <div className="flex items-center justify-between">
@@ -223,7 +280,7 @@ export function SettingsStatsView({
         </div>
 
         <div className="space-y-2.5">
-          {LANG_META.map(({ code, name, color }) => {
+          {visibleLangMeta.map(({ code, name, color }) => {
             const langCards = cards.filter((c) => c.language === code);
             const mastered = langCards.filter((c) => getCardStatus(c) === 'mastered').length;
             const learning = langCards.filter((c) => getCardStatus(c) === 'learning').length;
@@ -288,7 +345,7 @@ export function SettingsStatsView({
         </div>
 
         <div className="space-y-1.5">
-          {LANG_META.map(({ code, name }) => {
+          {visibleLangMeta.map(({ code, name }) => {
             const profile = computeAdaptiveProfile(recentOutcomes[code]);
             const topicStats = getTopicCoverageStats(cards, wordBankPool, code);
             const modeBadgeCls =
@@ -471,7 +528,7 @@ export function SettingsStatsView({
             ? '請先同步或匯入外部單字庫'
             : remainingBankCounts.total === 0
               ? '目前抽發池已全數抽發完畢'
-              : `立即隨機抽發一組（每語 +${settings.dailyNewPerLang}）`}
+              : `立即隨機抽發一組（已啟用語言各 +${settings.dailyNewPerLang}）`}
         </button>
 
         {wordBankPool.length > 0 && remainingBankCounts.total === 0 && (
@@ -519,22 +576,24 @@ export function SettingsStatsView({
         </div>
 
         {/* Toggle Rows */}
-        <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <div>
-            <div className="text-[14px] font-semibold text-[#1C1C1E] dark:text-white">
-              日文正面預設顯示假名
+        {isJaEnabled && (
+          <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+            <div>
+              <div className="text-[14px] font-semibold text-[#1C1C1E] dark:text-white">
+                日文正面預設顯示假名
+              </div>
+              <div className="text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                關閉時只顯示漢字，適合進階測驗
+              </div>
             </div>
-            <div className="text-[11.5px] text-zinc-500 dark:text-zinc-400">
-              關閉時只顯示漢字，適合進階測驗
-            </div>
-          </div>
-          <input
-            type="checkbox"
-            checked={settings.showJaFurigana}
-            onChange={(e) => onUpdateSettings({ showJaFurigana: e.target.checked })}
-            className="w-5 h-5 accent-[#007AFF]"
-          />
-        </label>
+            <input
+              type="checkbox"
+              checked={settings.showJaFurigana}
+              onChange={(e) => onUpdateSettings({ showJaFurigana: e.target.checked })}
+              className="w-5 h-5 accent-[#007AFF]"
+            />
+          </label>
+        )}
 
         <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
           <div>
@@ -604,7 +663,7 @@ export function SettingsStatsView({
           <div className="text-[12.5px] font-semibold text-zinc-500 dark:text-zinc-400">
             離線／本地發音人選擇（指定後優先使用該裝置聲音）
           </div>
-          {VOICE_SAMPLES.map(({ code, label, sample }) => {
+          {visibleVoiceSamples.map(({ code, label, sample }) => {
             const voices = getVoicesForLanguage(code);
             const autoVoice = getResolvedVoice(code);
             const selectedName = settings.preferredVoices[code] ?? '';

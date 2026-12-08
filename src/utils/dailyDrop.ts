@@ -112,13 +112,17 @@ export function getRemainingBankItems(
 export function getRemainingBankCounts(
   cards: VocabCard[],
   deliveredIds: string[],
-  pool: ExternalWordItem[]
+  pool: ExternalWordItem[],
+  enabledLanguages: Language[] = LANGUAGES
 ): Record<Language | 'total', number> {
   const remaining = getRemainingBankItems(cards, deliveredIds, pool);
+  const enabledSet = new Set(enabledLanguages.length > 0 ? enabledLanguages : LANGUAGES);
   const counts: Record<Language | 'total', number> = { en: 0, ja: 0, fr: 0, total: 0 };
   for (const item of remaining) {
     counts[item.language] += 1;
-    counts.total += 1;
+    if (enabledSet.has(item.language)) {
+      counts.total += 1;
+    }
   }
   return counts;
 }
@@ -194,14 +198,16 @@ export function pullDailyWords(
   countPerLang: number,
   targetLanguage: Language | 'all' = 'all',
   now = Date.now(),
-  recentOutcomes?: Record<Language, RecentAnswerRecord[]>
+  recentOutcomes?: Record<Language, RecentAnswerRecord[]>,
+  enabledLanguages: Language[] = LANGUAGES
 ): {
   addedCards: VocabCard[];
   addedIds: string[];
   countsByLang: Record<Language, number>;
 } {
   const remaining = getRemainingBankItems(cards, deliveredIds, pool);
-  const targetLangs = targetLanguage === 'all' ? LANGUAGES : [targetLanguage];
+  const activePool = enabledLanguages.length > 0 ? enabledLanguages : LANGUAGES;
+  const targetLangs = targetLanguage === 'all' ? activePool : [targetLanguage];
 
   const addedCards: VocabCard[] = [];
   const addedIds: string[] = [];
