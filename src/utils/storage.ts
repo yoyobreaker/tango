@@ -163,7 +163,8 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
         state.settings.deviceProfileOverride === 'compact' ||
         state.settings.deviceProfileOverride === 'mini' ||
         state.settings.deviceProfileOverride === 'standard' ||
-        state.settings.deviceProfileOverride === 'large'
+        state.settings.deviceProfileOverride === 'large' ||
+        state.settings.deviceProfileOverride === 'desktop'
           ? state.settings.deviceProfileOverride
           : 'auto',
     },
@@ -249,6 +250,15 @@ export function savePersistedState(state: PersistedState): void {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota or private-mode errors gracefully
+  }
+}
+
+export function clearPersistedState(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore errors gracefully
   }
 }
 

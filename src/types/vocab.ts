@@ -12,7 +12,7 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 
 export type AppTab = 'study' | 'quiz' | 'library' | 'settings';
 
-export type DeviceLayoutTier = 'compact' | 'mini' | 'standard' | 'large';
+export type DeviceLayoutTier = 'compact' | 'mini' | 'standard' | 'large' | 'desktop';
 
 export type DeviceProfileOverride = 'auto' | DeviceLayoutTier;
 

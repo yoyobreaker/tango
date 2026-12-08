@@ -238,7 +238,8 @@ export function JapaneseNewsView({
   const isSpeakingFull = speakingNewsId === 'news-full';
 
   return (
-    <section className="flex-1 min-h-0 overflow-y-auto px-[var(--app-px)] pt-1 pb-6 space-y-3">
+    <section className="flex-1 min-h-0 overflow-y-auto px-[var(--app-px)] pt-1 lg:pt-4 pb-6">
+      <div className="max-w-[1160px] mx-auto space-y-3">
       {/* Archive Date Bar */}
       <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/6 dark:border-white/10 p-2.5 shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -393,7 +394,8 @@ export function JapaneseNewsView({
       )}
 
       {!loadingArticle && article && activeSubTab === 'shadowing' && (
-        <NewsShadowingPanel
+        <div className="max-w-[820px] mx-auto">
+          <NewsShadowingPanel
           article={article}
           reviewProgress={currentReviewStatus?.progress ?? null}
           preferredVoiceName={preferredVoiceName}
@@ -416,10 +418,12 @@ export function JapaneseNewsView({
             )
           }
         />
+        </div>
       )}
 
       {!loadingArticle && article && activeSubTab === 'vocab' && (
-        <NewsVocabPracticePanel
+        <div className="max-w-[820px] mx-auto">
+          <NewsVocabPracticePanel
           article={article}
           existingJaWords={existingJaWords}
           showJaFurigana={showJaFurigana}
@@ -438,10 +442,13 @@ export function JapaneseNewsView({
             )
           }
         />
+        </div>
       )}
 
       {!loadingArticle && article && activeSubTab === 'read' && (
         <>
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.95fr)] lg:items-start gap-3 lg:gap-4">
+            <div className="space-y-3">
           {/* 1. Headline Card */}
           <article className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/6 dark:border-white/10 p-3.5 shadow-xs space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
@@ -586,6 +593,9 @@ export function JapaneseNewsView({
           </div>
 
           {/* 3. Key Vocabulary Cards */}
+            </div>
+
+            <div className="space-y-3">
           <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/6 dark:border-white/10 p-3.5 shadow-xs space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
@@ -798,6 +808,8 @@ export function JapaneseNewsView({
           </div>
 
           {/* Practice CTA Banner */}
+            </div>
+          </div>
           <div className="rounded-2xl bg-gradient-to-br from-[#007AFF]/10 to-[#5856D6]/10 dark:from-[#0A84FF]/18 dark:to-[#5E5CE6]/18 border border-[#007AFF]/20 p-3.5 space-y-2.5">
             <div className="text-[13.5px] font-bold text-[#1C1C1E] dark:text-white">
               讀完這篇朝日新聞了？馬上開始雙主軸強化！
@@ -833,6 +845,7 @@ export function JapaneseNewsView({
           </p>
         </>
       )}
+      </div>
     </section>
   );
 }

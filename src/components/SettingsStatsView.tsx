@@ -1,9 +1,11 @@
-import { CalendarPlus, Check, FileUp, Flame, Languages, Link2, Lock, RefreshCw, RotateCcw, Smartphone, Volume2 } from 'lucide-react';
+import { CalendarPlus, Check, CloudOff, FileUp, Flame, Languages, Link2, Lock, RefreshCw, RotateCcw, ShieldCheck, Smartphone, UserCheck, Volume2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from '@netlify/identity';
 import {
   DEFAULT_REMOTE_WORD_BANK_URL,
   LANGUAGE_LEVEL_LABELS,
 } from '../data/dailyWordBank';
+import type { CloudSyncStatus } from '../hooks/useCloudSync';
 import type {
   AppSettings,
   DailyLog,
@@ -46,6 +48,11 @@ interface SettingsStatsViewProps {
   remainingBankCounts: Record<Language | 'total', number>;
   lastDropDate: string | null;
   deviceProfile: DeviceProfile;
+  authUser: User | null;
+  cloudSyncStatus: CloudSyncStatus;
+  lastCloudSyncedAt: string | null;
+  onOpenAuthModal: () => void;
+  onCloudSyncNow: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onToggleLanguageEnabled: (lang: Language) => void;
   onSyncWordBank: (url?: string) => void;
@@ -81,6 +88,11 @@ export function SettingsStatsView({
   remainingBankCounts,
   lastDropDate,
   deviceProfile,
+  authUser,
+  cloudSyncStatus,
+  lastCloudSyncedAt,
+  onOpenAuthModal,
+  onCloudSyncNow,
   onUpdateSettings,
   onToggleLanguageEnabled,
   onSyncWordBank,
@@ -124,7 +136,75 @@ export function SettingsStatsView({
     : '尚未同步';
 
   return (
-    <section className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3.5">
+    <section className="flex-1 min-h-0 overflow-y-auto px-[var(--app-px)] py-3 lg:py-5">
+      <div className="max-w-[1160px] mx-auto grid grid-cols-1 lg:grid-cols-2 lg:items-start gap-3.5 lg:gap-4">
+      {/* Cloud Account & Cross-Device Sync Card */}
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-2.5 lg:col-span-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            {authUser ? (
+              <UserCheck className="w-4 h-4 text-[#34C759] shrink-0" />
+            ) : (
+              <CloudOff className="w-4 h-4 text-[#007AFF] shrink-0" />
+            )}
+            <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white truncate">
+              帳號登入與跨裝置雲端同步
+            </h3>
+          </div>
+          <span
+            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+              authUser
+                ? 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]'
+                : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+            }`}
+          >
+            {authUser
+              ? cloudSyncStatus === 'synced'
+                ? '已同步'
+                : cloudSyncStatus === 'syncing'
+                  ? '同步中…'
+                  : '已登入'
+              : '未登入（僅本機）'}
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-2.5 text-[12px]">
+          <div className="min-w-0 space-y-0.5">
+            <div className="font-semibold text-[#1C1C1E] dark:text-white truncate">
+              {authUser
+                ? `${authUser.name ? `${authUser.name} · ` : ''}${authUser.email ?? '已認證帳號'}`
+                : '登入同一個帳號，即可在 Mac 與 iPhone 之間自動合併同步單字進度與新聞複習'}
+            </div>
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#34C759] shrink-0" />
+              <span>
+                {authUser && lastCloudSyncedAt
+                  ? `最近雲端同步：${new Date(lastCloudSyncedAt).toLocaleString('zh-TW')}`
+                  : 'HTTPS + JWT + CSRF 防護，支援公用電腦安全登出'}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {authUser && (
+              <button
+                type="button"
+                onClick={onCloudSyncNow}
+                className="h-8 px-2.5 rounded-lg bg-white dark:bg-[#1C1C1E] text-[#007AFF] dark:text-[#64D2FF] font-semibold text-[12px] border border-black/8 dark:border-white/10"
+              >
+                立即同步
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onOpenAuthModal}
+              className="h-8 px-3 rounded-lg bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[12px]"
+            >
+              {authUser ? '管理帳號 / 登出' : '登入 / 註冊'}
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Featured Lock Screen Companion Card */}
       <div className="rounded-2xl bg-gradient-to-br from-[#0A84FF] to-[#5856D6] p-4 text-white shadow-md">
         <div className="flex items-start justify-between gap-2">
@@ -188,10 +268,11 @@ export function SettingsStatsView({
           <div className="text-[11.5px] font-medium text-zinc-500 dark:text-zinc-400">
             介面尺寸模式（桌面可預覽各機型排版）
           </div>
-          <div className="grid grid-cols-5 gap-1">
+          <div className="grid grid-cols-6 gap-1">
             {(
               [
                 { id: 'auto', label: '自動' },
+                { id: 'desktop', label: 'Mac' },
                 { id: 'compact', label: 'SE' },
                 { id: 'mini', label: 'Mini' },
                 { id: 'standard', label: '標準' },
@@ -728,7 +809,7 @@ export function SettingsStatsView({
       </div>
 
       {/* Reset Demo */}
-      <div className="pb-2">
+      <div className="pb-2 lg:col-span-2">
         {!confirmReset ? (
           <button
             type="button"
@@ -764,6 +845,7 @@ export function SettingsStatsView({
             </div>
           </div>
         )}
+      </div>
       </div>
     </section>
   );

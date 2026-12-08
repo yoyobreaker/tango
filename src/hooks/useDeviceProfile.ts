@@ -16,6 +16,7 @@ export function useDeviceProfile(override: DeviceProfileOverride = 'auto'): Devi
         root.dataset.deviceTier = next.activeTier;
         root.dataset.topHardware = next.topHardware;
         root.dataset.isIphone = next.isIPhone ? 'true' : 'false';
+        root.dataset.layoutMode = next.isDesktopLayout ? 'desktop' : 'mobile';
       }
     };
 

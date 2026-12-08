@@ -90,7 +90,8 @@ export function LibraryView({
   return (
     <section className="flex-1 min-h-0 flex flex-col overflow-hidden">
       {/* Top Controls */}
-      <div className="shrink-0 px-3.5 pt-2.5 pb-2 flex flex-col gap-2 border-b border-black/6 dark:border-white/8 bg-[#F2F2F7] dark:bg-black">
+      <div className="shrink-0 px-[var(--app-px)] pt-2.5 pb-2 border-b border-black/6 dark:border-white/8 bg-[#F2F2F7] dark:bg-black">
+        <div className="max-w-[1160px] mx-auto flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -159,16 +160,19 @@ export function LibraryView({
             );
           })}
         </div>
+        </div>
       </div>
 
       {/* Scrollable Word List */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-3.5 py-2.5 space-y-2">
-        {filteredCards.length === 0 ? (
-          <div className="py-12 text-center text-[14px] text-zinc-500 dark:text-zinc-400">
-            沒有符合條件的單字，點擊右上角「新增」或「匯入」建立單字庫。
-          </div>
-        ) : (
-          filteredCards.map((card) => {
+      <div className="flex-1 min-h-0 overflow-y-auto px-[var(--app-px)] py-2.5">
+        <div className="max-w-[1160px] mx-auto">
+          {filteredCards.length === 0 ? (
+            <div className="py-12 text-center text-[14px] text-zinc-500 dark:text-zinc-400">
+              沒有符合條件的單字，點擊右上角「新增」或「匯入」建立單字庫。
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+              {filteredCards.map((card) => {
             const status = getCardStatus(card);
             const pill = STATUS_PILL[status];
             const frArticleCls =
@@ -266,8 +270,10 @@ export function LibraryView({
                 </div>
               </article>
             );
-          })
-        )}
+          })}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

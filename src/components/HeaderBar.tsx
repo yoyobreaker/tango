@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Check, Languages, Lock, Moon, Sun } from 'lucide-react';
+import { Check, Cloud, CloudOff, Languages, Lock, Moon, Sun, UserCheck } from 'lucide-react';
+import type { CloudSyncStatus } from '../hooks/useCloudSync';
 import type { Language } from '../types/vocab';
 
 interface HeaderBarProps {
@@ -8,8 +9,11 @@ interface HeaderBarProps {
   dueCounts: Record<Language, number>;
   isDark: boolean;
   isLockModeActive: boolean;
+  isLoggedIn: boolean;
+  syncStatus: CloudSyncStatus;
   onSelectLanguage: (lang: Language) => void;
   onToggleLanguageEnabled: (lang: Language) => void;
+  onOpenAuthModal: () => void;
   onToggleTheme: () => void;
   onOpenLockScreen: () => void;
 }
@@ -26,8 +30,11 @@ export function HeaderBar({
   dueCounts,
   isDark,
   isLockModeActive,
+  isLoggedIn,
+  syncStatus,
   onSelectLanguage,
   onToggleLanguageEnabled,
+  onOpenAuthModal,
   onToggleTheme,
   onOpenLockScreen,
 }: HeaderBarProps) {
@@ -114,14 +121,40 @@ export function HeaderBar({
           </button>
         </div>
 
-        {/* Right actions: Lock Screen Tool & Light/Dark Toggle */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {/* Right actions: Cloud Sync / Account, Lock Screen Tool & Light/Dark Toggle */}
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenAuthModal}
+            aria-label={isLoggedIn ? '帳號與雲端同步' : '登入雲端同步'}
+            title={isLoggedIn ? '帳號與雲端同步' : '登入雲端同步'}
+            className={`relative w-[34px] h-[34px] rounded-xl flex items-center justify-center transition-colors ${
+              isLoggedIn
+                ? syncStatus === 'synced'
+                  ? 'bg-[#34C759]/16 text-[#248A3D] dark:text-[#30D158]'
+                  : syncStatus === 'error'
+                    ? 'bg-[#FF3B30]/16 text-[#FF3B30]'
+                    : 'bg-[#007AFF]/14 text-[#007AFF] dark:text-[#64D2FF]'
+                : 'bg-black/6 dark:bg-white/12 text-zinc-600 dark:text-zinc-300'
+            }`}
+          >
+            {isLoggedIn ? (
+              syncStatus === 'syncing' ? (
+                <Cloud className="w-4 h-4 animate-pulse" />
+              ) : (
+                <UserCheck className="w-4 h-4" />
+              )
+            ) : (
+              <CloudOff className="w-4 h-4" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onOpenLockScreen}
             aria-label="鎖定螢幕工具"
             title="鎖定螢幕工具"
-            className={`relative h-[36px] px-2.5 rounded-xl flex items-center gap-1 text-[12px] font-semibold transition-colors ${
+            className={`relative h-[34px] px-2 rounded-xl flex items-center gap-1 text-[11.5px] font-semibold transition-colors ${
               isLockModeActive
                 ? 'bg-[#34C759]/18 text-[#248A3D] dark:bg-[#30D158]/22 dark:text-[#30D158]'
                 : 'bg-black/6 dark:bg-white/12 text-[#1C1C1E] dark:text-white'
@@ -139,7 +172,7 @@ export function HeaderBar({
             onClick={onToggleTheme}
             aria-label={isDark ? '切換為淺色模式' : '切換為深色模式'}
             title={isDark ? '切換為淺色模式' : '切換為深色模式'}
-            className="w-[36px] h-[36px] rounded-xl flex items-center justify-center bg-black/6 dark:bg-white/12 text-[#1C1C1E] dark:text-white"
+            className="w-[34px] h-[34px] rounded-xl flex items-center justify-center bg-black/6 dark:bg-white/12 text-[#1C1C1E] dark:text-white"
           >
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           </button>

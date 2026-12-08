@@ -82,6 +82,22 @@ html[data-device-tier='large'] {
   --desktop-shell-w: 440px;
 }
 
+html[data-device-tier='desktop'] {
+  --app-px: 28px;
+  --header-h: 56px;
+  --nav-h: 56px;
+  --card-pad: 28px;
+  --card-radius: 28px;
+  --word-ja-size: 48px;
+  --word-en-size: 44px;
+  --word-fr-size: 42px;
+  --meaning-size: 28px;
+  --news-body-size: 16.5px;
+  --action-btn-h: 48px;
+  --rating-btn-h: 60px;
+  --desktop-shell-w: 1280px;
+}
+
 html[data-top-hardware='dynamic-island'] {
   --header-top-extra: 2px;
 }

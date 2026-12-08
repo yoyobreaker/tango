@@ -244,7 +244,7 @@ export function QuizView({
     ).length;
 
     return (
-      <section className="flex-1 min-h-0 flex flex-col px-4 py-3 overflow-hidden">
+      <section className="flex-1 min-h-0 w-full max-w-[680px] mx-auto flex flex-col px-[var(--app-px)] py-3 overflow-hidden">
         <div className="shrink-0 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-4 text-center shadow-xs">
           <div className="text-[12px] font-semibold text-[#007AFF] dark:text-[#64D2FF]">
             小考結算 · {activeLanguage.toUpperCase()}
@@ -330,7 +330,7 @@ export function QuizView({
     const stageText = q.isMasteredRecall ? '熟記回訪' : getStageLabel(q.card.srs);
 
     return (
-      <section className="flex-1 min-h-0 flex flex-col px-4 pt-1.5 pb-2 overflow-hidden">
+      <section className="flex-1 min-h-0 w-full max-w-[680px] mx-auto flex flex-col px-[var(--app-px)] pt-1.5 pb-2 lg:py-4 overflow-hidden">
         {/* Progress & Stage Strip */}
         <div className="shrink-0 flex items-center justify-between gap-2 h-7">
           <div className="flex items-center gap-2">
@@ -428,7 +428,8 @@ export function QuizView({
         </div>
 
         {/* 4 Option Buttons */}
-        <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 py-2 overflow-y-auto">
+        <div className="flex-1 min-h-0 flex flex-col justify-center py-2 overflow-y-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {q.options.map((opt) => {
             const isSelected = selectedOptionId === opt.id;
             let btnCls =
@@ -463,6 +464,7 @@ export function QuizView({
               </button>
             );
           })}
+          </div>
         </div>
 
         {/* Answer Feedback & Next Button */}
@@ -507,7 +509,7 @@ export function QuizView({
   ];
 
   return (
-    <section className="flex-1 min-h-0 flex flex-col justify-between px-4 py-3 overflow-y-auto gap-3">
+    <section className="flex-1 min-h-0 w-full max-w-[680px] mx-auto flex flex-col justify-between px-[var(--app-px)] py-3 lg:py-4 overflow-y-auto gap-3">
       <div className="space-y-3">
         {/* 1-3-7 Ladder Dashboard */}
         <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-3.5 space-y-2.5">

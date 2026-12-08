@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Newspaper } from 'lucide-react';
+import { AuthModal } from './components/AuthModal';
 import { BottomNav } from './components/BottomNav';
 import { CardFormModal } from './components/CardFormModal';
+import { DesktopSidebar } from './components/DesktopSidebar';
 import { HeaderBar } from './components/HeaderBar';
 import { ImportExportModal } from './components/ImportExportModal';
 import { JapaneseNewsView } from './components/JapaneseNewsView';
@@ -10,6 +12,7 @@ import { SettingsStatsView } from './components/SettingsStatsView';
 import { StudyView } from './components/StudyView';
 import { LibraryView } from './components/LibraryView';
 import { QuizView } from './components/QuizView';
+import { useCloudSync } from './hooks/useCloudSync';
 import { useDeviceProfile } from './hooks/useDeviceProfile';
 import { useLockScreenSession } from './hooks/useLockScreenSession';
 import { DEFAULT_REMOTE_WORD_BANK_URL } from './data/dailyWordBank';
@@ -29,6 +32,7 @@ import { applyQuizResult, computeNextSRS, isCardDue } from './utils/srs';
 import { getCardSpeechText, speakText, stopSpeech } from './utils/speech';
 import {
   appendRecentOutcome,
+  clearPersistedState,
   getInitialState,
   getLocalDateKey,
   incrementDailyLog,
@@ -56,6 +60,7 @@ export function App() {
   const [isCardFormOpen, setIsCardFormOpen] = useState(false);
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
   const [isLockModalOpen, setIsLockModalOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [dropToast, setDropToast] = useState<string | null>(null);
   const [isSyncingWordBank, setIsSyncingWordBank] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -868,37 +873,204 @@ export function App() {
 
   const todayReviewed = state.dailyLogs[getLocalDateKey()]?.total ?? 0;
 
-  const shellWidthClass = deviceProfile.isIPhone
-    ? 'w-full'
-    : 'w-full max-w-[var(--desktop-shell-w)]';
+  const handleApplyMergedState = useCallback((merged: PersistedState) => {
+    setState((prev) => ({
+      ...merged,
+      wordBankPool:
+        merged.wordBankPool.length > 0 ? merged.wordBankPool : prev.wordBankPool,
+      wordBankSyncedAt:
+        merged.wordBankSyncedAt ?? prev.wordBankSyncedAt,
+    }));
+  }, []);
+
+  const handleClearLocalData = useCallback(() => {
+    stopSpeech();
+    setSpeakingTarget(null);
+    setSpeakingNewsId(null);
+    setIsFlipped(false);
+    setIsPracticeMode(false);
+    setPracticeIndex(0);
+    clearPersistedState();
+    setState(getInitialState());
+  }, []);
+
+  const cloudSync = useCloudSync({
+    state,
+    onApplyMergedState: handleApplyMergedState,
+    onClearLocalData: handleClearLocalData,
+    onNotify: setDropToast,
+  });
+
+  useEffect(() => {
+    if (cloudSync.shouldOpenAuthModal) {
+      setIsAuthModalOpen(true);
+      cloudSync.clearShouldOpenAuthModal();
+    }
+  }, [cloudSync.shouldOpenAuthModal, cloudSync]);
+
+  // Desktop / Mac keyboard shortcuts for flashcard study
+  useEffect(() => {
+    if (!deviceProfile.isDesktopLayout) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isCardFormOpen || isImportExportOpen || isLockModalOpen || isAuthModalOpen) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (activeTab !== 'study' || (activeLanguage === 'ja' && jaStudyMode === 'news')) {
+        return;
+      }
+      if (!currentCard) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setIsFlipped((f) => !f);
+        return;
+      }
+
+      if (isFlipped) {
+        if (e.key === '1') {
+          e.preventDefault();
+          handleRateCard('again');
+          return;
+        }
+        if (e.key === '2') {
+          e.preventDefault();
+          handleRateCard('hard');
+          return;
+        }
+        if (e.key === '3') {
+          e.preventDefault();
+          handleRateCard('good');
+          return;
+        }
+        if (e.key === '4') {
+          e.preventDefault();
+          handleRateCard('easy');
+          return;
+        }
+      }
+
+      const low = e.key.toLowerCase();
+      if (low === 'r') {
+        e.preventDefault();
+        handleSpeakWord(currentCard);
+      } else if (low === 'e' && currentCard.example) {
+        e.preventDefault();
+        handleSpeakExample(currentCard);
+      } else if (low === 'f' && activeLanguage === 'ja') {
+        e.preventDefault();
+        handleUpdateSettings({ showJaFurigana: !state.settings.showJaFurigana });
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    deviceProfile.isDesktopLayout,
+    isCardFormOpen,
+    isImportExportOpen,
+    isLockModalOpen,
+    isAuthModalOpen,
+    activeTab,
+    activeLanguage,
+    jaStudyMode,
+    currentCard,
+    isFlipped,
+    handleRateCard,
+    handleSpeakWord,
+    handleSpeakExample,
+    handleUpdateSettings,
+    state.settings.showJaFurigana,
+  ]);
+
+  const shellClassName = deviceProfile.isDesktopLayout
+    ? 'relative h-[100dvh] w-full overflow-hidden flex flex-row bg-[#F2F2F7] dark:bg-[#0B0B0D] text-[#1C1C1E] dark:text-[#F2F2F7]'
+    : `relative h-[100dvh] ${deviceProfile.isIPhone ? 'w-full' : 'w-full max-w-[var(--desktop-shell-w)]'} mx-auto overflow-hidden flex flex-col bg-[#F2F2F7] dark:bg-black text-[#1C1C1E] dark:text-[#F2F2F7] shadow-2xl`;
+
+  const toastPositionClass = deviceProfile.isDesktopLayout
+    ? 'top-4 right-5 left-auto max-w-[380px]'
+    : 'top-[calc(var(--header-h)+env(safe-area-inset-top)+var(--header-top-extra,0px)+8px)] inset-x-3';
 
   return (
-    <div
-      className={`relative h-[100dvh] ${shellWidthClass} mx-auto overflow-hidden flex flex-col bg-[#F2F2F7] dark:bg-black text-[#1C1C1E] dark:text-[#F2F2F7] shadow-2xl`}
-    >
+    <div className={shellClassName}>
       {dropToast && (
         <div
           role="status"
           onClick={() => setDropToast(null)}
-          className="absolute top-[calc(var(--header-h)+env(safe-area-inset-top)+var(--header-top-extra,0px)+8px)] inset-x-3 z-40 rounded-2xl bg-[#1C1C1E]/92 dark:bg-white/95 text-white dark:text-[#1C1C1E] px-3.5 py-2.5 text-[12.5px] font-semibold shadow-lg backdrop-blur-md text-center cursor-pointer"
+          className={`absolute ${toastPositionClass} z-40 rounded-2xl bg-[#1C1C1E]/92 dark:bg-white/95 text-white dark:text-[#1C1C1E] px-3.5 py-2.5 text-[12.5px] font-semibold shadow-lg backdrop-blur-md text-center cursor-pointer`}
         >
           {dropToast}
         </div>
       )}
-      <HeaderBar
-        activeLanguage={activeLanguage}
-        enabledLanguages={enabledLanguages}
-        dueCounts={dueCounts}
-        isDark={isDark}
-        isLockModeActive={lockSession.isActive}
-        onSelectLanguage={handleSelectLanguage}
-        onToggleLanguageEnabled={handleToggleLanguageEnabled}
-        onToggleTheme={handleToggleTheme}
-        onOpenLockScreen={() => setIsLockModalOpen(true)}
-      />
 
-      <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {activeTab === 'study' && activeLanguage === 'ja' && (
+      {deviceProfile.isDesktopLayout ? (
+        <DesktopSidebar
+          activeTab={activeTab}
+          jaStudyMode={jaStudyMode}
+          activeLanguage={activeLanguage}
+          enabledLanguages={enabledLanguages}
+          dueCounts={dueCounts}
+          isDark={isDark}
+          isLockModeActive={lockSession.isActive}
+          user={cloudSync.user}
+          syncStatus={cloudSync.syncStatus}
+          viewportLabel={`${deviceProfile.shortLabel} · ${deviceProfile.viewportWidth}×${deviceProfile.viewportHeight}`}
+          onSelectLanguage={handleSelectLanguage}
+          onToggleLanguageEnabled={handleToggleLanguageEnabled}
+          onSelectNav={(tab, opts) => {
+            stopSpeech();
+            setSpeakingTarget(null);
+            setSpeakingNewsId(null);
+            if (opts?.language && opts.language !== activeLanguage) {
+              setIsFlipped(false);
+              setIsPracticeMode(false);
+              setPracticeIndex(0);
+              setState((prev) => ({
+                ...prev,
+                settings: { ...prev.settings, activeLanguage: opts.language! },
+              }));
+            }
+            if (opts?.jaMode) {
+              setJaStudyMode(opts.jaMode);
+            }
+            setActiveTab(tab);
+          }}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          onSyncNow={() => void cloudSync.syncNow()}
+          onToggleTheme={handleToggleTheme}
+          onOpenLockScreen={() => setIsLockModalOpen(true)}
+        />
+      ) : (
+        <HeaderBar
+          activeLanguage={activeLanguage}
+          enabledLanguages={enabledLanguages}
+          dueCounts={dueCounts}
+          isDark={isDark}
+          isLockModeActive={lockSession.isActive}
+          isLoggedIn={Boolean(cloudSync.user)}
+          syncStatus={cloudSync.syncStatus}
+          onSelectLanguage={handleSelectLanguage}
+          onToggleLanguageEnabled={handleToggleLanguageEnabled}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          onToggleTheme={handleToggleTheme}
+          onOpenLockScreen={() => setIsLockModalOpen(true)}
+        />
+      )}
+
+      <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
+        {!deviceProfile.isDesktopLayout && activeTab === 'study' && activeLanguage === 'ja' && (
           <div className="shrink-0 px-4 pt-2 pb-1">
             <div
               role="tablist"
@@ -1042,6 +1214,11 @@ export function App() {
             remainingBankCounts={remainingBankCounts}
             lastDropDate={state.dailyDrop.lastDropDate}
             deviceProfile={deviceProfile}
+            authUser={cloudSync.user}
+            cloudSyncStatus={cloudSync.syncStatus}
+            lastCloudSyncedAt={cloudSync.lastSyncedAt}
+            onOpenAuthModal={() => setIsAuthModalOpen(true)}
+            onCloudSyncNow={() => void cloudSync.syncNow()}
             onUpdateSettings={handleUpdateSettings}
             onToggleLanguageEnabled={handleToggleLanguageEnabled}
             onSyncWordBank={(url) => void handleSyncWordBank(url)}
@@ -1054,15 +1231,17 @@ export function App() {
         )}
       </main>
 
-      <BottomNav
-        activeTab={activeTab}
-        onSelectTab={(tab) => {
-          stopSpeech();
-          setSpeakingTarget(null);
-          setSpeakingNewsId(null);
-          setActiveTab(tab);
-        }}
-      />
+      {!deviceProfile.isDesktopLayout && (
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            stopSpeech();
+            setSpeakingTarget(null);
+            setSpeakingNewsId(null);
+            setActiveTab(tab);
+          }}
+        />
+      )}
 
       {isCardFormOpen && (
         <CardFormModal
@@ -1091,6 +1270,28 @@ export function App() {
           deviceProfile={deviceProfile}
           lockSession={lockSession}
           onClose={() => setIsLockModalOpen(false)}
+        />
+      )}
+
+      {isAuthModalOpen && (
+        <AuthModal
+          user={cloudSync.user}
+          identitySettings={cloudSync.identitySettings}
+          identityConfigured={cloudSync.identityConfigured}
+          syncStatus={cloudSync.syncStatus}
+          syncError={cloudSync.syncError}
+          lastSyncedAt={cloudSync.lastSyncedAt}
+          pendingInviteToken={cloudSync.pendingInviteToken}
+          needsRecoveryReset={cloudSync.needsRecoveryReset}
+          onSignIn={cloudSync.signIn}
+          onSignUp={cloudSync.signUp}
+          onSignInWithOAuth={cloudSync.signInWithOAuth}
+          onSendPasswordReset={cloudSync.sendPasswordReset}
+          onCompleteInvite={cloudSync.completeInvite}
+          onCompletePasswordRecovery={cloudSync.completePasswordRecovery}
+          onSignOut={cloudSync.signOut}
+          onSyncNow={cloudSync.syncNow}
+          onClose={() => setIsAuthModalOpen(false)}
         />
       )}
     </div>

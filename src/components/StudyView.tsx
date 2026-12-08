@@ -79,7 +79,7 @@ export function StudyView({
 
   if (!currentCard) {
     return (
-      <section className="flex-1 min-h-0 flex flex-col justify-between px-[var(--app-px)] py-3 overflow-hidden">
+      <section className="flex-1 min-h-0 w-full max-w-[680px] mx-auto flex flex-col justify-between px-[var(--app-px)] py-3 overflow-hidden">
         <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center px-4">
           <div className="w-16 h-16 rounded-full bg-[#34C759]/15 text-[#34C759] flex items-center justify-center mb-3">
             <CheckCircle2 className="w-9 h-9" />
@@ -134,7 +134,7 @@ export function StudyView({
   const intervals = previewIntervals(currentCard.srs);
 
   return (
-    <section className="flex-1 min-h-0 flex flex-col px-[var(--app-px)] pt-1.5 pb-2 overflow-hidden">
+    <section className="flex-1 min-h-0 w-full max-w-[680px] mx-auto flex flex-col px-[var(--app-px)] pt-1.5 pb-2 lg:py-4 overflow-hidden">
       {/* Slim Status Strip */}
       <div className="shrink-0 flex items-center gap-2.5 h-6">
         <div className="flex-1 h-1.5 rounded-full bg-black/8 dark:bg-white/12 overflow-hidden">
@@ -226,20 +226,28 @@ export function StudyView({
           <button
             type="button"
             onClick={onFlip}
-            className="w-full min-h-[var(--rating-btn-h)] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[17px] shadow-sm active:opacity-90 transition-opacity"
+            className="w-full min-h-[var(--rating-btn-h)] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[17px] shadow-sm active:opacity-90 transition-opacity flex items-center justify-center gap-2"
           >
-            顯示答案
+            <span>顯示答案</span>
+            <kbd className="hidden lg:inline-block text-[11px] px-1.5 py-0.5 rounded bg-white/20 font-mono">
+              Space
+            </kbd>
           </button>
         ) : (
           <div className="grid grid-cols-4 gap-2">
-            {RATING_STYLES.map(({ rating, label, cls }) => (
+            {RATING_STYLES.map(({ rating, label, cls }, idx) => (
               <button
                 key={rating}
                 type="button"
                 onClick={() => onRate(rating)}
                 className={`min-h-[var(--rating-btn-h)] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors ${cls}`}
               >
-                <span className="text-[15px] font-bold leading-tight">{label}</span>
+                <span className="text-[15px] font-bold leading-tight">
+                  {label}
+                  <kbd className="hidden lg:inline-block ml-1 text-[10px] opacity-60 font-mono">
+                    {idx + 1}
+                  </kbd>
+                </span>
                 <span className="text-[11px] font-semibold opacity-85 leading-tight">
                   {intervals[rating]}
                 </span>

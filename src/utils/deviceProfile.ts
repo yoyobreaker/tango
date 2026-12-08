@@ -7,11 +7,15 @@ import type {
 export interface DeviceProfile {
   isIOS: boolean;
   isIPhone: boolean;
+  isMac: boolean;
+  isDesktopLayout: boolean;
   isStandalonePWA: boolean;
   modelName: string;
   shortLabel: string;
   logicalWidth: number;
   logicalHeight: number;
+  viewportWidth: number;
+  viewportHeight: number;
   dpr: number;
   physicalWidth: number;
   physicalHeight: number;
@@ -201,6 +205,11 @@ export const TIER_LABELS: Record<
     subtitle: '420–440pt · 寬敞排版',
     shellMaxW: 440,
   },
+  desktop: {
+    title: 'Mac / 桌面版',
+    subtitle: '雙欄側邊欄・快捷鍵操作',
+    shellMaxW: 1280,
+  },
 };
 
 export const TOP_HARDWARE_LABELS: Record<TopHardwareType, string> = {
@@ -218,6 +227,7 @@ const TIER_DEFAULT_WALLPAPER_DIMS: Record<
   mini: { w: 375, h: 812, dpr: 3, pw: 1125, ph: 2436, hw: 'notch' },
   standard: { w: 393, h: 852, dpr: 3, pw: 1179, ph: 2556, hw: 'dynamic-island' },
   large: { w: 430, h: 932, dpr: 3, pw: 1290, ph: 2796, hw: 'dynamic-island' },
+  desktop: { w: 393, h: 852, dpr: 3, pw: 1179, ph: 2556, hw: 'none' },
 };
 
 function classifyTierByDimensions(width: number, height: number): DeviceLayoutTier {
@@ -239,7 +249,10 @@ export function detectDeviceProfile(
   const isIPhoneUA = /iPhone|iPod/i.test(ua);
   const isIPad =
     /iPad/i.test(ua) || (/Macintosh/i.test(ua) && input.maxTouchPoints > 1);
+  const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIPhoneUA && !isIPad;
   const isIOS = isIPhoneUA || isIPad;
+  const viewW = Math.round(input.innerWidth || portraitW);
+  const viewH = Math.round(input.innerHeight || portraitH);
 
   if (isIPhoneUA) {
     const exactMatch =
@@ -255,11 +268,15 @@ export function detectDeviceProfile(
       return {
         isIOS: true,
         isIPhone: true,
+        isMac: false,
+        isDesktopLayout: activeTier === 'desktop',
         isStandalonePWA: input.isStandalone,
         modelName: exactMatch.modelName,
         shortLabel: exactMatch.shortLabel,
         logicalWidth: exactMatch.w,
         logicalHeight: exactMatch.h,
+        viewportWidth: viewW,
+        viewportHeight: viewH,
         dpr: exactMatch.dpr,
         physicalWidth: targetDims ? targetDims.pw : exactMatch.w * exactMatch.dpr,
         physicalHeight: targetDims ? targetDims.ph : exactMatch.h * exactMatch.dpr,
@@ -278,11 +295,15 @@ export function detectDeviceProfile(
     return {
       isIOS: true,
       isIPhone: true,
+      isMac: false,
+      isDesktopLayout: activeTier === 'desktop',
       isStandalonePWA: input.isStandalone,
       modelName: `iPhone (${portraitW}×${portraitH})`,
       shortLabel: `iPhone ${portraitW}pt`,
       logicalWidth: portraitW,
       logicalHeight: portraitH,
+      viewportWidth: viewW,
+      viewportHeight: viewH,
       dpr,
       physicalWidth: targetDims ? targetDims.pw : portraitW * dpr,
       physicalHeight: targetDims ? targetDims.ph : portraitH * dpr,
@@ -294,31 +315,39 @@ export function detectDeviceProfile(
     };
   }
 
-  // Non-iPhone device (Desktop browser / iPad / Android)
-  const viewW = Math.round(input.innerWidth || portraitW);
-  const viewH = Math.round(input.innerHeight || portraitH);
-  const detectedTier =
-    viewW >= 768 ? 'standard' : classifyTierByDimensions(viewW, viewH);
+  // Non-iPhone device (Mac / Desktop / iPad / Android)
+  const isAndroid = /Android/i.test(ua);
+  const detectedTier: DeviceLayoutTier =
+    !isAndroid && viewW >= 900
+      ? 'desktop'
+      : viewW >= 768
+        ? 'standard'
+        : classifyTierByDimensions(viewW, viewH);
   const activeTier = override === 'auto' ? detectedTier : override;
   const isOverridden = override !== 'auto';
   const tierSpec = TIER_DEFAULT_WALLPAPER_DIMS[activeTier];
 
-  const isAndroid = /Android/i.test(ua);
   const modelName = isIPad
     ? 'iPad（平板視窗）'
     : isAndroid
       ? 'Android 行動裝置'
-      : '桌面瀏覽器預覽';
-  const shortLabel = isIPad ? 'iPad' : isAndroid ? 'Android' : TIER_LABELS[activeTier].title;
+      : isMac
+        ? `Mac 電腦（視窗 ${viewW}×${viewH}）`
+        : `桌面瀏覽器（視窗 ${viewW}×${viewH}）`;
+  const shortLabel = isIPad ? 'iPad' : isAndroid ? 'Android' : isMac ? 'Mac 電腦' : '桌面版';
 
   return {
     isIOS,
     isIPhone: false,
+    isMac,
+    isDesktopLayout: activeTier === 'desktop',
     isStandalonePWA: input.isStandalone,
     modelName,
     shortLabel,
     logicalWidth: tierSpec.w,
     logicalHeight: tierSpec.h,
+    viewportWidth: viewW,
+    viewportHeight: viewH,
     dpr: tierSpec.dpr,
     physicalWidth: tierSpec.pw,
     physicalHeight: tierSpec.ph,
