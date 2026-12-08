@@ -192,7 +192,7 @@ export interface SpeakOptions {
   preferredVoiceName?: string;
   preferOnlineAudio?: boolean;
   onStart?: () => void;
-  onEnd?: () => void;
+  onEnd?: (durationMs?: number) => void;
   onError?: () => void;
 }
 
@@ -273,16 +273,22 @@ function playLocalSpeech(
         }
 
         let settled = false;
+        let speakStartedAt = Date.now();
         const finish = (cb?: () => void) => {
           if (settled) return;
           settled = true;
           cb?.();
         };
 
-        utterance.onstart = () => options.onStart?.();
-        utterance.onend = () => finish(options.onEnd);
-        utterance.onerror = () => finish(options.onError ?? options.onEnd);
+        utterance.onstart = () => {
+          speakStartedAt = Date.now();
+          options.onStart?.();
+        };
+        utterance.onend = () =>
+          finish(() => options.onEnd?.(Math.max(0, Date.now() - speakStartedAt)));
+        utterance.onerror = () => finish(options.onError ?? (() => options.onEnd?.()));
 
+        speakStartedAt = Date.now();
         options.onStart?.();
         synth.speak(utterance);
       };
@@ -302,7 +308,7 @@ function playOnlineTtsAudio(
   url: string,
   rate: number,
   onStart: () => void,
-  onEnd: () => void,
+  onEnd: (durationMs?: number) => void,
   onFallback: () => void,
   requestId: number
 ): void {
@@ -319,6 +325,7 @@ function playOnlineTtsAudio(
   let settled = false;
   let started = false;
   let stallTimer = 0;
+  let playingStartedAt = 0;
 
   const cleanup = () => {
     window.clearTimeout(stallTimer);
@@ -344,6 +351,7 @@ function playOnlineTtsAudio(
   audio.onplaying = () => {
     if (requestId !== activeRequestId) return;
     started = true;
+    playingStartedAt = Date.now();
     window.clearTimeout(stallTimer);
     onStart();
   };
@@ -351,9 +359,15 @@ function playOnlineTtsAudio(
   audio.onended = () => {
     if (settled) return;
     settled = true;
+    const rawDur =
+      Number.isFinite(audio.duration) && audio.duration > 0
+        ? Math.round((audio.duration / Math.max(0.5, rate)) * 1000)
+        : playingStartedAt > 0
+          ? Math.max(0, Date.now() - playingStartedAt)
+          : undefined;
     cleanup();
     if (requestId === activeRequestId) {
-      onEnd();
+      onEnd(rawDur);
     }
   };
 
@@ -402,7 +416,7 @@ export function speakText(
     onlineUrl,
     options.rate ?? 1.0,
     () => options.onStart?.(),
-    () => options.onEnd?.(),
+    (durationMs) => options.onEnd?.(durationMs),
     () => playLocalSpeech(trimmed, language, options, requestId),
     requestId
   );

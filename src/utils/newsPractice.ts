@@ -13,6 +13,38 @@ import { DAY_MS } from './srs';
 
 export const NEWS_REVIEW_LADDER = [1, 3, 7, 14, 21] as const;
 
+/**
+ * Estimates spoken Japanese news duration (in ms) from plain text length & speech rate
+ * as a fallback when actual audio duration measurement is unavailable.
+ */
+export function estimateSentenceAudioMs(plainText: string, rate = 1.0): number {
+  const cleaned = plainText.replace(/\s+/g, '');
+  const charCount = cleaned.length;
+  const safeRate = Math.max(0.5, rate || 1.0);
+  const estimated = Math.round((charCount * 165) / safeRate);
+  return Math.min(20000, Math.max(1200, estimated));
+}
+
+/**
+ * Computes dynamic per-sentence Shadowing pause duration (audio duration + fixed buffer).
+ */
+export function computeShadowingPauseMs(
+  plainText: string,
+  rate: number,
+  bufferMs: number,
+  measuredAudioMs?: number
+): number {
+  const hasValidMeasured =
+    typeof measuredAudioMs === 'number' &&
+    Number.isFinite(measuredAudioMs) &&
+    measuredAudioMs >= 500 &&
+    measuredAudioMs <= 25000;
+  const baseAudioMs = hasValidMeasured
+    ? measuredAudioMs
+    : estimateSentenceAudioMs(plainText, rate);
+  return Math.min(28000, Math.max(1500, Math.round(baseAudioMs + Math.max(0, bufferMs))));
+}
+
 const CLOSING_PUNCT_FOLLOWERS = new Set(['」', '』', '）', '”', '’', ')']);
 
 /**

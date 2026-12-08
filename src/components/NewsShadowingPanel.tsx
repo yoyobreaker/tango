@@ -15,7 +15,11 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { JapaneseNewsArticle, NewsReviewProgress } from '../types/news';
-import { splitNewsSentences } from '../utils/newsPractice';
+import {
+  computeShadowingPauseMs,
+  estimateSentenceAudioMs,
+  splitNewsSentences,
+} from '../utils/newsPractice';
 import { parseRubySegments } from '../utils/rubyParser';
 import { speakText, stopSpeech } from '../utils/speech';
 
@@ -33,10 +37,11 @@ interface NewsShadowingPanelProps {
 }
 
 const SPEED_OPTIONS = [0.75, 0.85, 1.0, 1.15] as const;
-const PAUSE_OPTIONS = [
-  { ms: 2000, label: '2s' },
-  { ms: 3500, label: '3.5s' },
-  { ms: 5000, label: '5s' },
+const BUFFER_OPTIONS = [
+  { ms: 1000, label: '+1s' },
+  { ms: 1500, label: '+1.5s' },
+  { ms: 2500, label: '+2.5s' },
+  { ms: 4000, label: '+4s' },
 ] as const;
 
 function RubySentence({ text }: { text: string }) {
@@ -76,10 +81,12 @@ export function NewsShadowingPanel({
   const [playbackMode, setPlaybackMode] = useState<PlaybackMode>('step');
   const [speed, setSpeed] = useState<number>(0.85);
   const [scriptMode, setScriptMode] = useState<ScriptMode>('furigana');
-  const [pauseMs, setPauseMs] = useState<number>(3500);
+  const [bufferMs, setBufferMs] = useState<number>(1500);
   const [isPlaying, setIsPlaying] = useState(false);
   const [phase, setPhase] = useState<PlayPhase>('idle');
+  const [activePauseTotalMs, setActivePauseTotalMs] = useState(3000);
   const [shadowRemainingMs, setShadowRemainingMs] = useState(0);
+  const [measuredAudioBySentence, setMeasuredAudioBySentence] = useState<Record<number, number>>({});
   const [blindPeek, setBlindPeek] = useState(false);
   const [showZhHint, setShowZhHint] = useState(false);
 
@@ -132,9 +139,15 @@ export function NewsShadowingPanel({
   useEffect(() => {
     stopSession();
     setCurrentIdx(0);
+    setMeasuredAudioBySentence({});
     setBlindPeek(false);
     setShowZhHint(false);
   }, [article.date, stopSession]);
+
+  // Clear measured audio durations if speech speed changes so estimates recalculate cleanly
+  useEffect(() => {
+    setMeasuredAudioBySentence({});
+  }, [speed]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -176,8 +189,15 @@ export function NewsShadowingPanel({
       setPhase('speaking');
       setShadowRemainingMs(0);
 
-      const finishPlayback = () => {
+      const finishPlayback = (measuredAudioMs?: number) => {
         if (runTokenRef.current !== token) return;
+
+        if (typeof measuredAudioMs === 'number' && measuredAudioMs >= 500) {
+          setMeasuredAudioBySentence((prev) => ({
+            ...prev,
+            [safeIdx]: measuredAudioMs,
+          }));
+        }
 
         if (activeMode === 'continuous') {
           if (safeIdx + 1 < sentences.length) {
@@ -192,15 +212,22 @@ export function NewsShadowingPanel({
           return;
         }
 
-        // 'step' or 'loop': enter user shadowing pause window
+        // 'step' or 'loop': dynamic pause = actual/estimated audio length + fixed buffer
+        const dynamicPauseMs = computeShadowingPauseMs(
+          target.plainText,
+          speed,
+          bufferMs,
+          measuredAudioMs
+        );
         setPhase('shadowing');
-        setShadowRemainingMs(pauseMs);
+        setActivePauseTotalMs(dynamicPauseMs);
+        setShadowRemainingMs(dynamicPauseMs);
         const startedAt = Date.now();
 
         countdownIntervalRef.current = window.setInterval(() => {
           if (runTokenRef.current !== token) return;
           const elapsed = Date.now() - startedAt;
-          const left = Math.max(0, pauseMs - elapsed);
+          const left = Math.max(0, dynamicPauseMs - elapsed);
           setShadowRemainingMs(left);
         }, 100);
 
@@ -214,7 +241,7 @@ export function NewsShadowingPanel({
           } else {
             stopSession();
           }
-        }, pauseMs);
+        }, dynamicPauseMs);
       };
 
       speakText(target.plainText, 'ja', {
@@ -226,14 +253,14 @@ export function NewsShadowingPanel({
             setPhase('speaking');
           }
         },
-        onEnd: finishPlayback,
-        onError: finishPlayback,
+        onEnd: (durationMs) => finishPlayback(durationMs),
+        onError: () => finishPlayback(),
       });
     },
     [
       sentences,
       playbackMode,
-      pauseMs,
+      bufferMs,
       speed,
       preferredVoiceName,
       preferOnlineAudio,
@@ -327,9 +354,16 @@ export function NewsShadowingPanel({
   };
 
   const activeSentence = sentences[currentIdx] ?? null;
+  const activeMeasuredMs = measuredAudioBySentence[currentIdx];
+  const previewAudioMs = activeSentence
+    ? activeMeasuredMs ?? estimateSentenceAudioMs(activeSentence.plainText, speed)
+    : 0;
+  const previewTotalPauseMs = activeSentence
+    ? computeShadowingPauseMs(activeSentence.plainText, speed, bufferMs, activeMeasuredMs)
+    : 0;
   const pausePct =
-    phase === 'shadowing' && pauseMs > 0
-      ? Math.max(0, Math.min(100, Math.round((shadowRemainingMs / pauseMs) * 100)))
+    phase === 'shadowing' && activePauseTotalMs > 0
+      ? Math.max(0, Math.min(100, Math.round((shadowRemainingMs / activePauseTotalMs) * 100)))
       : 0;
   const isCurrentMastered = activeSentence ? masteredSet.has(activeSentence.index) : false;
 
@@ -428,25 +462,37 @@ export function NewsShadowingPanel({
           </div>
         </div>
 
-        {/* Shadowing Pause Duration (for step / loop) */}
-        {playbackMode !== 'continuous' && (
-          <div className="flex items-center justify-between gap-2 text-[11.5px] text-zinc-500 dark:text-zinc-400 pt-0.5">
-            <span>每句唸完預留跟讀時間：</span>
-            <div className="flex items-center gap-1">
-              {PAUSE_OPTIONS.map((p) => (
-                <button
-                  key={p.ms}
-                  type="button"
-                  onClick={() => setPauseMs(p.ms)}
-                  className={`h-6 px-2 rounded-md font-semibold ${
-                    pauseMs === p.ms
-                      ? 'bg-[#34C759]/18 text-[#248A3D] dark:text-[#30D158]'
-                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E]'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
+        {/* Dynamic Shadowing Pause (Sentence Audio Length + Fixed Buffer) */}
+        {playbackMode !== 'continuous' && activeSentence && (
+          <div className="space-y-1 pt-0.5">
+            <div className="flex items-center justify-between gap-2 text-[11.5px] text-zinc-500 dark:text-zinc-400">
+              <span>跟讀預留（句長＋固定緩衝）：</span>
+              <div className="flex items-center gap-1">
+                {BUFFER_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.ms}
+                    type="button"
+                    onClick={() => setBufferMs(opt.ms)}
+                    className={`h-6 px-2 rounded-md font-semibold ${
+                      bufferMs === opt.ms
+                        ? 'bg-[#34C759]/18 text-[#248A3D] dark:text-[#30D158]'
+                        : 'bg-[#F2F2F7] dark:bg-[#2C2C2E]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center justify-between">
+              <span>
+                本句音長{activeMeasuredMs ? '實測' : '預估'} {(previewAudioMs / 1000).toFixed(1)}s ＋{' '}
+                {(bufferMs / 1000).toFixed(1)}s ＝{' '}
+                <strong className="text-[#1C1C1E] dark:text-zinc-200">
+                  {(previewTotalPauseMs / 1000).toFixed(1)}s
+                </strong>
+              </span>
+              <span>{activeSentence.plainText.replace(/\s+/g, '').length} 字</span>
             </div>
           </div>
         )}
