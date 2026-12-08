@@ -44,3 +44,14 @@ ruby rt {
 html.dark ruby rt {
   color: #a1a1aa;
 }
+
+.news-ruby {
+  line-height: 2.15;
+}
+
+.news-ruby ruby rt {
+  font-size: 0.62em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}

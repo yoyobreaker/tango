@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "fetch:news": "node scripts/fetch-asahi-news.mjs",
+    "fetch:news:dry": "node scripts/fetch-asahi-news.mjs --dry-run"
   },
   "dependencies": {
     "lucide-react": "^0.562.0",

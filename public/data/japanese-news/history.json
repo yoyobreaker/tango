@@ -1,0 +1,21 @@
+{
+  "updatedAt": "2026-12-08T12:30:00+08:00",
+  "urls": [
+    "https://news.tv-asahi.co.jp/news_economy/articles/000553505.html",
+    "https://news.tv-asahi.co.jp/news_international/articles/000553512.html"
+  ],
+  "records": [
+    {
+      "date": "2026-12-08",
+      "url": "https://news.tv-asahi.co.jp/news_economy/articles/000553505.html",
+      "title_plain": "10月の家計調査　11カ月連続マイナス　食料減も宿泊料などプラスで“メリハリ消費”",
+      "normalized_title": "10月の家計調査11カ月連続マイナス食料減も宿泊料などプラスでメリハリ消費"
+    },
+    {
+      "date": "2026-12-07",
+      "url": "https://news.tv-asahi.co.jp/news_international/articles/000553512.html",
+      "title_plain": "ノーベル賞の硤合さんが若い研究者にエール「彼らの未来は明るい」　授賞式前に会見",
+      "normalized_title": "ノーベル賞の硤合さんが若い研究者にエール彼らの未来は明るい授賞式前に会見"
+    }
+  ]
+}

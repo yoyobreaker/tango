@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Newspaper } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { CardFormModal } from './components/CardFormModal';
 import { HeaderBar } from './components/HeaderBar';
 import { ImportExportModal } from './components/ImportExportModal';
+import { JapaneseNewsView } from './components/JapaneseNewsView';
 import { LockScreenModal } from './components/LockScreenModal';
 import { SettingsStatsView } from './components/SettingsStatsView';
 import { StudyView } from './components/StudyView';
@@ -10,6 +12,8 @@ import { LibraryView } from './components/LibraryView';
 import { QuizView } from './components/QuizView';
 import { useLockScreenSession } from './hooks/useLockScreenSession';
 import { DEFAULT_REMOTE_WORD_BANK_URL } from './data/dailyWordBank';
+import { createInitialSRS } from './data/seedData';
+import type { NewsVocabularyItem } from './types/news';
 import type {
   AppSettings,
   AppTab,
@@ -42,6 +46,8 @@ export function App() {
   const [isPracticeMode, setIsPracticeMode] = useState(false);
   const [practiceIndex, setPracticeIndex] = useState(0);
   const [speakingTarget, setSpeakingTarget] = useState<'word' | 'example' | null>(null);
+  const [jaStudyMode, setJaStudyMode] = useState<'cards' | 'news'>('cards');
+  const [speakingNewsId, setSpeakingNewsId] = useState<string | null>(null);
 
   const [editingCard, setEditingCard] = useState<VocabCard | null>(null);
   const [isCardFormOpen, setIsCardFormOpen] = useState(false);
@@ -344,7 +350,14 @@ export function App() {
 
   // Auto-speak when card changes in StudyView if enabled
   useEffect(() => {
-    if (activeTab !== 'study' || !currentCard || !state.settings.autoSpeak) return;
+    if (
+      activeTab !== 'study' ||
+      (activeLanguage === 'ja' && jaStudyMode === 'news') ||
+      !currentCard ||
+      !state.settings.autoSpeak
+    ) {
+      return;
+    }
     speakText(getCardSpeechText(currentCard), currentCard.language, {
       rate: state.settings.speechRate,
       preferredVoiceName: state.settings.preferredVoices[currentCard.language],
@@ -355,6 +368,8 @@ export function App() {
     });
   }, [
     activeTab,
+    activeLanguage,
+    jaStudyMode,
     currentCard?.id,
     state.settings.autoSpeak,
     state.settings.speechRate,
@@ -365,6 +380,7 @@ export function App() {
   const handleSelectLanguage = useCallback((lang: Language) => {
     stopSpeech();
     setSpeakingTarget(null);
+    setSpeakingNewsId(null);
     setIsFlipped(false);
     setIsPracticeMode(false);
     setPracticeIndex(0);
@@ -543,6 +559,83 @@ export function App() {
     });
   }, []);
 
+  const existingJaWords = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of state.cards) {
+      if (c.language === 'ja') {
+        set.add(c.word.trim().toLowerCase());
+      }
+    }
+    return set;
+  }, [state.cards]);
+
+  const handleAddNewsVocabToDeck = useCallback(
+    (item: NewsVocabularyItem, articleDate: string) => {
+      const normalized = item.word.trim().toLowerCase();
+      const alreadyExists = state.cards.some(
+        (c) => c.language === 'ja' && c.word.trim().toLowerCase() === normalized
+      );
+      if (alreadyExists) {
+        setDropToast(`「${item.word}」已在你的日文單字庫中`);
+        return;
+      }
+
+      const now = Date.now();
+      const newCard: VocabCard = {
+        id: `ja-news-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        language: 'ja',
+        word: item.word.trim(),
+        reading: item.reading.trim(),
+        furigana: item.word.trim(),
+        pos: item.pos.trim(),
+        meaningZh: item.meaning_zh.trim(),
+        example: item.context_sentence.trim(),
+        exampleZh: `朝日新聞 ${articleDate} 精讀例句`,
+        topic: '朝日新聞',
+        difficulty: 2,
+        srs: createInitialSRS(now),
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      setState((prev) => ({
+        ...prev,
+        cards: [newCard, ...prev.cards],
+      }));
+      setDropToast(`已將「${item.word}」加入日文單字庫！`);
+    },
+    [state.cards]
+  );
+
+  const handleStopNewsSpeak = useCallback(() => {
+    stopSpeech();
+    setSpeakingNewsId(null);
+  }, []);
+
+  const handleSpeakNewsText = useCallback(
+    (text: string, targetId: string) => {
+      if (speakingNewsId === targetId) {
+        stopSpeech();
+        setSpeakingNewsId(null);
+        return;
+      }
+      speakText(text, 'ja', {
+        rate: state.settings.speechRate,
+        preferredVoiceName: state.settings.preferredVoices.ja,
+        preferOnlineAudio: state.settings.preferOnlineAudio,
+        onStart: () => setSpeakingNewsId(targetId),
+        onEnd: () => setSpeakingNewsId(null),
+        onError: () => setSpeakingNewsId(null),
+      });
+    },
+    [
+      speakingNewsId,
+      state.settings.speechRate,
+      state.settings.preferredVoices.ja,
+      state.settings.preferOnlineAudio,
+    ]
+  );
+
   const handleResetDemo = useCallback(() => {
     stopSpeech();
     setIsFlipped(false);
@@ -575,7 +668,67 @@ export function App() {
       />
 
       <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {activeTab === 'study' && (
+        {activeTab === 'study' && activeLanguage === 'ja' && (
+          <div className="shrink-0 px-4 pt-2 pb-1">
+            <div
+              role="tablist"
+              aria-label="日文學習模式"
+              className="grid grid-cols-2 p-0.5 rounded-xl bg-black/7 dark:bg-white/12"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={jaStudyMode === 'cards'}
+                onClick={() => {
+                  handleStopNewsSpeak();
+                  setJaStudyMode('cards');
+                }}
+                className={`h-[34px] rounded-[10px] text-[12.5px] font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                  jaStudyMode === 'cards'
+                    ? 'bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white shadow-sm'
+                    : 'text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>單字卡複習</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={jaStudyMode === 'news'}
+                onClick={() => {
+                  stopSpeech();
+                  setSpeakingTarget(null);
+                  setJaStudyMode('news');
+                }}
+                className={`h-[34px] rounded-[10px] text-[12.5px] font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                  jaStudyMode === 'news'
+                    ? 'bg-white dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white shadow-sm'
+                    : 'text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                <Newspaper className="w-3.5 h-3.5" />
+                <span>每日朝日新聞</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'study' && activeLanguage === 'ja' && jaStudyMode === 'news' && (
+          <JapaneseNewsView
+            showJaFurigana={state.settings.showJaFurigana}
+            onToggleFurigana={() =>
+              handleUpdateSettings({ showJaFurigana: !state.settings.showJaFurigana })
+            }
+            existingJaWords={existingJaWords}
+            onAddVocabToDeck={handleAddNewsVocabToDeck}
+            onSpeakText={handleSpeakNewsText}
+            onStopSpeak={handleStopNewsSpeak}
+            speakingNewsId={speakingNewsId}
+          />
+        )}
+
+        {activeTab === 'study' && !(activeLanguage === 'ja' && jaStudyMode === 'news') && (
           <StudyView
             activeLanguage={activeLanguage}
             currentCard={currentCard}
@@ -668,6 +821,7 @@ export function App() {
         onSelectTab={(tab) => {
           stopSpeech();
           setSpeakingTarget(null);
+          setSpeakingNewsId(null);
           setActiveTab(tab);
         }}
       />
