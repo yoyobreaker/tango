@@ -2,8 +2,10 @@ name: Daily TV Asahi Japanese News
 
 on:
   schedule:
-    # 00:00 UTC == 08:00 Asia/Taipei (UTC+8)
-    - cron: '0 0 * * *'
+    # 23:53 UTC == 07:53 Asia/Taipei (off-peak; avoids 00:00 UTC GitHub Actions congestion)
+    - cron: '53 23 * * *'
+    # 00:23 UTC == 08:23 Asia/Taipei (backup run; skips automatically if today's article exists)
+    - cron: '23 0 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -61,18 +63,29 @@ jobs:
           fi
 
       - name: Commit and push daily news update
+        id: publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data/japanese-news/
           if git diff --cached --quiet; then
             echo "No changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           TODAY=$(TZ=Asia/Taipei date +%F)
           git commit -m "chore(news): add daily TV Asahi Japanese news (${TODAY})"
           git pull --rebase origin main
           git push origin main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Notify Discord channel with today's news
+        if: steps.publish.outputs.changed == 'true' || github.event.inputs.force == 'true'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          TODAY=$(TZ=Asia/Taipei date +%F)
+          node scripts/notify-discord-news.mjs --date "$TODAY" --optional
 
       - name: Build and deploy to Netlify (optional)
         env:

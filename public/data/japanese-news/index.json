@@ -1,6 +1,16 @@
 {
-  "updatedAt": "2026-12-08T12:30:00+08:00",
+  "updatedAt": "2026-12-09T11:02:00+08:00",
   "articles": [
+    {
+      "date": "2026-12-09",
+      "title": "<ruby>性犯罪歴<rt>せいはんざいれき</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>を<ruby>保育園<rt>ほいくえん</rt></ruby>などでも<ruby>検討<rt>けんとう</rt></ruby> 「こども<ruby>性暴力<rt>せいぼうりょく</rt></ruby><ruby>防止法<rt>ぼうしほう</rt></ruby>」<ruby>日本版<rt>にほんばん</rt></ruby>DBS",
+      "title_plain": "性犯罪歴の確認を保育園などでも検討 「こども性暴力防止法」日本版DBS",
+      "url": "https://news.tv-asahi.co.jp/news_society/articles/000553789.html",
+      "category": "社会",
+      "char_count": 423,
+      "jlpt_level": "N3–N2",
+      "file": "2026-12-09.json"
+    },
     {
       "date": "2026-12-08",
       "title": "10<ruby>月<rt>がつ</rt></ruby>の<ruby>家計<rt>かけい</rt></ruby><ruby>調査<rt>ちょうさ</rt></ruby>　11カ月<ruby>連続<rt>れんぞく</rt></ruby>マイナス　<ruby>食料<rt>しょくりょう</rt></ruby><ruby>減<rt>げん</rt></ruby>も<ruby>宿泊<rt>しゅくはく</rt></ruby><ruby>料<rt>りょう</rt></ruby>などプラスで“メリハリ<ruby>消費<rt>しょうひ</rt></ruby>”",

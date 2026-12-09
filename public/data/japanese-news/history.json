@@ -1,10 +1,17 @@
 {
-  "updatedAt": "2026-12-08T12:30:00+08:00",
+  "updatedAt": "2026-12-09T11:02:00+08:00",
   "urls": [
     "https://news.tv-asahi.co.jp/news_economy/articles/000553505.html",
-    "https://news.tv-asahi.co.jp/news_international/articles/000553512.html"
+    "https://news.tv-asahi.co.jp/news_international/articles/000553512.html",
+    "https://news.tv-asahi.co.jp/news_society/articles/000553789.html"
   ],
   "records": [
+    {
+      "date": "2026-12-09",
+      "url": "https://news.tv-asahi.co.jp/news_society/articles/000553789.html",
+      "title_plain": "性犯罪歴の確認を保育園などでも検討 「こども性暴力防止法」日本版DBS",
+      "normalized_title": "性犯罪歴の確認を保育園などでも検討こども性暴力防止法日本版dbs"
+    },
     {
       "date": "2026-12-08",
       "url": "https://news.tv-asahi.co.jp/news_economy/articles/000553505.html",
