@@ -6,7 +6,7 @@
  *   node scripts/fetch-asahi-news.mjs [--dry-run] [--date YYYY-MM-DD] [--force] [--limit 28]
  *
  * Environment variables:
- *   GEMINI_API_KEY  (preferred) + optional GEMINI_MODEL (default: gemini-2.5-flash)
+ *   GEMINI_API_KEY  (preferred) + optional GEMINI_MODEL (default: gemini-3.5-flash-lite)
  *   OPENAI_API_KEY  (fallback)  + optional OPENAI_MODEL (default: gpt-4o-mini)
  */
 
@@ -410,37 +410,57 @@ function stripJsonCodeFences(text) {
     .trim();
 }
 
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-2.5-flash-lite',
+];
+
 async function callGeminiJson(prompt) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const candidateModels = Array.from(
+    new Set([process.env.GEMINI_MODEL?.trim(), ...DEFAULT_GEMINI_MODELS].filter(Boolean))
+  );
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  let lastError = null;
+  for (const model of candidateModels) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 300)}`);
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+
+    if (res.status === 404) {
+      const errText = await res.text();
+      console.warn(`[warn] Gemini model "${model}" unavailable (HTTP 404), trying fallback...`);
+      lastError = new Error(`Gemini API HTTP 404 (${model}): ${errText.slice(0, 300)}`);
+      continue;
+    }
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gemini API HTTP ${res.status} (${model}): ${errText.slice(0, 300)}`);
+    }
+
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) {
+      throw new Error(`Gemini API (${model}) returned empty content`);
+    }
+    return JSON.parse(stripJsonCodeFences(rawText));
   }
 
-  const data = await res.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error('Gemini API returned empty content');
-  }
-  return JSON.parse(stripJsonCodeFences(rawText));
+  throw lastError ?? new Error('All Gemini models returned HTTP 404');
 }
 
 async function callOpenAiJson(prompt) {
