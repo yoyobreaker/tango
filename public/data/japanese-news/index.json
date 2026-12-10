@@ -1,6 +1,16 @@
 {
-  "updatedAt": "2026-12-09T11:02:00+08:00",
+  "updatedAt": "2026-12-10T14:11:28+08:00",
   "articles": [
+    {
+      "date": "2026-12-10",
+      "title": "<ruby>大<rt>だい</rt></ruby><ruby>企<rt>き</rt></ruby><ruby>業<rt>ぎょう</rt></ruby>の<ruby>景<rt>けい</rt></ruby><ruby>況<rt>きょう</rt></ruby><ruby>感<rt>かん</rt></ruby> <ruby>2<rt>に</rt></ruby><ruby>期<rt>き</rt></ruby><ruby>連<rt>れん</rt></ruby><ruby>続<rt>ぞく</rt></ruby>でプラス AI<ruby>関<rt>かん</rt></ruby><ruby>連<rt>れん</rt></ruby>の<ruby>半<rt>はん</rt></ruby><ruby>導<rt>どう</rt></ruby><ruby>体<rt>たい</rt></ruby><ruby>需<rt>じゅ</rt></ruby><ruby>要<rt>よう</rt></ruby>が<ruby>引<rt>ひ</rt></ruby>き<ruby>続<rt>つづ</rt></ruby>き<ruby>堅<rt>かた</rt></ruby><ruby>調<rt>ちょう</rt></ruby>",
+      "title_plain": "大企業の景況感 2期連続でプラス AI関連の半導体需要が引き続き堅調",
+      "url": "https://news.tv-asahi.co.jp/news_economy/articles/000554094.html",
+      "category": "経済",
+      "char_count": 353,
+      "jlpt_level": "N3–N2",
+      "file": "2026-12-10.json"
+    },
     {
       "date": "2026-12-09",
       "title": "<ruby>性犯罪歴<rt>せいはんざいれき</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>を<ruby>保育園<rt>ほいくえん</rt></ruby>などでも<ruby>検討<rt>けんとう</rt></ruby> 「こども<ruby>性暴力<rt>せいぼうりょく</rt></ruby><ruby>防止法<rt>ぼうしほう</rt></ruby>」<ruby>日本版<rt>にほんばん</rt></ruby>DBS",
