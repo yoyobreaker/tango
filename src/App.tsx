@@ -36,11 +36,11 @@ import type {
 } from './types/vocab';
 import { getRemainingBankCounts, pullDailyWords } from './utils/dailyDrop';
 import {
-  buildMorningQuizPack,
-  getQuizPackStats,
+  applyQuizResult,
+  getMorningEightAMMs,
   isAtOrAfterEightAM,
-} from './utils/quizPack';
-import { applyQuizResult, isCardDue } from './utils/srs';
+  isCardDue,
+} from './utils/srs';
 import { getCardSpeechText, speakText, stopSpeech } from './utils/speech';
 import {
   appendRecentOutcome,
@@ -58,8 +58,13 @@ import {
   parseExternalWordBankText,
 } from './utils/wordBankSource';
 
+function getEightAMGateKey(date = new Date()): string {
+  return `${getLocalDateKey(date)}-${isAtOrAfterEightAM(date) ? 'after' : 'before'}`;
+}
+
 export function App() {
   const [state, setState] = useState<PersistedState>(() => loadPersistedState());
+  const [eightAMGate, setEightAMGate] = useState(() => getEightAMGateKey());
   const [activeTab, setActiveTab] = useState<AppTab>('quiz');
   const [speakingTarget, setSpeakingTarget] = useState<'word' | 'example' | null>(null);
   const [jaStudyMode, setJaStudyMode] = useState<'cards' | 'news'>('cards');
@@ -132,126 +137,109 @@ export function App() {
     [state.cards, state.dailyDrop.deliveredIds, state.wordBankPool, enabledLanguages]
   );
 
-  const quizPackStats = useMemo(
-    () => getQuizPackStats(state.morningQuizPack, state.cards),
-    [state.morningQuizPack, state.cards]
-  );
-
-  // Automatic 08:00 AM quiz pack + daily random word delivery
-  const runMorningEightAMPack = useCallback((force = false) => {
+  // Automatic 08:00 AM daily new word delivery (directly into today's due queue)
+  const runDailyEightAMDrop = useCallback(() => {
     const nowDate = new Date();
     const todayKey = getLocalDateKey(nowDate);
 
     setState((prev) => {
       const prevEnabled = sanitizeEnabledLanguages(prev.settings.enabledLanguages);
-      if (!force) {
-        if (!isAtOrAfterEightAM(nowDate)) return prev;
-        if (prev.morningQuizPack?.packDate === todayKey) return prev;
-        if (
-          prev.settings.frenchDailyFromArticle &&
-          prevEnabled.includes('fr') &&
-          !frenchArticleLoadedRef.current
-        ) {
-          return prev;
-        }
+      if (!isAtOrAfterEightAM(nowDate)) return prev;
+      if (!prev.settings.autoDailyDrop || prev.dailyDrop.lastDropDate === todayKey) {
+        return prev;
       }
-
-      let nextCards = prev.cards;
-      let nextDeliveredIds = prev.dailyDrop.deliveredIds;
-      let nextLastDropDate = prev.dailyDrop.lastDropDate;
-      let newlyDroppedIds: string[] = [];
+      if (
+        prev.settings.frenchDailyFromArticle &&
+        prevEnabled.includes('fr') &&
+        !frenchArticleLoadedRef.current
+      ) {
+        return prev;
+      }
 
       const activeFrArticle =
         prev.settings.frenchDailyFromArticle && prevEnabled.includes('fr')
           ? latestFrenchArticleRef.current
           : null;
 
-      if (
-        prev.settings.autoDailyDrop &&
-        prev.dailyDrop.lastDropDate !== todayKey &&
-        (prev.wordBankPool.length > 0 || Boolean(activeFrArticle))
-      ) {
-        const poolLanguages = activeFrArticle
-          ? prevEnabled.filter((l) => l !== 'fr')
-          : prevEnabled;
-
-        let combinedCards: VocabCard[] = [];
-        let combinedIds: string[] = [];
-
-        if (poolLanguages.length > 0 && prev.wordBankPool.length > 0) {
-          const drop = pullDailyWords(
-            prev.cards,
-            prev.dailyDrop.deliveredIds,
-            prev.wordBankPool,
-            prev.settings.dailyNewPerLang,
-            'all',
-            nowDate.getTime(),
-            prev.recentOutcomes,
-            poolLanguages
-          );
-          combinedCards = [...drop.addedCards];
-          combinedIds = [...drop.addedIds];
-        }
-
-        if (activeFrArticle) {
-          const existingFrSet = new Set(
-            prev.cards
-              .filter((c) => c.language === 'fr')
-              .map((c) => c.word.trim().toLowerCase())
-          );
-          const frArticleCards = activeFrArticle.vocabulary
-            .filter((v) => v.word.trim() && !existingFrSet.has(v.word.trim().toLowerCase()))
-            .slice(0, prev.settings.dailyNewPerLang)
-            .map((item, idx) =>
-              frenchArticleVocabToCard(item, activeFrArticle, nowDate.getTime(), idx)
-            );
-
-          if (frArticleCards.length > 0) {
-            combinedCards = [...combinedCards, ...frArticleCards];
-            combinedIds = [...combinedIds, ...frArticleCards.map((c) => c.id)];
-          } else if (prev.wordBankPool.length > 0) {
-            const frFallback = pullDailyWords(
-              [...prev.cards, ...combinedCards],
-              [...prev.dailyDrop.deliveredIds, ...combinedIds],
-              prev.wordBankPool,
-              prev.settings.dailyNewPerLang,
-              'fr',
-              nowDate.getTime(),
-              prev.recentOutcomes,
-              prevEnabled
-            );
-            combinedCards = [...combinedCards, ...frFallback.addedCards];
-            combinedIds = [...combinedIds, ...frFallback.addedIds];
-          }
-        }
-
-        if (combinedCards.length > 0) {
-          nextCards = [...prev.cards, ...combinedCards];
-          nextDeliveredIds = [...prev.dailyDrop.deliveredIds, ...combinedIds];
-          newlyDroppedIds = combinedIds;
-        }
-        nextLastDropDate = todayKey;
-      } else if (prev.morningQuizPack?.packDate === todayKey) {
-        newlyDroppedIds = prev.morningQuizPack.newCardIds;
+      if (prev.wordBankPool.length === 0 && !activeFrArticle) {
+        return prev;
       }
 
-      const pack = buildMorningQuizPack(nextCards, newlyDroppedIds, nowDate, prevEnabled);
+      const poolLanguages = activeFrArticle
+        ? prevEnabled.filter((l) => l !== 'fr')
+        : prevEnabled;
 
-      if (force || lastToastedDropRef.current !== `pack-${todayKey}`) {
-        lastToastedDropRef.current = `pack-${todayKey}`;
-        setDropToast(
-          `⏰ 08:00 小考包已打包：共 ${pack.cardIds.length} 題（複習 ${pack.reviewCardIds.length} + 新字 ${pack.newCardIds.length}）`
+      let combinedCards: VocabCard[] = [];
+      let combinedIds: string[] = [];
+
+      if (poolLanguages.length > 0 && prev.wordBankPool.length > 0) {
+        const drop = pullDailyWords(
+          prev.cards,
+          prev.dailyDrop.deliveredIds,
+          prev.wordBankPool,
+          prev.settings.dailyNewPerLang,
+          'all',
+          nowDate.getTime(),
+          prev.recentOutcomes,
+          poolLanguages
         );
+        combinedCards = [...drop.addedCards];
+        combinedIds = [...drop.addedIds];
+      }
+
+      if (activeFrArticle) {
+        const existingFrSet = new Set(
+          prev.cards
+            .filter((c) => c.language === 'fr')
+            .map((c) => c.word.trim().toLowerCase())
+        );
+        const frArticleCards = activeFrArticle.vocabulary
+          .filter((v) => v.word.trim() && !existingFrSet.has(v.word.trim().toLowerCase()))
+          .slice(0, prev.settings.dailyNewPerLang)
+          .map((item, idx) =>
+            frenchArticleVocabToCard(item, activeFrArticle, nowDate.getTime(), idx)
+          );
+
+        if (frArticleCards.length > 0) {
+          combinedCards = [...combinedCards, ...frArticleCards];
+          combinedIds = [...combinedIds, ...frArticleCards.map((c) => c.id)];
+        } else if (prev.wordBankPool.length > 0) {
+          const frFallback = pullDailyWords(
+            [...prev.cards, ...combinedCards],
+            [...prev.dailyDrop.deliveredIds, ...combinedIds],
+            prev.wordBankPool,
+            prev.settings.dailyNewPerLang,
+            'fr',
+            nowDate.getTime(),
+            prev.recentOutcomes,
+            prevEnabled
+          );
+          combinedCards = [...combinedCards, ...frFallback.addedCards];
+          combinedIds = [...combinedIds, ...frFallback.addedIds];
+        }
+      }
+
+      const todayEightAM = getMorningEightAMMs(0, nowDate.getTime());
+      const dueAlignedCards = combinedCards.map((card) => ({
+        ...card,
+        srs: { ...card.srs, dueAt: todayEightAM },
+      }));
+
+      if (dueAlignedCards.length > 0 && lastToastedDropRef.current !== `drop-${todayKey}`) {
+        lastToastedDropRef.current = `drop-${todayKey}`;
+        setDropToast(`今日新字已加入待考（+${dueAlignedCards.length}）`);
       }
 
       return {
         ...prev,
-        cards: nextCards,
+        cards: dueAlignedCards.length > 0 ? [...prev.cards, ...dueAlignedCards] : prev.cards,
         dailyDrop: {
-          lastDropDate: nextLastDropDate,
-          deliveredIds: nextDeliveredIds,
+          lastDropDate: todayKey,
+          deliveredIds:
+            combinedIds.length > 0
+              ? [...prev.dailyDrop.deliveredIds, ...combinedIds]
+              : prev.dailyDrop.deliveredIds,
         },
-        morningQuizPack: pack,
       };
     });
   }, []);
@@ -393,7 +381,7 @@ export function App() {
       enabledLanguages.includes('fr') &&
       !frenchArticleLoaded;
     if ((state.wordBankPool.length > 0 || latestFrenchArticle) && !waitingForFrArticle) {
-      runMorningEightAMPack(false);
+      runDailyEightAMDrop();
     }
   }, [
     state.wordBankPool.length,
@@ -401,23 +389,27 @@ export function App() {
     enabledLanguages,
     frenchArticleLoaded,
     latestFrenchArticle,
-    runMorningEightAMPack,
+    runDailyEightAMDrop,
   ]);
 
   useEffect(() => {
-    runMorningEightAMPack(false);
+    const syncGateAndDrop = () => {
+      setEightAMGate(getEightAMGateKey());
+      runDailyEightAMDrop();
+    };
+    syncGateAndDrop();
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        runMorningEightAMPack(false);
+        syncGateAndDrop();
       }
     };
     document.addEventListener('visibilitychange', onVisible);
-    const timer = window.setInterval(() => runMorningEightAMPack(false), 30_000);
+    const timer = window.setInterval(syncGateAndDrop, 30_000);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       window.clearInterval(timer);
     };
-  }, [runMorningEightAMPack]);
+  }, [runDailyEightAMDrop]);
 
   useEffect(() => {
     if (!dropToast) return;
@@ -533,7 +525,7 @@ export function App() {
   const activeLanguage = state.settings.activeLanguage;
 
   const dueCounts = useMemo(() => {
-    const now = Date.now();
+    const now = eightAMGate ? Date.now() : Date.now();
     const counts: Record<Language, number> = { en: 0, ja: 0, fr: 0 };
     for (const c of state.cards) {
       if (isCardDue(c, now)) {
@@ -541,7 +533,7 @@ export function App() {
       }
     }
     return counts;
-  }, [state.cards]);
+  }, [state.cards, eightAMGate]);
 
   const languageCards = useMemo(
     () => state.cards.filter((c) => c.language === activeLanguage),
@@ -549,11 +541,11 @@ export function App() {
   );
 
   const dueQueue = useMemo(() => {
-    const now = Date.now();
+    const now = eightAMGate ? Date.now() : Date.now();
     return languageCards
       .filter((c) => isCardDue(c, now))
       .sort((a, b) => a.srs.dueAt - b.srs.dueAt);
-  }, [languageCards]);
+  }, [languageCards, eightAMGate]);
 
   // Lock screen audio / MediaSession queue (prioritize due cards across active language or enabled languages)
   const lockPool = useMemo(() => {
@@ -687,22 +679,10 @@ export function App() {
               }
             : c
         );
-        const nextPack = prev.morningQuizPack
-          ? {
-              ...prev.morningQuizPack,
-              completedIds: isCorrect
-                ? prev.morningQuizPack.cardIds.includes(cardId) &&
-                  !prev.morningQuizPack.completedIds.includes(cardId)
-                  ? [...prev.morningQuizPack.completedIds, cardId]
-                  : prev.morningQuizPack.completedIds
-                : prev.morningQuizPack.completedIds.filter((id) => id !== cardId),
-            }
-          : null;
         return {
           ...prev,
           cards: updatedCards,
           dailyLogs: incrementDailyLog(prev.dailyLogs, cardLang),
-          morningQuizPack: nextPack,
           recentOutcomes: appendRecentOutcome(prev.recentOutcomes, cardLang, {
             score: isCorrect ? 1 : 0,
             difficulty: card?.difficulty ?? 2,
@@ -1416,7 +1396,6 @@ export function App() {
             activeLanguage={activeLanguage}
             languageCards={languageCards}
             wordBankPool={state.wordBankPool}
-            recentOutcomes={state.recentOutcomes[activeLanguage]}
             todayReviewed={todayReviewed}
             showJaFurigana={state.settings.showJaFurigana}
             isDesktopLayout={deviceProfile.isDesktopLayout}
@@ -1424,9 +1403,6 @@ export function App() {
             speakingTarget={speakingTarget}
             remainingForActiveLang={remainingBankCounts[activeLanguage]}
             dailyNewPerLang={state.settings.dailyNewPerLang}
-            morningQuizPack={state.morningQuizPack}
-            quizPackStats={quizPackStats}
-            onRepackQuizNow={() => runMorningEightAMPack(true)}
             onSpeakWord={handleSpeakWord}
             onSubmitAnswer={handleQuizAnswer}
             onClaimLanguageWords={() => handleClaimBonusWords(activeLanguage)}
@@ -1491,9 +1467,6 @@ export function App() {
             recentOutcomes={state.recentOutcomes}
             remainingBankCounts={remainingBankCounts}
             lastDropDate={state.dailyDrop.lastDropDate}
-            morningQuizPack={state.morningQuizPack}
-            quizPackStats={quizPackStats}
-            onRepackQuizNow={() => runMorningEightAMPack(true)}
             deviceProfile={deviceProfile}
             authUser={cloudSync.user}
             cloudSyncStatus={cloudSync.syncStatus}

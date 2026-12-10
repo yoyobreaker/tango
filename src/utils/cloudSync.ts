@@ -7,6 +7,7 @@ import type {
   RecentAnswerRecord,
   VocabCard,
 } from '../types/vocab';
+import { normalizeCardsDueAtToMorningEightAM } from './srs';
 import { sanitizeEnabledLanguages } from './storage';
 
 export interface CloudSyncFetchResult {
@@ -55,8 +56,8 @@ export function mergePersistedStates(
       cardMap.set(key, card);
     }
   }
-  const mergedCards = [...cardMap.values()].sort(
-    (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)
+  const mergedCards = normalizeCardsDueAtToMorningEightAM(
+    [...cardMap.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
   );
 
   // 2. Daily Logs: max per language per date
@@ -200,23 +201,6 @@ export function mergePersistedStates(
       lastDropDate,
       deliveredIds,
     },
-    morningQuizPack: (() => {
-      const l = local.morningQuizPack ?? null;
-      const r = remote.morningQuizPack ?? null;
-      if (!l) return r;
-      if (!r) return l;
-      if (l.packDate === r.packDate) {
-        return {
-          packDate: l.packDate,
-          packedAt: Math.max(l.packedAt, r.packedAt),
-          cardIds: [...new Set([...l.cardIds, ...r.cardIds])],
-          newCardIds: [...new Set([...l.newCardIds, ...r.newCardIds])],
-          reviewCardIds: [...new Set([...l.reviewCardIds, ...r.reviewCardIds])],
-          completedIds: [...new Set([...l.completedIds, ...r.completedIds])],
-        };
-      }
-      return l.packDate > r.packDate ? l : r;
-    })(),
     wordBankPool: local.wordBankPool,
     wordBankSyncedAt: local.wordBankSyncedAt,
     recentOutcomes: mergedOutcomes,

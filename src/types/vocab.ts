@@ -103,15 +103,6 @@ export interface DailyDropState {
   deliveredIds: string[];
 }
 
-export interface MorningQuizPack {
-  packDate: string;
-  packedAt: number;
-  cardIds: string[];
-  newCardIds: string[];
-  reviewCardIds: string[];
-  completedIds: string[];
-}
-
 export interface DailyLanguageLog {
   total: number;
   en: number;
@@ -127,7 +118,6 @@ export interface PersistedState {
   settings: AppSettings;
   dailyLogs: DailyLog;
   dailyDrop: DailyDropState;
-  morningQuizPack: MorningQuizPack | null;
   wordBankPool: ExternalWordItem[];
   wordBankSyncedAt: number | null;
   recentOutcomes: Record<Language, RecentAnswerRecord[]>;

@@ -1,5 +1,6 @@
 import { DEFAULT_REMOTE_WORD_BANK_URL } from '../data/dailyWordBank';
 import { createSeedCards } from '../data/seedData';
+import { normalizeCardsDueAtToMorningEightAM } from './srs';
 import type {
   AppSettings,
   DailyLog,
@@ -72,7 +73,6 @@ export function getInitialState(): PersistedState {
       lastDropDate: null,
       deliveredIds: [],
     },
-    morningQuizPack: null,
     wordBankPool: [],
     wordBankSyncedAt: null,
     recentOutcomes: { en: [], ja: [], fr: [] },
@@ -179,7 +179,6 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
       ...state.dailyDrop,
       deliveredIds: nextDeliveredIds,
     },
-    morningQuizPack: state.morningQuizPack ?? null,
     wordBankPool: Array.isArray(state.wordBankPool) ? state.wordBankPool : [],
     wordBankSyncedAt: typeof state.wordBankSyncedAt === 'number' ? state.wordBankSyncedAt : null,
     recentOutcomes: {
@@ -218,7 +217,7 @@ export function loadPersistedState(): PersistedState {
       : safeEnabled[0];
     const hydrated: PersistedState = {
       version: parsedVersion,
-      cards: parsed.cards,
+      cards: normalizeCardsDueAtToMorningEightAM(parsed.cards),
       settings: {
         ...DEFAULT_SETTINGS,
         ...rawSettings,
@@ -240,7 +239,6 @@ export function loadPersistedState(): PersistedState {
           ? parsed.dailyDrop.deliveredIds
           : [],
       },
-      morningQuizPack: parsed.morningQuizPack ?? null,
       wordBankPool: Array.isArray(parsed.wordBankPool) ? parsed.wordBankPool : [],
       wordBankSyncedAt: typeof parsed.wordBankSyncedAt === 'number' ? parsed.wordBankSyncedAt : null,
       recentOutcomes: {

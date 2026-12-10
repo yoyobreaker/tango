@@ -5,6 +5,37 @@ export const STRICT_LADDER_DAYS = [1, 3, 7] as const;
 export const MASTERED_RETURN_FIRST_DAYS = 14;
 export const MASTERED_RETURN_CYCLE_DAYS = 21;
 
+export function isAtOrAfterEightAM(date = new Date()): boolean {
+  return date.getHours() >= 8;
+}
+
+export function snapTimestampToMorningEightAM(ts: number): number {
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8, 0, 0, 0).getTime();
+}
+
+export function normalizeCardDueAtToMorningEightAM(card: VocabCard): VocabCard {
+  if (card.srs.intervalDays <= 0 || !Number.isFinite(card.srs.dueAt) || card.srs.dueAt <= 0) {
+    return card;
+  }
+  const snapped = snapTimestampToMorningEightAM(card.srs.dueAt);
+  if (snapped === card.srs.dueAt) return card;
+  return {
+    ...card,
+    srs: { ...card.srs, dueAt: snapped },
+  };
+}
+
+export function normalizeCardsDueAtToMorningEightAM(cards: VocabCard[]): VocabCard[] {
+  let changed = false;
+  const next = cards.map((card) => {
+    const normalized = normalizeCardDueAtToMorningEightAM(card);
+    if (normalized !== card) changed = true;
+    return normalized;
+  });
+  return changed ? next : cards;
+}
+
 export function getMorningEightAMMs(daysOffset: number, now = Date.now()): number {
   const base = new Date(now);
   return new Date(

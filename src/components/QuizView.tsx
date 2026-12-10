@@ -13,14 +13,9 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import type {
   ExternalWordItem,
   Language,
-  MorningQuizPack,
-  RecentAnswerRecord,
   SRSData,
   VocabCard,
 } from '../types/vocab';
-import { computeAdaptiveProfile } from '../utils/dailyDrop';
-import type { QuizPackStats } from '../utils/quizPack';
-import { getLocalDateKey } from '../utils/storage';
 import {
   buildQuizQuestions,
   getStageBreakdown,
@@ -42,7 +37,6 @@ interface QuizViewProps {
   activeLanguage: Language;
   languageCards: VocabCard[];
   wordBankPool: ExternalWordItem[];
-  recentOutcomes: RecentAnswerRecord[];
   todayReviewed: number;
   showJaFurigana: boolean;
   isDesktopLayout: boolean;
@@ -50,9 +44,6 @@ interface QuizViewProps {
   speakingTarget: 'word' | 'example' | null;
   remainingForActiveLang: number;
   dailyNewPerLang: number;
-  morningQuizPack: MorningQuizPack | null;
-  quizPackStats: QuizPackStats;
-  onRepackQuizNow: () => void;
   onSpeakWord: (card: VocabCard) => void;
   onSubmitAnswer: (cardId: string, isCorrect: boolean, wasDue: boolean) => QuizAnswerOutcome;
   onClaimLanguageWords: () => void;
@@ -141,7 +132,6 @@ export function QuizView({
   activeLanguage,
   languageCards,
   wordBankPool,
-  recentOutcomes,
   todayReviewed,
   showJaFurigana,
   isDesktopLayout,
@@ -149,9 +139,6 @@ export function QuizView({
   speakingTarget,
   remainingForActiveLang,
   dailyNewPerLang,
-  morningQuizPack,
-  quizPackStats,
-  onRepackQuizNow,
   onSpeakWord,
   onSubmitAnswer,
   onClaimLanguageWords,
@@ -172,7 +159,6 @@ export function QuizView({
     () => languageCards.filter((c) => c.topic === '朝日新聞'),
     [languageCards]
   );
-  const adaptiveProfile = useMemo(() => computeAdaptiveProfile(recentOutcomes), [recentOutcomes]);
 
   // Reset active session if user switches language
   useEffect(() => {
@@ -611,7 +597,7 @@ export function QuizView({
       <div className="space-y-3">
         {/* 1-3-7 Ladder Dashboard */}
         <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-3.5 space-y-2.5">
-          {/* 今日每日複習狀態列 */}
+          {/* 今日待考狀態列 */}
           <div className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 bg-black/[0.03] dark:bg-white/[0.05]">
             <span
               className={`text-[12px] font-bold ${
@@ -621,42 +607,19 @@ export function QuizView({
               }`}
             >
               {breakdown.dueTotal === 0
-                ? '今日複習已完成 ✓'
-                : `今日待小考 ${breakdown.dueTotal} 題`}
+                ? '今日已完成 ✓'
+                : `今日待考 ${breakdown.dueTotal} 題`}
             </span>
             <span className="text-[11.5px] font-semibold text-zinc-500 dark:text-zinc-400">
-              今日已完成 {todayReviewed} 題
+              已考 {todayReviewed} 題
             </span>
           </div>
-
-          {/* 08:00 AM Quiz Pack Status Strip */}
-          {(() => {
-            const todayKey = getLocalDateKey();
-            const isPackedToday = morningQuizPack?.packDate === todayKey;
-            const langPack = quizPackStats.byLang[activeLanguage];
-            return (
-              <div className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 bg-[#007AFF]/8 dark:bg-[#0A84FF]/14">
-                <span className="text-[11.5px] font-semibold text-[#007AFF] dark:text-[#64D2FF] truncate">
-                  {isPackedToday
-                    ? `⏰ 08:00 考包：本語剩 ${langPack.remaining}/${langPack.total} · 全部剩 ${quizPackStats.remaining} 題`
-                    : `將於 08:00 自動打包（目前預排 ${breakdown.dueTotal} 題）`}
-                </span>
-                <button
-                  type="button"
-                  onClick={onRepackQuizNow}
-                  className="shrink-0 px-2 py-0.5 rounded-lg bg-white dark:bg-[#2C2C2E] text-[#007AFF] dark:text-[#64D2FF] text-[11px] font-bold shadow-2xs"
-                >
-                  {isPackedToday ? '重整考包' : '立即打包'}
-                </button>
-              </div>
-            );
-          })()}
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <ClipboardCheck className="w-4 h-4 text-[#007AFF] dark:text-[#64D2FF]" />
               <h2 className="text-[14.5px] font-bold text-[#1C1C1E] dark:text-white">
-                每日複習小考 · 1-3-7 階梯
+                每日小考
               </h2>
             </div>
             <span className="text-[12px] font-semibold text-zinc-500 dark:text-zinc-400">
@@ -675,39 +638,19 @@ export function QuizView({
               </div>
             ))}
           </div>
-
-          <p className="text-[11.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            嚴格依 <strong>1 → 3 → 7 天</strong> 推進；熟記後仍會於 <strong>14 天與每 21 天</strong> 自動回來回訪，答錯即退回重走 1-3-7。
-          </p>
-
-          <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
-            <span className="font-semibold text-[#1C1C1E] dark:text-white">
-              抽發策略：{adaptiveProfile.labelZh}
-              {adaptiveProfile.sampleCount > 0
-                ? ` · 近 ${adaptiveProfile.sampleCount} 題 ${Math.round(adaptiveProfile.recentAccuracy * 100)}%`
-                : ''}
-            </span>
-            <span className="text-zinc-500 dark:text-zinc-400 truncate">
-              {adaptiveProfile.mode === 'expand'
-                ? '優先跨主題拓展'
-                : adaptiveProfile.mode === 'consolidate'
-                  ? '補強基礎高頻'
-                  : '均衡分散主題'}
-            </span>
-          </div>
         </div>
 
         {/* Mastered Recall Callout */}
         {breakdown.masteredRecallDue > 0 && (
-          <div className="rounded-2xl bg-emerald-500/14 border border-emerald-500/25 px-3.5 py-2.5 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300">
-            有 {breakdown.masteredRecallDue} 個已熟記單字到回訪日，回來接受複習考驗囉！
+          <div className="rounded-2xl bg-emerald-500/14 border border-emerald-500/25 px-3.5 py-2 text-[12.5px] font-semibold text-emerald-700 dark:text-emerald-300">
+            熟記回訪到期：{breakdown.masteredRecallDue} 字
           </div>
         )}
 
         {/* Quiz Mode Selector */}
         <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 p-3.5 space-y-2">
           <div className="text-[12.5px] font-semibold text-zinc-500 dark:text-zinc-400">
-            選擇小考題型
+            題型
           </div>
           <div className="grid grid-cols-3 gap-1.5 p-0.5 rounded-xl bg-black/5 dark:bg-white/8">
             {MODE_OPTIONS.map((opt) => (
@@ -737,10 +680,10 @@ export function QuizView({
           className="w-full min-h-[48px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] disabled:opacity-45 text-white font-semibold text-[15px] active:opacity-90"
         >
           {breakdown.dueTotal === 0
-            ? '今日複習小考已完成（1-3-7 等待中）'
+            ? '今日待考已完成'
             : breakdown.dueTotal > 10
-              ? `開始今日複習小考（本輪 10 / 共 ${breakdown.dueTotal} 題）`
-              : `開始今日複習小考（到期 ${breakdown.dueTotal} 題）`}
+              ? `開始今日小考（本輪 10 / 共 ${breakdown.dueTotal} 題）`
+              : `開始今日小考（${breakdown.dueTotal} 題）`}
         </button>
 
         {languageCards.length > 0 && (
@@ -749,7 +692,7 @@ export function QuizView({
             onClick={() => startSession('mixed-recall')}
             className="w-full min-h-[48px] rounded-2xl bg-white dark:bg-[#1C1C1E] text-[#1C1C1E] dark:text-white font-semibold text-[14.5px] border border-black/8 dark:border-white/10 active:opacity-90"
           >
-            綜合＋熟記回訪抽考（最多 {Math.min(10, languageCards.length)} 題）
+            綜合抽考（最多 {Math.min(10, languageCards.length)} 題）
           </button>
         )}
 
@@ -771,7 +714,7 @@ export function QuizView({
           >
             <Sparkles className="w-4 h-4" />
             <span>
-              從外部字庫隨機抽發 {Math.min(dailyNewPerLang, remainingForActiveLang)} 字（可抽 {remainingForActiveLang}）
+              再抽 {Math.min(dailyNewPerLang, remainingForActiveLang)} 個新字
             </span>
           </button>
         )}
