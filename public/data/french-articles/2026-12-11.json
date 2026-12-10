@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-11",
+  "topic": "咖啡館文化",
+  "topic_fr": "Culture du café",
+  "cefr_level": "A1–A2",
+  "title_fr": "Un moment au café",
+  "title_zh": "在咖啡館的時光",
+  "word_count": 94,
+  "content_fr": "Le matin, les gens aiment s'asseoir à la terrasse d'un café. C'est une belle tradition française. On commande un croissant chaud et un café noir pour bien commencer la journée.\n\nDans ces petits endroits, le temps passe lentement. Les clients lisent le journal, parlent avec des amis ou regardent simplement les passants dans la rue. C'est un lieu parfait pour se détendre après le travail.\n\nLe soir venu, l'atmosphère change doucement. Les gens commandent un chocolat chaud ou une boisson fraîche. Tout le monde profite de ce moment calme pour oublier le stress quotidien.",
+  "content_zh": "早晨時分，人們喜歡坐在咖啡館的露天座位上。這是一個美好的法國傳統。大家點一個熱牛角麵包和一杯黑咖啡，來開啟美好的一天。\n\n在這些小地方，時間過得很慢。顧客們讀報紙、跟朋友聊天，或者只是看著街上的行人。這裡是工作後放鬆身心的完美場所。\n\n夜幕降臨，氣氛溫和地轉變。人們點一杯熱巧克力或清涼飲品。每個人都享受這段寧靜的時光，以忘卻日常的壓力。",
+  "discussion_question_fr": "Quel est votre café préféré pour vous détendre ?",
+  "discussion_question_zh": "你最喜歡哪一家咖啡館來放鬆身心？",
+  "vocabulary": [
+    {
+      "word": "terrasse",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/tɛ.ʁas/",
+      "meaning_zh": "露天座位，陽台",
+      "context_sentence": "Le matin, les gens aiment s'asseoir à la terrasse d'un café.",
+      "context_sentence_zh": "早晨時分，人們喜歡坐在咖啡館的露天座位上。",
+      "surface_forms": [
+        "terrasse"
+      ]
+    },
+    {
+      "word": "tradition",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/tʁa.di.sjɔ̃/",
+      "meaning_zh": "傳統",
+      "context_sentence": "C'est une belle tradition française.",
+      "context_sentence_zh": "這是一個美好的法國傳統。",
+      "surface_forms": [
+        "tradition"
+      ]
+    },
+    {
+      "word": "commander",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/kɔ.mɑ̃.de/",
+      "meaning_zh": "點餐，訂購",
+      "context_sentence": "On commande un croissant chaud et un café noir pour bien commencer la journée.",
+      "context_sentence_zh": "大家點一個熱牛角麵包和一杯黑咖啡，來開啟美好的一天。",
+      "surface_forms": [
+        "commande",
+        "commandent"
+      ]
+    },
+    {
+      "word": "endroit",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɑ̃.dʁwa/",
+      "meaning_zh": "地方，場所",
+      "context_sentence": "Dans ces petits endroits, le temps passe lentement.",
+      "context_sentence_zh": "在這些小地方，時間過得很慢。",
+      "surface_forms": [
+        "endroits"
+      ]
+    },
+    {
+      "word": "client",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/kli.jɑ̃/",
+      "meaning_zh": "顧客，客戶",
+      "context_sentence": "Les clients lisent le journal, parlent avec des amis ou regardent simplement les passants dans la rue.",
+      "context_sentence_zh": "顧客們讀報紙、跟朋友聊天，或者只是看著街上的行人。",
+      "surface_forms": [
+        "clients"
+      ]
+    },
+    {
+      "word": "passant",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/pa.sɑ̃/",
+      "meaning_zh": "行人",
+      "context_sentence": "Les clients lisent le journal, parlent avec des amis ou regardent simplement les passants dans la rue.",
+      "context_sentence_zh": "顧客們讀報紙、跟朋友聊天，或者只是看著街上的行人。",
+      "surface_forms": [
+        "passants"
+      ]
+    },
+    {
+      "word": "détendre",
+      "gender": "none",
+      "pos": "v.",
+      "phonetic": "/de.tɑ̃dʁ/",
+      "meaning_zh": "使放鬆（s'se détendre 感到放鬆）",
+      "context_sentence": "C'est un lieu parfait pour se détendre après le travail.",
+      "context_sentence_zh": "這裡是工作後放鬆身心的完美場所。",
+      "surface_forms": [
+        "détendre"
+      ]
+    },
+    {
+      "word": "boisson",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/bwa.sɔ̃/",
+      "meaning_zh": "飲料",
+      "context_sentence": "Les gens commandent un chocolat chaud ou une boisson fraîche.",
+      "context_sentence_zh": "人們點一杯熱巧克力或清涼飲品。",
+      "surface_forms": [
+        "boisson"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "喜歡做某事（Aimer + 原形動詞）",
+      "structure": "Aimer (變位) + v. (infinitif)",
+      "meaning_zh": "喜歡（做某事）",
+      "example_from_text": "Le matin, les gens aiment s'asseoir à la terrasse d'un café.",
+      "explanation_zh": "當我們要表達喜歡從事某個動作時，可以直接使用 aimer 後面接原形動詞（infinitif）。此句中搭配了代動詞 s'asseoir（坐下）。"
+    },
+    {
+      "pattern": "表目的的介系詞片語（Pour + 原形動詞）",
+      "structure": "Pour + v. (infinitif)",
+      "meaning_zh": "為了……，用來……",
+      "example_from_text": "C'est un lieu parfait pour se détendre après le travail.",
+      "explanation_zh": "「pour」後面接原形動詞，用來表示做某個動作的目的或用途，在 A1-A2 階段非常實用且高頻。"
+    }
+  ]
+}

@@ -1,11 +1,28 @@
 {
-  "updatedAt": "2026-12-10T08:00:00+08:00",
+  "updatedAt": "2026-12-11T07:55:58+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
-    "飲食與環保"
+    "飲食與環保",
+    "咖啡館文化"
   ],
   "records": [
+    {
+      "date": "2026-12-11",
+      "topic": "咖啡館文化",
+      "topic_fr": "Culture du café",
+      "title_fr": "Un moment au café",
+      "words": [
+        "terrasse",
+        "tradition",
+        "commander",
+        "endroit",
+        "client",
+        "passant",
+        "détendre",
+        "boisson"
+      ]
+    },
     {
       "date": "2026-12-10",
       "topic": "城市綠能交通",

@@ -1,10 +1,11 @@
 {
-  "updatedAt": "2026-12-10T14:11:28+08:00",
+  "updatedAt": "2026-12-11T07:55:54+08:00",
   "urls": [
     "https://news.tv-asahi.co.jp/news_economy/articles/000553505.html",
     "https://news.tv-asahi.co.jp/news_international/articles/000553512.html",
     "https://news.tv-asahi.co.jp/news_society/articles/000553789.html",
-    "https://news.tv-asahi.co.jp/news_economy/articles/000554094.html"
+    "https://news.tv-asahi.co.jp/news_economy/articles/000554094.html",
+    "https://news.tv-asahi.co.jp/news_economy/articles/000554169.html"
   ],
   "records": [
     {
@@ -30,6 +31,12 @@
       "url": "https://news.tv-asahi.co.jp/news_economy/articles/000554094.html",
       "title_plain": "大企業の景況感 2期連続でプラス AI関連の半導体需要が引き続き堅調",
       "normalized_title": "大企業の景況感2期連続でプラスai関連の半導体需要が引き続き堅調"
+    },
+    {
+      "date": "2026-12-11",
+      "url": "https://news.tv-asahi.co.jp/news_economy/articles/000554169.html",
+      "title_plain": "スズキ「空飛ぶクルマ」など次世代車の生産 将来の事業の柱に",
+      "normalized_title": "スズキ空飛ぶクルマなど次世代車の生産将来の事業の柱に"
     }
   ]
 }
