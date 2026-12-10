@@ -1,3 +1,4 @@
+import type { FrenchArticleReviewProgress } from '../types/frenchArticle';
 import type { NewsReviewProgress } from '../types/news';
 import type {
   DailyLog,
@@ -108,6 +109,36 @@ export function mergePersistedStates(
     }
   }
 
+  // 3b. French Article Reviews: keep fresher schedule, max counters
+  const mergedFrenchArticleReviews: Record<string, FrenchArticleReviewProgress> = {};
+  const frDates = new Set([
+    ...Object.keys(remote.frenchArticleReviews ?? {}),
+    ...Object.keys(local.frenchArticleReviews ?? {}),
+  ]);
+  for (const d of frDates) {
+    const r = remote.frenchArticleReviews?.[d];
+    const l = local.frenchArticleReviews?.[d];
+    if (r && !l) {
+      mergedFrenchArticleReviews[d] = r;
+    } else if (l && !r) {
+      mergedFrenchArticleReviews[d] = l;
+    } else if (r && l) {
+      const localNewer = (l.lastPracticedAt ?? 0) >= (r.lastPracticedAt ?? 0);
+      const scheduleOwner = localNewer ? l : r;
+      mergedFrenchArticleReviews[d] = {
+        date: d,
+        topic: scheduleOwner.topic || r.topic || l.topic,
+        titleFr: scheduleOwner.titleFr || r.titleFr || l.titleFr,
+        vocabPracticeRuns: Math.max(r.vocabPracticeRuns ?? 0, l.vocabPracticeRuns ?? 0),
+        bestVocabAccuracy: Math.max(r.bestVocabAccuracy ?? 0, l.bestVocabAccuracy ?? 0),
+        stage: scheduleOwner.stage,
+        intervalDays: scheduleOwner.intervalDays,
+        dueAt: scheduleOwner.dueAt,
+        lastPracticedAt: scheduleOwner.lastPracticedAt,
+      };
+    }
+  }
+
   // 4. Daily Drop: union deliveredIds & latest date
   const deliveredIds = Array.from(
     new Set([
@@ -169,10 +200,28 @@ export function mergePersistedStates(
       lastDropDate,
       deliveredIds,
     },
+    morningQuizPack: (() => {
+      const l = local.morningQuizPack ?? null;
+      const r = remote.morningQuizPack ?? null;
+      if (!l) return r;
+      if (!r) return l;
+      if (l.packDate === r.packDate) {
+        return {
+          packDate: l.packDate,
+          packedAt: Math.max(l.packedAt, r.packedAt),
+          cardIds: [...new Set([...l.cardIds, ...r.cardIds])],
+          newCardIds: [...new Set([...l.newCardIds, ...r.newCardIds])],
+          reviewCardIds: [...new Set([...l.reviewCardIds, ...r.reviewCardIds])],
+          completedIds: [...new Set([...l.completedIds, ...r.completedIds])],
+        };
+      }
+      return l.packDate > r.packDate ? l : r;
+    })(),
     wordBankPool: local.wordBankPool,
     wordBankSyncedAt: local.wordBankSyncedAt,
     recentOutcomes: mergedOutcomes,
     newsReviews: mergedNewsReviews,
+    frenchArticleReviews: mergedFrenchArticleReviews,
   };
 }
 

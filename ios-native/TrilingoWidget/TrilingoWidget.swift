@@ -53,18 +53,42 @@ struct TrilingoWidgetProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<TrilingoWidgetEntry>) -> Void) {
         let now = Date()
         let entries = buildEntries(startingAt: now, limit: 16)
-        let timeline = Timeline(entries: entries, policy: .atEnd)
+        // Wake up right at 08:00 AM (or in 4 hours, whichever comes first) to pack morning quiz words immediately
+        let calendar = Calendar.current
+        let todayEightAM = Date(
+            timeIntervalSince1970: SRSEngine.morningEightAMMs(daysOffset: 0, nowMs: now.timeIntervalSince1970 * 1000) / 1000
+        )
+        let tomorrowEightAM = Date(
+            timeIntervalSince1970: SRSEngine.morningEightAMMs(daysOffset: 1, nowMs: now.timeIntervalSince1970 * 1000) / 1000
+        )
+        let nextEightAM = now < todayEightAM ? todayEightAM : tomorrowEightAM
+        let fourHoursLater = calendar.date(byAdding: .hour, value: 4, to: now) ?? nextEightAM
+        let refreshAt = min(nextEightAM, fourHoursLater)
+        let timeline = Timeline(entries: entries, policy: .after(refreshAt))
         completion(timeline)
     }
 
     private func buildEntries(startingAt now: Date, limit: Int) -> [TrilingoWidgetEntry] {
-        // Automatically delivers today's new FR/JA/EN words even before the user opens the app!
-        let (state, _) = SharedStorage.shared.loadAndAutoDropIfNeeded(date: now)
+        // Automatically delivers & packs today's 08:00 AM quiz words even before the user opens the app!
+        let (state, _, _) = SharedStorage.shared.loadAndPackMorningQuizIfNeeded(date: now)
         let nowMs = now.timeIntervalSince1970 * 1000
 
-        let due = state.cards
-            .filter { $0.isDue(nowMs: nowMs) }
-            .sorted { $0.createdAt > $1.createdAt } // Newly dropped today appear first!
+        let todayKey = DailyDropEngine.getLocalDateKey(date: now)
+        var packedPending: [VocabCard] = []
+        if let pack = state.morningQuizPack, pack.packDate == todayKey {
+            let completed = Set(pack.completedIds)
+            let map = Dictionary(uniqueKeysWithValues: state.cards.map { ($0.id, $0) })
+            packedPending = pack.cardIds.compactMap { id in
+                guard !completed.contains(id) else { return nil }
+                return map[id]
+            }
+        }
+
+        let due = !packedPending.isEmpty
+            ? packedPending
+            : state.cards
+                .filter { $0.isDue(nowMs: nowMs) }
+                .sorted { $0.createdAt > $1.createdAt }
 
         let pool = due.isEmpty ? state.cards : due
         guard !pool.isEmpty else {

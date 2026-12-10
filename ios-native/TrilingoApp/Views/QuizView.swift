@@ -129,6 +129,37 @@ struct QuizView: View {
                                 .foregroundColor(.secondary)
                         }
 
+                        // 08:00 AM Quiz Pack Status Strip
+                        let todayKey = DailyDropEngine.getLocalDateKey()
+                        let isPackedToday = store.state.morningQuizPack?.packDate == todayKey
+                        let langPackRemaining = store.quizPackRemainingCount(for: store.activeLanguage)
+                        let allPackRemaining = store.quizPackRemainingCount(for: nil)
+
+                        HStack(spacing: 8) {
+                            Text(
+                                isPackedToday
+                                ? "⏰ 08:00 考包：本語剩 \(langPackRemaining) · 全部剩 \(allPackRemaining) 題"
+                                : "將於 08:00 自動打包今日小考單字"
+                            )
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundColor(.accentColor)
+                            .lineLimit(1)
+                            Spacer()
+                            Button(isPackedToday ? "重整考包" : "立即打包") {
+                                store.repackMorningQuizNow()
+                            }
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color(uiColor: .secondarySystemGroupedBackground))
+                            .foregroundColor(.accentColor)
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(Color.accentColor.opacity(0.1))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
                         HStack(spacing: 6) {
                             stageTile("新字/重來", count: breakdown.stage0, tint: .secondary)
                             stageTile("1天階", count: breakdown.stage1, tint: .orange)

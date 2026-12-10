@@ -45,6 +45,10 @@ function sanitizeIncomingState(raw: unknown): Record<string, unknown> | null {
         : { en: [], ja: [], fr: [] },
     newsReviews:
       obj.newsReviews && typeof obj.newsReviews === 'object' ? obj.newsReviews : {},
+    frenchArticleReviews:
+      obj.frenchArticleReviews && typeof obj.frenchArticleReviews === 'object'
+        ? obj.frenchArticleReviews
+        : {},
   };
 }
 

@@ -101,6 +101,67 @@ struct SettingsStatsView: View {
                     Text("常駐鎖定螢幕 & 推播")
                 }
 
+                // 1.5 Morning 08:00 AM Quiz Pack
+                Section {
+                    let todayKey = DailyDropEngine.getLocalDateKey()
+                    let isPackedToday = store.state.morningQuizPack?.packDate == todayKey
+                    let totalPacked = store.state.morningQuizPack?.cardIds.count ?? 0
+                    let completedPacked = store.state.morningQuizPack?.completedIds.count ?? 0
+
+                    HStack {
+                        Label("每日 08:00 小考自動打包", systemImage: "clock.badge.checkmark.fill")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(.accentColor)
+                        Spacer()
+                        Text(isPackedToday ? "08:00 已打包" : "將於 08:00 打包")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background((isPackedToday ? Color.accentColor : Color.secondary).opacity(0.14))
+                            .foregroundColor(isPackedToday ? .accentColor : .secondary)
+                            .clipShape(Capsule())
+                    }
+
+                    if let pack = store.state.morningQuizPack {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("進度：\(completedPacked) / \(totalPacked) 題")
+                                    .font(.system(size: 13, weight: .semibold))
+                                Spacer()
+                                Text("複習 \(pack.reviewCardIds.count) + 新字 \(pack.newCardIds.count)")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.secondary)
+                            }
+                            ProgressView(value: totalPacked > 0 ? Double(completedPacked) / Double(totalPacked) : 0)
+                        }
+                    } else {
+                        Text("每天早上 08:00 自動把所有到期複習單字與今日新字立即打包成考包，並對齊隔天 08:00 複習時間。")
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+                    }
+
+                    Button {
+                        store.repackMorningQuizNow()
+                    } label: {
+                        Text("立即打包目前待考單字")
+                            .font(.system(size: 14, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 42)
+                            .background(Color.accentColor)
+                            .foregroundColor(.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+
+                    if let markdown = store.quizPackMarkdown {
+                        ShareLink(item: markdown, subject: Text("每日 08:00 三語小考卷")) {
+                            Label("匯出／分享 08:00 小考卷", systemImage: "square.and.arrow.up")
+                                .font(.system(size: 13.5, weight: .semibold))
+                        }
+                    }
+                } header: {
+                    Text("08:00 小考自動打包")
+                }
+
                 // 2. External Word Bank Random Dispatch
                 Section {
                     let todayKey = DailyDropEngine.getLocalDateKey()

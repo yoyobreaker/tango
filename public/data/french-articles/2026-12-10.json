@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-10",
+  "topic": "城市綠能交通",
+  "topic_fr": "Mobilité douce",
+  "cefr_level": "A1–A2",
+  "title_fr": "Aller au travail à vélo",
+  "title_zh": "騎單車去上班",
+  "word_count": 115,
+  "content_fr": "Dans beaucoup de grandes villes, de plus en plus d'habitants choisissent le vélo pour aller au travail. Le matin, la circulation en voiture est souvent lente et bruyante. À vélo, le trajet est parfois plus rapide et beaucoup plus calme.\n\nPour aider les cyclistes, les mairies créent de nouvelles pistes cyclables sécurisées. Il est aussi facile de louer un vélo électrique près de la gare ou d'un arrêt de métro.\n\nFaire du vélo tous les jours est bon pour la santé et pour la planète. Cela permet de réduire la pollution de l'air et d'économiser de l'argent sur l'essence. Même si la pluie arrive parfois, beaucoup de personnes ne veulent plus changer cette bonne habitude.",
+  "content_zh": "在許多大城市裡，越來越多的居民選擇騎單車去上班。早上開車的交通往往又慢又吵雜。騎單車的話，通勤路程有時反而更快，也安靜得多。\n\n為了幫助單車騎士，各地市政府增設了新的安全單車專用道。在火車站或地鐵站附近，也很容易租到電動單車。\n\n每天騎單車對健康和地球都很有好處。這能減少空氣污染，也能省下加油的費用。即使有時候會下雨，許多人也不想再改變這個好習慣了。",
+  "discussion_question_fr": "Préférez-vous prendre le vélo, le métro ou marcher pour aller en ville ?",
+  "discussion_question_zh": "進城時，你比較喜歡騎單車、搭地鐵還是走路？",
+  "vocabulary": [
+    {
+      "word": "habitant",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/a.bi.tɑ̃/",
+      "meaning_zh": "居民、住戶",
+      "context_sentence": "Dans beaucoup de grandes villes, de plus en plus d'habitants choisissent le vélo pour aller au travail.",
+      "context_sentence_zh": "在許多大城市裡，越來越多的居民選擇騎單車去上班。",
+      "surface_forms": ["habitants", "habitant"]
+    },
+    {
+      "word": "circulation",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/siʁ.ky.la.sjɔ̃/",
+      "meaning_zh": "交通、車流",
+      "context_sentence": "Le matin, la circulation en voiture est souvent lente et bruyante.",
+      "context_sentence_zh": "早上開車的交通往往又慢又吵雜。",
+      "surface_forms": ["circulation"]
+    },
+    {
+      "word": "trajet",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/tʁa.ʒɛ/",
+      "meaning_zh": "路程、通勤路線",
+      "context_sentence": "À vélo, le trajet est parfois plus rapide et beaucoup plus calme.",
+      "context_sentence_zh": "騎單車的話，通勤路程有時反而更快，也安靜得多。",
+      "surface_forms": ["trajet"]
+    },
+    {
+      "word": "cycliste",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.",
+      "phonetic": "/si.klist/",
+      "meaning_zh": "單車騎士",
+      "context_sentence": "Pour aider les cyclistes, les mairies créent de nouvelles pistes cyclables sécurisées.",
+      "context_sentence_zh": "為了幫助單車騎士，各地市政府增設了新的安全單車專用道。",
+      "surface_forms": ["cyclistes", "cycliste"]
+    },
+    {
+      "word": "piste cyclable",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/pist si.klabl/",
+      "meaning_zh": "單車專用道",
+      "context_sentence": "Pour aider les cyclistes, les mairies créent de nouvelles pistes cyclables sécurisées.",
+      "context_sentence_zh": "為了幫助單車騎士，各地市政府增設了新的安全單車專用道。",
+      "surface_forms": ["pistes cyclables", "piste cyclable"]
+    },
+    {
+      "word": "louer",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/lwe/",
+      "meaning_zh": "租借、租用",
+      "context_sentence": "Il est aussi facile de louer un vélo électrique près de la gare ou d'un arrêt de métro.",
+      "context_sentence_zh": "在火車站或地鐵站附近，也很容易租到電動單車。",
+      "surface_forms": ["louer"]
+    },
+    {
+      "word": "réduire",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/ʁe.dɥiʁ/",
+      "meaning_zh": "減少、降低",
+      "context_sentence": "Cela permet de réduire la pollution de l'air et d'économiser de l'argent sur l'essence.",
+      "context_sentence_zh": "這能減少空氣污染，也能省下加油的費用。",
+      "surface_forms": ["réduire"]
+    },
+    {
+      "word": "économiser",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/e.kɔ.nɔ.mi.ze/",
+      "meaning_zh": "節省、存錢",
+      "context_sentence": "Cela permet de réduire la pollution de l'air et d'économiser de l'argent sur l'essence.",
+      "context_sentence_zh": "這能減少空氣污染，也能省下加油的費用。",
+      "surface_forms": ["économiser"]
+    },
+    {
+      "word": "habitude",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/a.bi.tyd/",
+      "meaning_zh": "習慣",
+      "context_sentence": "Même si la pluie arrive parfois, beaucoup de personnes ne veulent plus changer cette bonne habitude.",
+      "context_sentence_zh": "即使有時候會下雨，許多人也不想再改變這個好習慣了。",
+      "surface_forms": ["habitude"]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "de plus en plus de + 名詞",
+      "structure": "de plus en plus de + N (複數 / 不可數)",
+      "meaning_zh": "越來越多的……",
+      "example_from_text": "Dans beaucoup de grandes villes, de plus en plus d'habitants choisissent le vélo pour aller au travail.",
+      "explanation_zh": "用於描述某種趨勢持續增加。接母音或啞音 h 開頭的名詞時，de 要縮寫成 d'（如 d'habitants）。"
+    },
+    {
+      "pattern": "permettre de + 原形動詞",
+      "structure": "Cela / 名詞 + permet de + V-inf.",
+      "meaning_zh": "使……能夠……、讓……得以……",
+      "example_from_text": "Cela permet de réduire la pollution de l'air et d'économiser de l'argent sur l'essence.",
+      "explanation_zh": "議題寫作非常實用的連接結構，用來說明某項做法帶來的正面效果；接第二個動詞時需補上 de（或 d'）。"
+    },
+    {
+      "pattern": "Même si + 現在式",
+      "structure": "Même si + S + V, ...",
+      "meaning_zh": "即使……、就算……",
+      "example_from_text": "Même si la pluie arrive parfois, beaucoup de personnes ne veulent plus changer cette bonne habitude.",
+      "explanation_zh": "表示讓步條件。與中文一樣可放在句首，後面直接接直陳式現在式，是 A1–A2 很好上手的轉折句型。"
+    }
+  ]
+}

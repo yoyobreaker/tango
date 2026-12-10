@@ -193,7 +193,8 @@ struct VerifyIOSCore {
         for newSeedId in ["en-schedule", "en-average", "en-receipt", "en-equation", "en-remind"] {
             assertTrue(migratedIds.contains(newSeedId), "New EN seed \(newSeedId) should be present")
         }
-        let replacementBankCards = migrated.cards.filter { $0.id.hasPrefix("ext-en-") }
+        let externalEnIds = Set(externalPool.filter { $0.language == .en }.map(\.id))
+        let replacementBankCards = migrated.cards.filter { externalEnIds.contains($0.id) }
         assertTrue(replacementBankCards.count == 3, "Expected 3 replacement EN bank cards, got \(replacementBankCards.count)")
 
         // 7. Verify QuizEngine stage breakdown, distractor fallback, mastered recall injection & applyQuizResult
@@ -286,6 +287,30 @@ struct VerifyIOSCore {
         assertTrue(expandL23 > expandL1, "Expand mode should favor L2/L3 breadth words (\(expandL23)) over L1 (\(expandL1))")
         assertTrue(expandDistinctTopicsSum >= 105, "Expand mode should spread across topics (sum=\(expandDistinctTopicsSum)/150)")
 
-        print("PASS: All Swift core models, strict 1-3-7 SRS, QuizEngine, 900-word external pool, adaptive breadth dispatch, JSON/CSV roundtrip, and v1->v4 migration verified!")
+        // 9. Verify 08:00 AM SRS snapping + 07:55 vs 08:00 AM MorningQuizPack + Markdown export
+        let night2208 = cal.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 22, minute: 8))!
+        let snapped1d = SRSEngine.computeNextSRS(fresh, rating: .hard, nowMs: night2208.timeIntervalSince1970 * 1000)
+        let dueDate = Date(timeIntervalSince1970: snapped1d.dueAt / 1000)
+        let dueComps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: dueDate)
+        assertTrue(dueComps.hour == 8 && dueComps.minute == 0 && dueComps.second == 0, "1d dueAt should snap to 08:00:00 AM, got \(dueComps)")
+
+        let packStateURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("trilingo_pack_\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: packStateURL) }
+        let packStorage = SharedStorage(
+            stateFileURL: packStateURL,
+            wordBankFileURL: bankURL,
+            externalPoolFileURL: tempPoolURL
+        )
+        let before8AM = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 7, minute: 55))!
+        let at8AM = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 8, minute: 0))!
+        let resBefore = packStorage.loadAndPackMorningQuizIfNeeded(date: before8AM)
+        assertTrue(resBefore.newlyPacked == nil, "Should NOT auto-pack at 07:55 AM before 08:00 AM")
+        let resAt8 = packStorage.loadAndPackMorningQuizIfNeeded(date: at8AM)
+        assertTrue(resAt8.newlyPacked != nil && (resAt8.newlyPacked?.cardIds.count ?? 0) == 24, "Should immediately pack 15 + 9 = 24 cards at 08:00 AM, got \(resAt8.newlyPacked?.cardIds.count ?? -1)")
+        let md = packStorage.formatQuizPackMarkdown(pack: resAt8.newlyPacked!, cards: resAt8.state.cards)
+        assertTrue(md.contains("每日 08:00 三語小考卷") && md.contains("測驗題目") && md.contains("解答與例句"), "Markdown quiz sheet missing expected sections")
+
+        print("PASS: All Swift core models, strict 1-3-7 SRS, 08:00 AM snap & auto-pack, QuizEngine, 900-word external pool, adaptive breadth dispatch, JSON/CSV roundtrip, and v1->v4 migration verified!")
     }
 }

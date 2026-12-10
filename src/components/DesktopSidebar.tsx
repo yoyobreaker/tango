@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BookMarked,
   BookOpen,
   Check,
   ClipboardCheck,
@@ -23,6 +24,7 @@ import type { AppTab, Language } from '../types/vocab';
 interface DesktopSidebarProps {
   activeTab: AppTab;
   jaStudyMode: 'cards' | 'news';
+  frStudyMode: 'cards' | 'articles';
   activeLanguage: Language;
   enabledLanguages: Language[];
   dueCounts: Record<Language, number>;
@@ -33,7 +35,10 @@ interface DesktopSidebarProps {
   viewportLabel: string;
   onSelectLanguage: (lang: Language) => void;
   onToggleLanguageEnabled: (lang: Language) => void;
-  onSelectNav: (tab: AppTab, opts?: { jaMode?: 'cards' | 'news'; language?: Language }) => void;
+  onSelectNav: (
+    tab: AppTab,
+    opts?: { jaMode?: 'cards' | 'news'; frMode?: 'cards' | 'articles'; language?: Language }
+  ) => void;
   onOpenAuthModal: () => void;
   onSyncNow: () => void;
   onToggleTheme: () => void;
@@ -43,12 +48,13 @@ interface DesktopSidebarProps {
 const LANG_ITEMS: Array<{ code: Language; badge: string; title: string }> = [
   { code: 'en', badge: 'EN', title: '英文 B2–C1' },
   { code: 'ja', badge: 'JA', title: '日文 · 朝日新聞' },
-  { code: 'fr', badge: 'FR', title: '法文 A1–A2' },
+  { code: 'fr', badge: 'FR', title: '法文 · 議題精讀' },
 ];
 
 export function DesktopSidebar({
   activeTab,
   jaStudyMode,
+  frStudyMode,
   activeLanguage,
   enabledLanguages,
   dueCounts,
@@ -69,6 +75,7 @@ export function DesktopSidebar({
 
   const visibleLangs = LANG_ITEMS.filter((item) => enabledLanguages.includes(item.code));
   const isJaEnabled = enabledLanguages.includes('ja');
+  const isFrEnabled = enabledLanguages.includes('fr');
 
   const activeDue = dueCounts[activeLanguage];
 
@@ -92,9 +99,24 @@ export function DesktopSidebar({
       id: 'study',
       label: '翻字卡（今日）',
       Icon: Layers,
-      active: activeTab === 'study' && !(activeLanguage === 'ja' && jaStudyMode === 'news'),
-      onClick: () => onSelectNav('study', { jaMode: 'cards' }),
+      active:
+        activeTab === 'study' &&
+        !(activeLanguage === 'ja' && jaStudyMode === 'news') &&
+        !(activeLanguage === 'fr' && frStudyMode === 'articles'),
+      onClick: () => onSelectNav('study', { jaMode: 'cards', frMode: 'cards' }),
     },
+    ...(isFrEnabled
+      ? [
+          {
+            id: 'fr-articles',
+            label: '每日法文議題 · 摘字',
+            Icon: BookMarked,
+            active:
+              activeTab === 'study' && activeLanguage === 'fr' && frStudyMode === 'articles',
+            onClick: () => onSelectNav('study', { language: 'fr', frMode: 'articles' }),
+          },
+        ]
+      : []),
     ...(isJaEnabled
       ? [
           {

@@ -1,0 +1,109 @@
+name: Daily French Topic Article
+
+on:
+  schedule:
+    # 23:57 UTC == 07:57 Asia/Taipei (off-peak; avoids 00:00 UTC GitHub Actions congestion)
+    - cron: '57 23 * * *'
+    # 00:27 UTC == 08:27 Asia/Taipei (backup run; skips automatically if today's article exists)
+    - cron: '27 0 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Overwrite today French article JSON if it already exists'
+        required: false
+        default: false
+        type: boolean
+      topic:
+        description: 'Optional custom topic (Chinese or French)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository (SHA-256)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 -b main
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH_HEADER=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git config --local "http.https://github.com/.extraheader" "AUTHORIZATION: basic ${AUTH_HEADER}"
+          git fetch origin main
+          git checkout -B main FETCH_HEAD
+          git branch --set-upstream-to=origin/main main
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify LLM API secret exists
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ] && [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Missing GEMINI_API_KEY or OPENAI_API_KEY in GitHub repository secrets."
+            exit 1
+          fi
+
+      - name: Generate today's A1-A2 French topic article
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FORCE_INPUT: ${{ github.event.inputs.force }}
+          TOPIC_INPUT: ${{ github.event.inputs.topic }}
+        run: |
+          ARGS=()
+          if [ "$FORCE_INPUT" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          if [ -n "$TOPIC_INPUT" ]; then
+            ARGS+=(--topic "$TOPIC_INPUT")
+          fi
+          node scripts/generate-french-article.mjs "${ARGS[@]}"
+
+      - name: Commit and push daily French article update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/french-articles/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          TODAY=$(TZ=Asia/Taipei date +%F)
+          git commit -m "chore(fr): add daily French topic article (${TODAY})"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin main; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Failed to push after 3 rebase attempts."
+              exit 1
+            fi
+            echo "Push conflict detected; retrying in 3s (attempt ${attempt}/3)..."
+            sleep 3
+          done
+
+      - name: Build and deploy to Netlify (optional)
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "NETLIFY_AUTH_TOKEN not set; skipping Netlify deploy."
+            exit 0
+          fi
+          SITE_ID="${NETLIFY_SITE_ID:-5d577a2b-13d8-4066-a8ab-8166b64c8549}"
+          npm ci
+          npm run build
+          npx --yes netlify-cli deploy --prod --dir=dist --site "$SITE_ID"

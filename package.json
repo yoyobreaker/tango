@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "fetch:news": "node scripts/fetch-asahi-news.mjs",
     "fetch:news:dry": "node scripts/fetch-asahi-news.mjs --dry-run",
-    "notify:news": "node scripts/notify-discord-news.mjs"
+    "notify:news": "node scripts/notify-discord-news.mjs",
+    "generate:fr-article": "node scripts/generate-french-article.mjs",
+    "generate:fr-article:dry": "node scripts/generate-french-article.mjs --dry-run"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",

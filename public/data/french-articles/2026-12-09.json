@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-09",
+  "topic": "數位生活平衡",
+  "topic_fr": "Vie numérique",
+  "cefr_level": "A1–A2",
+  "title_fr": "Une soirée sans téléphone",
+  "title_zh": "沒有手機的一個夜晚",
+  "word_count": 97,
+  "content_fr": "Aujourd'hui, nous passons de nombreuses heures devant un écran. Le soir, après le dîner, beaucoup de gens continuent de regarder les réseaux sociaux ou de lire des messages professionnels.\n\nPourtant, poser son téléphone dans une autre pièce peut changer l'ambiance de la maison. Sans notifications, l'esprit devient plus tranquille et le sommeil arrive plus facilement.\n\nCertaines familles organisent une soirée sans écran chaque semaine. Pendant ce moment calme, on peut cuisiner ensemble, écouter de la musique ou lire un roman. Après cette petite pause numérique, on se sent souvent plus reposé et plus attentif le lendemain matin.",
+  "content_zh": "如今，我們在螢幕前花費了許多小時。晚上吃完飯後，很多人仍繼續滑社群媒體或查看工作訊息。\n\n然而，把手機放到另一個房間裡，就能改變家裡的氣氛。少了通知聲，心情會變得更平靜，也更容易入睡。\n\n有些家庭每週會安排一個「無螢幕之夜」。在這段安靜的時光裡，大家可以一起做飯、聽音樂或讀本小說。經過這段小小的數位休息後，隔天早上往往會覺得精神更飽滿、也更專注。",
+  "discussion_question_fr": "Combien de temps passez-vous devant votre écran chaque soir ?",
+  "discussion_question_zh": "你每天晚上會在螢幕前花多少時間？",
+  "vocabulary": [
+    {
+      "word": "écran",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/e.kʁɑ̃/",
+      "meaning_zh": "螢幕",
+      "context_sentence": "Aujourd'hui, nous passons de nombreuses heures devant un écran.",
+      "context_sentence_zh": "如今，我們在螢幕前花費了許多小時。",
+      "surface_forms": ["écran"]
+    },
+    {
+      "word": "réseaux sociaux",
+      "article": "les",
+      "gender": "m",
+      "pos": "n.m.pl.",
+      "phonetic": "/ʁe.zo sɔ.sjo/",
+      "meaning_zh": "社群媒體、社交網路",
+      "context_sentence": "Le soir, après le dîner, beaucoup de gens continuent de regarder les réseaux sociaux ou de lire des messages professionnels.",
+      "context_sentence_zh": "晚上吃完飯後，很多人仍繼續滑社群媒體或查看工作訊息。",
+      "surface_forms": ["réseaux sociaux"]
+    },
+    {
+      "word": "poser",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/po.ze/",
+      "meaning_zh": "放下、放置",
+      "context_sentence": "Pourtant, poser son téléphone dans une autre pièce peut changer l'ambiance de la maison.",
+      "context_sentence_zh": "然而，把手機放到另一個房間裡，就能改變家裡的氣氛。",
+      "surface_forms": ["poser"]
+    },
+    {
+      "word": "ambiance",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ɑ̃.bjɑ̃s/",
+      "meaning_zh": "氣氛、氛圍",
+      "context_sentence": "Pourtant, poser son téléphone dans une autre pièce peut changer l'ambiance de la maison.",
+      "context_sentence_zh": "然而，把手機放到另一個房間裡，就能改變家裡的氣氛。",
+      "surface_forms": ["ambiance"]
+    },
+    {
+      "word": "notification",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/nɔ.ti.fi.ka.sjɔ̃/",
+      "meaning_zh": "通知、訊息提醒",
+      "context_sentence": "Sans notifications, l'esprit devient plus tranquille et le sommeil arrive plus facilement.",
+      "context_sentence_zh": "少了通知聲，心情會變得更平靜，也更容易入睡。",
+      "surface_forms": ["notifications", "notification"]
+    },
+    {
+      "word": "sommeil",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/sɔ.mɛj/",
+      "meaning_zh": "睡眠、睡意",
+      "context_sentence": "Sans notifications, l'esprit devient plus tranquille et le sommeil arrive plus facilement.",
+      "context_sentence_zh": "少了通知聲，心情會變得更平靜，也更容易入睡。",
+      "surface_forms": ["sommeil"]
+    },
+    {
+      "word": "cuisiner",
+      "gender": "none",
+      "pos": "v.",
+      "phonetic": "/kɥi.zi.ne/",
+      "meaning_zh": "烹飪、下廚",
+      "context_sentence": "Pendant ce moment calme, on peut cuisiner ensemble, écouter de la musique ou lire un roman.",
+      "context_sentence_zh": "在這段安靜的時光裡，大家可以一起做飯、聽音樂或讀本小說。",
+      "surface_forms": ["cuisiner"]
+    },
+    {
+      "word": "numérique",
+      "gender": "none",
+      "pos": "adj.",
+      "phonetic": "/ny.me.ʁik/",
+      "meaning_zh": "數位的、電子化的",
+      "context_sentence": "Après cette petite pause numérique, on se sent souvent plus reposé et plus attentif le lendemain matin.",
+      "context_sentence_zh": "經過這段小小的數位休息後，隔天早上往往會覺得精神更飽滿、也更專注。",
+      "surface_forms": ["numérique"]
+    },
+    {
+      "word": "lendemain",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/lɑ̃d.mɛ̃/",
+      "meaning_zh": "隔天、第二天",
+      "context_sentence": "Après cette petite pause numérique, on se sent souvent plus reposé et plus attentif le lendemain matin.",
+      "context_sentence_zh": "經過這段小小的數位休息後，隔天早上往往會覺得精神更飽滿、也更專注。",
+      "surface_forms": ["lendemain"]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "continuer de + 原形動詞",
+      "structure": "S + continuer de + V-inf.",
+      "meaning_zh": "繼續做某事",
+      "example_from_text": "Le soir, après le dîner, beaucoup de gens continuent de regarder les réseaux sociaux ou de lire des messages professionnels.",
+      "explanation_zh": "continuer 後可接 de 或 à 再加原形動詞，表示動作持續下去；並列兩個動詞時可重複 de 以求清楚。"
+    },
+    {
+      "pattern": "sans + 名詞",
+      "structure": "sans + 名詞（不加冠詞）",
+      "meaning_zh": "沒有……、少了……",
+      "example_from_text": "Sans notifications, l'esprit devient plus tranquille et le sommeil arrive plus facilement.",
+      "explanation_zh": "介係詞 sans 後面接名詞時通常省略不定冠詞，例如 sans téléphone（沒有手機）、sans écran（無螢幕）。"
+    },
+    {
+      "pattern": "se sentir + 形容詞",
+      "structure": "S + se sentir + adj.",
+      "meaning_zh": "感到……、覺得自己……",
+      "example_from_text": "Après cette petite pause numérique, on se sent souvent plus reposé et plus attentif le lendemain matin.",
+      "explanation_zh": "反身動詞 se sentir 後面接狀態或情緒形容詞，如 reposé（得到充分休息的）、fatigué（疲倦的）。"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { CalendarPlus, Check, CloudOff, FileUp, Flame, Languages, Link2, Lock, RefreshCw, RotateCcw, ShieldCheck, Smartphone, UserCheck, Volume2 } from 'lucide-react';
+import { CalendarPlus, Check, Clock, CloudOff, Download, FileUp, Flame, Languages, Link2, Lock, RefreshCw, RotateCcw, ShieldCheck, Smartphone, UserCheck, Volume2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from '@netlify/identity';
 import {
@@ -12,10 +12,17 @@ import type {
   DeviceProfileOverride,
   ExternalWordItem,
   Language,
+  MorningQuizPack,
   RecentAnswerRecord,
   ThemeMode,
   VocabCard,
 } from '../types/vocab';
+import { downloadTextFile } from '../utils/importExport';
+import {
+  exportQuizPackJSON,
+  formatQuizPackMarkdown,
+  type QuizPackStats,
+} from '../utils/quizPack';
 import {
   TIER_LABELS,
   TOP_HARDWARE_LABELS,
@@ -47,6 +54,9 @@ interface SettingsStatsViewProps {
   recentOutcomes: Record<Language, RecentAnswerRecord[]>;
   remainingBankCounts: Record<Language | 'total', number>;
   lastDropDate: string | null;
+  morningQuizPack: MorningQuizPack | null;
+  quizPackStats: QuizPackStats;
+  onRepackQuizNow: () => void;
   deviceProfile: DeviceProfile;
   authUser: User | null;
   cloudSyncStatus: CloudSyncStatus;
@@ -87,6 +97,9 @@ export function SettingsStatsView({
   recentOutcomes,
   remainingBankCounts,
   lastDropDate,
+  morningQuizPack,
+  quizPackStats,
+  onRepackQuizNow,
   deviceProfile,
   authUser,
   cloudSyncStatus,
@@ -389,6 +402,125 @@ export function SettingsStatsView({
         </div>
       </div>
 
+      {/* Morning 08:00 AM Quiz Pack */}
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-3">
+        {(() => {
+          const isPackedToday = morningQuizPack?.packDate === todayKey;
+          const packPct =
+            quizPackStats.total > 0
+              ? Math.round((quizPackStats.completed / quizPackStats.total) * 100)
+              : 0;
+          const packedTimeLabel = morningQuizPack
+            ? new Date(morningQuizPack.packedAt).toLocaleTimeString('zh-TW', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+              })
+            : null;
+
+          return (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Clock className="w-4 h-4 text-[#007AFF] dark:text-[#64D2FF] shrink-0" />
+                  <h3 className="text-[14px] font-bold text-[#1C1C1E] dark:text-white truncate">
+                    08:00 小考自動打包
+                  </h3>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                    isPackedToday
+                      ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/22 dark:text-[#64D2FF]'
+                      : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                  }`}
+                >
+                  {isPackedToday ? `已打包 (${packedTimeLabel})` : '將於 08:00 打包'}
+                </span>
+              </div>
+
+              {morningQuizPack ? (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[12px]">
+                    <span className="font-semibold text-[#1C1C1E] dark:text-white">
+                      今日小考包進度：{quizPackStats.completed} / {quizPackStats.total} 題
+                    </span>
+                    <span className="text-zinc-500 dark:text-zinc-400">
+                      複習 {quizPackStats.reviewCount} + 新字 {quizPackStats.newCount}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-black/6 dark:bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#007AFF] dark:bg-[#0A84FF] transition-all duration-300"
+                      style={{ width: `${packPct}%` }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {visibleLangMeta.map(({ code }) => (
+                      <div
+                        key={code}
+                        className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 text-center"
+                      >
+                        <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+                          {code.toUpperCase()} 待考
+                        </div>
+                        <div className="text-[14px] font-extrabold text-[#1C1C1E] dark:text-white">
+                          {quizPackStats.byLang[code].remaining} / {quizPackStats.byLang[code].total}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[12px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                  每天早上 <strong>08:00</strong> 自動把所有到期複習單字與今日新字立即打包成小考卷，複習間隔也會對齊隔天 08:00。
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={onRepackQuizNow}
+                className="w-full min-h-[46px] rounded-2xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold text-[14px] active:opacity-90"
+              >
+                立即打包目前待考單字
+              </button>
+
+              {morningQuizPack && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadTextFile(
+                        `trilingo-0800-quiz-${morningQuizPack.packDate}.md`,
+                        formatQuizPackMarkdown(morningQuizPack, cards),
+                        'text/markdown;charset=utf-8'
+                      )
+                    }
+                    className="min-h-[42px] rounded-xl bg-black/5 dark:bg-white/8 text-[#1C1C1E] dark:text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5 text-[#007AFF]" />
+                    <span>下載小考卷 (.md)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadTextFile(
+                        `trilingo-0800-pack-${morningQuizPack.packDate}.json`,
+                        exportQuizPackJSON(morningQuizPack, cards),
+                        'application/json;charset=utf-8'
+                      )
+                    }
+                    className="min-h-[42px] rounded-xl bg-black/5 dark:bg-white/8 text-[#1C1C1E] dark:text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5 text-[#34C759]" />
+                    <span>下載考包 (.json)</span>
+                  </button>
+                </div>
+              )}
+            </>
+          );
+        })()}
+      </div>
+
       {/* External Word Bank Random Dispatch */}
       <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] p-3.5 border border-black/5 dark:border-white/10 space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -576,6 +708,27 @@ export function SettingsStatsView({
             className="w-5 h-5 accent-[#007AFF]"
           />
         </label>
+
+        {enabledLanguages.includes('fr') && (
+          <label className="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
+            <div>
+              <div className="text-[13.5px] font-semibold text-[#1C1C1E] dark:text-white">
+                法文每日新字改由「議題文章」自動匯入
+              </div>
+              <div className="text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                開啟後，每日 08:00 與抽字會優先從最新法文議題文章摘取單字，也可隨時在文章頁自由挑選或一鍵全部加入
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={settings.frenchDailyFromArticle}
+              onChange={(e) =>
+                onUpdateSettings({ frenchDailyFromArticle: e.target.checked })
+              }
+              className="w-5 h-5 accent-[#FF2D55]"
+            />
+          </label>
+        )}
 
         <div>
           <div className="text-[12px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5">

@@ -27,9 +27,14 @@ final class VocabStore: ObservableObject {
     init() {
         let pool = storage.loadExternalPool()
         self.externalPool = pool
-        let loaded = storage.loadAndAutoDropIfNeeded()
+        let loaded = storage.loadAndPackMorningQuizIfNeeded()
         self.state = loaded.state
-        if let counts = loaded.droppedCounts {
+        if let pack = loaded.newlyPacked {
+            showToast(
+                "⏰ 08:00 小考包已打包：共 \(pack.cardIds.count) 題（複習 \(pack.reviewCardIds.count) + 新字 \(pack.newCardIds.count)）"
+            )
+            WidgetCenter.shared.reloadAllTimelines()
+        } else if let counts = loaded.droppedCounts {
             showToast(
                 "今日隨機新單字已送達：FR +\(counts[.fr] ?? 0) · JA +\(counts[.ja] ?? 0) · EN +\(counts[.en] ?? 0)"
             )
@@ -118,11 +123,17 @@ final class VocabStore: ObservableObject {
 
     func refreshOnForeground() {
         externalPool = storage.loadExternalPool()
-        let result = storage.loadAndAutoDropIfNeeded()
+        let result = storage.loadAndPackMorningQuizIfNeeded()
         state = result.state
         let needsUpgrade = state.settings.wordBankUrl == AppConfig.defaultWordBankURL &&
             (externalPool.count < 900 || externalPool.first?.topic == nil)
-        if let counts = result.droppedCounts {
+        if let pack = result.newlyPacked {
+            showToast(
+                "⏰ 08:00 小考包已打包：共 \(pack.cardIds.count) 題（複習 \(pack.reviewCardIds.count) + 新字 \(pack.newCardIds.count)）"
+            )
+            WidgetCenter.shared.reloadAllTimelines()
+            Task { await syncNotifications() }
+        } else if let counts = result.droppedCounts {
             showToast(
                 "今日隨機新單字已送達：FR +\(counts[.fr] ?? 0) · JA +\(counts[.ja] ?? 0) · EN +\(counts[.en] ?? 0)"
             )
@@ -131,6 +142,33 @@ final class VocabStore: ObservableObject {
         } else if externalPool.isEmpty || needsUpgrade {
             Task { await syncExternalWordBank(silent: true) }
         }
+    }
+
+    func repackMorningQuizNow() {
+        let result = storage.loadAndPackMorningQuizIfNeeded(date: Date(), force: true)
+        state = result.state
+        if let pack = result.newlyPacked {
+            showToast(
+                "⏰ 08:00 小考包已更新：共 \(pack.cardIds.count) 題（複習 \(pack.reviewCardIds.count) + 新字 \(pack.newCardIds.count)）"
+            )
+            WidgetCenter.shared.reloadAllTimelines()
+            Task { await syncNotifications() }
+        }
+    }
+
+    var quizPackMarkdown: String? {
+        guard let pack = state.morningQuizPack else { return nil }
+        return storage.formatQuizPackMarkdown(pack: pack, cards: state.cards)
+    }
+
+    func quizPackRemainingCount(for language: Language? = nil) -> Int {
+        guard let pack = state.morningQuizPack else { return 0 }
+        let completed = Set(pack.completedIds)
+        let cardMap = Dictionary(uniqueKeysWithValues: state.cards.map { ($0.id, $0) })
+        return pack.cardIds.filter { id in
+            guard !completed.contains(id), let card = cardMap[id] else { return false }
+            return language == nil || card.language == language
+        }.count
     }
 
     func syncExternalWordBank(customURL: String? = nil, silent: Bool = false) async {
@@ -236,6 +274,15 @@ final class VocabStore: ObservableObject {
             )
         )
 
+        if var pack = state.morningQuizPack, pack.cardIds.contains(card.id) {
+            if rating == .again {
+                pack.completedIds.removeAll { $0 == card.id }
+            } else if !pack.completedIds.contains(card.id) {
+                pack.completedIds.append(card.id)
+            }
+            state.morningQuizPack = pack
+        }
+
         if isPracticeMode {
             practiceIndex += 1
         }
@@ -274,6 +321,16 @@ final class VocabStore: ObservableObject {
                 at: nowMs
             )
         )
+        if var pack = state.morningQuizPack, pack.cardIds.contains(cardId) {
+            if isCorrect {
+                if !pack.completedIds.contains(cardId) {
+                    pack.completedIds.append(cardId)
+                }
+            } else {
+                pack.completedIds.removeAll { $0 == cardId }
+            }
+            state.morningQuizPack = pack
+        }
         persistAndReloadWidget()
         return outcome
     }

@@ -1,3 +1,4 @@
+import type { FrenchArticleReviewProgress } from './frenchArticle';
 import type { NewsReviewProgress } from './news';
 
 export type Language = 'en' | 'ja' | 'fr';
@@ -94,11 +95,21 @@ export interface AppSettings {
   wordBankName: string;
   deviceProfileOverride: DeviceProfileOverride;
   enabledLanguages: Language[];
+  frenchDailyFromArticle: boolean;
 }
 
 export interface DailyDropState {
   lastDropDate: string | null;
   deliveredIds: string[];
+}
+
+export interface MorningQuizPack {
+  packDate: string;
+  packedAt: number;
+  cardIds: string[];
+  newCardIds: string[];
+  reviewCardIds: string[];
+  completedIds: string[];
 }
 
 export interface DailyLanguageLog {
@@ -116,10 +127,12 @@ export interface PersistedState {
   settings: AppSettings;
   dailyLogs: DailyLog;
   dailyDrop: DailyDropState;
+  morningQuizPack: MorningQuizPack | null;
   wordBankPool: ExternalWordItem[];
   wordBankSyncedAt: number | null;
   recentOutcomes: Record<Language, RecentAnswerRecord[]>;
   newsReviews: Record<string, NewsReviewProgress>;
+  frenchArticleReviews: Record<string, FrenchArticleReviewProgress>;
 }
 
 export type LockScreenTab = 'audio' | 'widget' | 'wallpaper';

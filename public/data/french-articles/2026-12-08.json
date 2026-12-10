@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-08",
+  "topic": "飲食與環保",
+  "topic_fr": "Alimentation durable",
+  "cefr_level": "A1–A2",
+  "title_fr": "Manger local et de saison",
+  "title_zh": "吃在地與當季食材",
+  "word_count": 95,
+  "content_fr": "Le samedi matin, beaucoup de Français aiment aller au marché en plein air. On y trouve des légumes frais, des fruits mûrs et du pain chaud.\n\nAcheter des produits locaux et de saison est un geste simple pour l'environnement. Comme les aliments viennent d'une ferme voisine, ils ne voyagent pas pendant des jours en avion ou en camion.\n\nEn plus, les tomates d'été ou les pommes d'automne ont souvent meilleur goût et coûtent parfois moins cher. Discuter avec le vendeur permet aussi de découvrir une nouvelle recette et de soutenir les producteurs de sa région.",
+  "content_zh": "星期六早上，許多法國人喜歡去露天市集逛逛。在那裡可以買到新鮮蔬菜、成熟的水果和剛出爐的熱麵包。\n\n購買在地與當季的農產品，是對環境很友善的一個簡單行動。因為食物來自附近的農場，不需要搭飛機或卡車長途運送好幾天。\n\n此外，夏天的番茄或秋天的蘋果往往味道更好，有時價格也更實惠。和攤販聊聊天，還能認識新的食譜，並支持自己所在地區的生產者。",
+  "discussion_question_fr": "Allez-vous parfois au marché le week-end pour acheter des fruits et des légumes ?",
+  "discussion_question_zh": "你週末有時會去市場買水果和蔬菜嗎？",
+  "vocabulary": [
+    {
+      "word": "marché",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/maʁ.ʃe/",
+      "meaning_zh": "市集、傳統市場",
+      "context_sentence": "Le samedi matin, beaucoup de Français aiment aller au marché en plein air.",
+      "context_sentence_zh": "星期六早上，許多法國人喜歡去露天市集逛逛。",
+      "surface_forms": ["marché"]
+    },
+    {
+      "word": "légume",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/le.ɡym/",
+      "meaning_zh": "蔬菜",
+      "context_sentence": "On y trouve des légumes frais, des fruits mûrs et du pain chaud.",
+      "context_sentence_zh": "在那裡可以買到新鮮蔬菜、成熟的水果和剛出爐的熱麵包。",
+      "surface_forms": ["légumes", "légume"]
+    },
+    {
+      "word": "produit",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/pʁɔ.dɥi/",
+      "meaning_zh": "產品、農產品",
+      "context_sentence": "Acheter des produits locaux et de saison est un geste simple pour l'environnement.",
+      "context_sentence_zh": "購買在地與當季的農產品，是對環境很友善的一個簡單行動。",
+      "surface_forms": ["produits", "produit"]
+    },
+    {
+      "word": "environnement",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɑ̃.vi.ʁɔn.mɑ̃/",
+      "meaning_zh": "環境、自然環境",
+      "context_sentence": "Acheter des produits locaux et de saison est un geste simple pour l'environnement.",
+      "context_sentence_zh": "購買在地與當季的農產品，是對環境很友善的一個簡單行動。",
+      "surface_forms": ["environnement"]
+    },
+    {
+      "word": "ferme",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/fɛʁm/",
+      "meaning_zh": "農場、農莊",
+      "context_sentence": "Comme les aliments viennent d'une ferme voisine, ils ne voyagent pas pendant des jours en avion ou en camion.",
+      "context_sentence_zh": "因為食物來自附近的農場，不需要搭飛機或卡車長途運送好幾天。",
+      "surface_forms": ["ferme"]
+    },
+    {
+      "word": "goût",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɡu/",
+      "meaning_zh": "味道、風味",
+      "context_sentence": "En plus, les tomates d'été ou les pommes d'automne ont souvent meilleur goût et coûtent parfois moins cher.",
+      "context_sentence_zh": "此外，夏天的番茄或秋天的蘋果往往味道更好，有時價格也更實惠。",
+      "surface_forms": ["goût"]
+    },
+    {
+      "word": "coûter",
+      "gender": "none",
+      "pos": "v.intr.",
+      "phonetic": "/ku.te/",
+      "meaning_zh": "花費（多少錢）",
+      "context_sentence": "En plus, les tomates d'été ou les pommes d'automne ont souvent meilleur goût et coûtent parfois moins cher.",
+      "context_sentence_zh": "此外，夏天的番茄或秋天的蘋果往往味道更好，有時價格也更實惠。",
+      "surface_forms": ["coûtent", "coûter"]
+    },
+    {
+      "word": "recette",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʁə.sɛt/",
+      "meaning_zh": "食譜",
+      "context_sentence": "Discuter avec le vendeur permet aussi de découvrir une nouvelle recette et de soutenir les producteurs de sa région.",
+      "context_sentence_zh": "和攤販聊聊天，還能認識新的食譜，並支持自己所在地區的生產者。",
+      "surface_forms": ["recette"]
+    },
+    {
+      "word": "soutenir",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/sut.niʁ/",
+      "meaning_zh": "支持、聲援",
+      "context_sentence": "Discuter avec le vendeur permet aussi de découvrir une nouvelle recette et de soutenir les producteurs de sa région.",
+      "context_sentence_zh": "和攤販聊聊天，還能認識新的食譜，並支持自己所在地區的生產者。",
+      "surface_forms": ["soutenir"]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "代名詞 y（在那裡）",
+      "structure": "S + y + V (On y trouve...)",
+      "meaning_zh": "在那個地方（指前面提過的地點）",
+      "example_from_text": "On y trouve des légumes frais, des fruits mûrs et du pain chaud.",
+      "explanation_zh": "為了避免重複剛提到的地點（這裡指 au marché），法文常把「在那裡」放在動詞前面，用 y 代替。"
+    },
+    {
+      "pattern": "Comme + 原因子句",
+      "structure": "Comme + 原因句, 結果句",
+      "meaning_zh": "因為……（多置於句首）",
+      "example_from_text": "Comme les aliments viennent d'une ferme voisine, ils ne voyagent pas pendant des jours en avion ou en camion.",
+      "explanation_zh": "用來引出原因時，comme 幾乎都放在句子開頭，比因為 parce que 更自然地用來鋪陳背景原因。"
+    },
+    {
+      "pattern": "Le + 星期幾（每週固定時間）",
+      "structure": "Le + lundi / samedi (+ matin / soir)",
+      "meaning_zh": "每逢星期幾（習慣性動作）",
+      "example_from_text": "Le samedi matin, beaucoup de Français aiment aller au marché en plein air.",
+      "explanation_zh": "星期幾前面加上定冠詞 le，就表示「每個星期幾」；不加 le 則通常指「這個／剛過去的星期幾」。"
+    }
+  ]
+}

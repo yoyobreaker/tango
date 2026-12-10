@@ -5,6 +5,19 @@ export const STRICT_LADDER_DAYS = [1, 3, 7] as const;
 export const MASTERED_RETURN_FIRST_DAYS = 14;
 export const MASTERED_RETURN_CYCLE_DAYS = 21;
 
+export function getMorningEightAMMs(daysOffset: number, now = Date.now()): number {
+  const base = new Date(now);
+  return new Date(
+    base.getFullYear(),
+    base.getMonth(),
+    base.getDate() + daysOffset,
+    8,
+    0,
+    0,
+    0
+  ).getTime();
+}
+
 function getCurrentRung(srs: SRSData): number {
   if (srs.repetitions <= 0) return 0;
   if (srs.intervalDays <= 1) return 1;
@@ -91,7 +104,7 @@ export function computeNextSRS(
         repetitions,
         intervalDays,
         easeFactor,
-        dueAt: now + intervalDays * DAY_MS,
+        dueAt: getMorningEightAMMs(intervalDays, now),
         lastReviewedAt: now,
         lapses,
       };
@@ -117,7 +130,7 @@ export function computeNextSRS(
         repetitions,
         intervalDays,
         easeFactor,
-        dueAt: now + intervalDays * DAY_MS,
+        dueAt: getMorningEightAMMs(intervalDays, now),
         lastReviewedAt: now,
         lapses,
       };
@@ -141,7 +154,7 @@ export function computeNextSRS(
         repetitions,
         intervalDays,
         easeFactor,
-        dueAt: now + intervalDays * DAY_MS,
+        dueAt: getMorningEightAMMs(intervalDays, now),
         lastReviewedAt: now,
         lapses,
       };

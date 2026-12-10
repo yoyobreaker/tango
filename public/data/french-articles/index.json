@@ -1,0 +1,38 @@
+{
+  "updatedAt": "2026-12-10T08:00:00+08:00",
+  "articles": [
+    {
+      "date": "2026-12-10",
+      "topic": "城市綠能交通",
+      "topic_fr": "Mobilité douce",
+      "title_fr": "Aller au travail à vélo",
+      "title_zh": "騎單車去上班",
+      "cefr_level": "A1–A2",
+      "word_count": 115,
+      "vocab_count": 9,
+      "file": "2026-12-10.json"
+    },
+    {
+      "date": "2026-12-09",
+      "topic": "數位生活平衡",
+      "topic_fr": "Vie numérique",
+      "title_fr": "Une soirée sans téléphone",
+      "title_zh": "沒有手機的一個夜晚",
+      "cefr_level": "A1–A2",
+      "word_count": 97,
+      "vocab_count": 9,
+      "file": "2026-12-09.json"
+    },
+    {
+      "date": "2026-12-08",
+      "topic": "飲食與環保",
+      "topic_fr": "Alimentation durable",
+      "title_fr": "Manger local et de saison",
+      "title_zh": "吃在地與當季食材",
+      "cefr_level": "A1–A2",
+      "word_count": 95,
+      "vocab_count": 9,
+      "file": "2026-12-08.json"
+    }
+  ]
+}

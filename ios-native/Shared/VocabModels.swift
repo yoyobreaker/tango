@@ -429,6 +429,31 @@ public struct DailyDropState: Codable, Equatable, Sendable {
     }
 }
 
+public struct MorningQuizPack: Codable, Equatable, Sendable {
+    public var packDate: String
+    public var packedAt: Double
+    public var cardIds: [String]
+    public var newCardIds: [String]
+    public var reviewCardIds: [String]
+    public var completedIds: [String]
+
+    public init(
+        packDate: String,
+        packedAt: Double,
+        cardIds: [String],
+        newCardIds: [String],
+        reviewCardIds: [String],
+        completedIds: [String] = []
+    ) {
+        self.packDate = packDate
+        self.packedAt = packedAt
+        self.cardIds = cardIds
+        self.newCardIds = newCardIds
+        self.reviewCardIds = reviewCardIds
+        self.completedIds = completedIds
+    }
+}
+
 public enum AdaptiveMode: String, Codable, Sendable {
     case consolidate
     case balanced
@@ -455,6 +480,7 @@ public struct PersistedState: Codable, Equatable, Sendable {
     public var settings: AppSettings
     public var dailyLogs: [String: DailyLanguageLog]
     public var dailyDrop: DailyDropState
+    public var morningQuizPack: MorningQuizPack?
     public var recentOutcomes: [String: [RecentAnswerRecord]]
 
     public init(
@@ -463,6 +489,7 @@ public struct PersistedState: Codable, Equatable, Sendable {
         settings: AppSettings = AppSettings(),
         dailyLogs: [String: DailyLanguageLog] = [:],
         dailyDrop: DailyDropState = DailyDropState(),
+        morningQuizPack: MorningQuizPack? = nil,
         recentOutcomes: [String: [RecentAnswerRecord]] = [:]
     ) {
         self.version = version
@@ -470,11 +497,12 @@ public struct PersistedState: Codable, Equatable, Sendable {
         self.settings = settings
         self.dailyLogs = dailyLogs
         self.dailyDrop = dailyDrop
+        self.morningQuizPack = morningQuizPack
         self.recentOutcomes = recentOutcomes
     }
 
     private enum CodingKeys: String, CodingKey {
-        case version, cards, settings, dailyLogs, dailyDrop, recentOutcomes
+        case version, cards, settings, dailyLogs, dailyDrop, morningQuizPack, recentOutcomes
     }
 
     public init(from decoder: Decoder) throws {
@@ -484,6 +512,7 @@ public struct PersistedState: Codable, Equatable, Sendable {
         self.settings = try c.decodeIfPresent(AppSettings.self, forKey: .settings) ?? AppSettings()
         self.dailyLogs = try c.decodeIfPresent([String: DailyLanguageLog].self, forKey: .dailyLogs) ?? [:]
         self.dailyDrop = try c.decodeIfPresent(DailyDropState.self, forKey: .dailyDrop) ?? DailyDropState()
+        self.morningQuizPack = try c.decodeIfPresent(MorningQuizPack.self, forKey: .morningQuizPack)
         self.recentOutcomes = try c.decodeIfPresent([String: [RecentAnswerRecord]].self, forKey: .recentOutcomes) ?? [:]
     }
 }
@@ -492,6 +521,22 @@ public enum SRSEngine {
     public static let dayMs: Double = 24 * 60 * 60 * 1000
     public static let masteredReturnFirstDays = 14
     public static let masteredReturnCycleDays = 21
+
+    public static func morningEightAMMs(
+        daysOffset: Int,
+        nowMs: Double = Date().timeIntervalSince1970 * 1000,
+        calendar: Calendar = .current
+    ) -> Double {
+        let baseDate = Date(timeIntervalSince1970: nowMs / 1000)
+        let startOfBase = calendar.startOfDay(for: baseDate)
+        let targetDay = calendar.date(byAdding: .day, value: daysOffset, to: startOfBase) ?? startOfBase
+        var comps = calendar.dateComponents([.year, .month, .day], from: targetDay)
+        comps.hour = 8
+        comps.minute = 0
+        comps.second = 0
+        let eightAM = calendar.date(from: comps) ?? targetDay
+        return eightAM.timeIntervalSince1970 * 1000
+    }
 
     public struct QuizGradeResult: Sendable {
         public let nextSrs: SRSData
@@ -574,7 +619,7 @@ public enum SRSEngine {
                 repetitions: repetitions,
                 intervalDays: intervalDays,
                 easeFactor: easeFactor,
-                dueAt: nowMs + Double(intervalDays) * dayMs,
+                dueAt: morningEightAMMs(daysOffset: intervalDays, nowMs: nowMs),
                 lastReviewedAt: nowMs,
                 lapses: lapses
             )
@@ -600,7 +645,7 @@ public enum SRSEngine {
                 repetitions: repetitions,
                 intervalDays: intervalDays,
                 easeFactor: easeFactor,
-                dueAt: nowMs + Double(intervalDays) * dayMs,
+                dueAt: morningEightAMMs(daysOffset: intervalDays, nowMs: nowMs),
                 lastReviewedAt: nowMs,
                 lapses: lapses
             )
@@ -624,7 +669,7 @@ public enum SRSEngine {
                 repetitions: repetitions,
                 intervalDays: intervalDays,
                 easeFactor: easeFactor,
-                dueAt: nowMs + Double(intervalDays) * dayMs,
+                dueAt: morningEightAMMs(daysOffset: intervalDays, nowMs: nowMs),
                 lastReviewedAt: nowMs,
                 lapses: lapses
             )

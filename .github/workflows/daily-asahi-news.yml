@@ -75,8 +75,17 @@ jobs:
           fi
           TODAY=$(TZ=Asia/Taipei date +%F)
           git commit -m "chore(news): add daily TV Asahi Japanese news (${TODAY})"
-          git pull --rebase origin main
-          git push origin main
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin main; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Failed to push after 3 rebase attempts."
+              exit 1
+            fi
+            echo "Push conflict detected; retrying in 3s (attempt ${attempt}/3)..."
+            sleep 3
+          done
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Notify Discord channel with today's news

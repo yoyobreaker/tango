@@ -61,6 +61,8 @@ final class NotificationManager: ObservableObject {
 
             guard let fireDate = calendar.date(from: comps), fireDate > now else { continue }
 
+            let fireMs = fireDate.timeIntervalSince1970 * 1000
+            let dueReviewCount = state.cards.filter { $0.srs.dueAt <= fireMs }.count
             let batch = DailyDropEngine.previewUpcomingDailyBatch(
                 cards: state.cards,
                 deliveredIds: state.dailyDrop.deliveredIds,
@@ -68,13 +70,14 @@ final class NotificationManager: ObservableObject {
                 countPerLang: state.settings.dailyNewPerLang,
                 dayOffset: dayOffset
             )
-            guard !batch.isEmpty else { continue }
+            let totalCount = dueReviewCount + batch.count
+            guard totalCount > 0 else { continue }
 
             let frSample = batch.first(where: { $0.language == .fr })
             let jaSample = batch.first(where: { $0.language == .ja })
             let enSample = batch.first(where: { $0.language == .en })
 
-            var lines: [String] = []
+            var lines: [String] = ["複習 \(dueReviewCount) 題 + 今日新字 \(batch.count) 題"]
             if let fr = frSample {
                 let art = fr.article.map { $0.hasSuffix("'") ? $0 : "\($0) " } ?? ""
                 lines.append("🇫🇷 \(art)\(fr.word)：\(fr.meaningZh)")
@@ -87,7 +90,7 @@ final class NotificationManager: ObservableObject {
             }
 
             let content = UNMutableNotificationContent()
-            content.title = "今日三語新單字已送達（+\(batch.count) 字）"
+            content.title = "⏰ 08:00 小考包已打包完成（共 \(totalCount) 題）"
             content.body = lines.joined(separator: "\n")
             content.sound = .default
 

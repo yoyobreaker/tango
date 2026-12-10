@@ -1,4 +1,5 @@
 import {
+  BookMarked,
   CheckCircle2,
   ClipboardCheck,
   Layers,
@@ -9,8 +10,17 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { ExternalWordItem, Language, RecentAnswerRecord, SRSData, VocabCard } from '../types/vocab';
+import type {
+  ExternalWordItem,
+  Language,
+  MorningQuizPack,
+  RecentAnswerRecord,
+  SRSData,
+  VocabCard,
+} from '../types/vocab';
 import { computeAdaptiveProfile } from '../utils/dailyDrop';
+import type { QuizPackStats } from '../utils/quizPack';
+import { getLocalDateKey } from '../utils/storage';
 import {
   buildQuizQuestions,
   getStageBreakdown,
@@ -40,11 +50,15 @@ interface QuizViewProps {
   speakingTarget: 'word' | 'example' | null;
   remainingForActiveLang: number;
   dailyNewPerLang: number;
+  morningQuizPack: MorningQuizPack | null;
+  quizPackStats: QuizPackStats;
+  onRepackQuizNow: () => void;
   onSpeakWord: (card: VocabCard) => void;
   onSubmitAnswer: (cardId: string, isCorrect: boolean, wasDue: boolean) => QuizAnswerOutcome;
   onClaimLanguageWords: () => void;
   onOpenFlashcards: () => void;
   onOpenJaNews?: () => void;
+  onOpenFrArticles?: () => void;
 }
 
 interface QuizResultItem {
@@ -135,11 +149,15 @@ export function QuizView({
   speakingTarget,
   remainingForActiveLang,
   dailyNewPerLang,
+  morningQuizPack,
+  quizPackStats,
+  onRepackQuizNow,
   onSpeakWord,
   onSubmitAnswer,
   onClaimLanguageWords,
   onOpenFlashcards,
   onOpenJaNews,
+  onOpenFrArticles,
 }: QuizViewProps) {
   const [mode, setMode] = useState<QuizMode>('word-to-zh');
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
@@ -611,6 +629,29 @@ export function QuizView({
             </span>
           </div>
 
+          {/* 08:00 AM Quiz Pack Status Strip */}
+          {(() => {
+            const todayKey = getLocalDateKey();
+            const isPackedToday = morningQuizPack?.packDate === todayKey;
+            const langPack = quizPackStats.byLang[activeLanguage];
+            return (
+              <div className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 bg-[#007AFF]/8 dark:bg-[#0A84FF]/14">
+                <span className="text-[11.5px] font-semibold text-[#007AFF] dark:text-[#64D2FF] truncate">
+                  {isPackedToday
+                    ? `⏰ 08:00 考包：本語剩 ${langPack.remaining}/${langPack.total} · 全部剩 ${quizPackStats.remaining} 題`
+                    : `將於 08:00 自動打包（目前預排 ${breakdown.dueTotal} 題）`}
+                </span>
+                <button
+                  type="button"
+                  onClick={onRepackQuizNow}
+                  className="shrink-0 px-2 py-0.5 rounded-lg bg-white dark:bg-[#2C2C2E] text-[#007AFF] dark:text-[#64D2FF] text-[11px] font-bold shadow-2xs"
+                >
+                  {isPackedToday ? '重整考包' : '立即打包'}
+                </button>
+              </div>
+            );
+          })()}
+
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <ClipboardCheck className="w-4 h-4 text-[#007AFF] dark:text-[#64D2FF]" />
@@ -737,7 +778,10 @@ export function QuizView({
 
         <div
           className={`grid gap-2 ${
-            activeLanguage === 'ja' && onOpenJaNews ? 'grid-cols-2' : 'grid-cols-1'
+            (activeLanguage === 'ja' && onOpenJaNews) ||
+            (activeLanguage === 'fr' && onOpenFrArticles)
+              ? 'grid-cols-2'
+              : 'grid-cols-1'
           }`}
         >
           <button
@@ -756,6 +800,16 @@ export function QuizView({
             >
               <Newspaper className="w-3.5 h-3.5 text-[#FF9500]" />
               <span>每日朝日新聞</span>
+            </button>
+          )}
+          {activeLanguage === 'fr' && onOpenFrArticles && (
+            <button
+              type="button"
+              onClick={onOpenFrArticles}
+              className="min-h-[40px] rounded-xl bg-black/5 dark:bg-white/8 text-zinc-700 dark:text-zinc-200 font-semibold text-[13px] flex items-center justify-center gap-1.5 active:opacity-80"
+            >
+              <BookMarked className="w-3.5 h-3.5 text-[#FF2D55]" />
+              <span>每日法文議題</span>
             </button>
           )}
         </div>

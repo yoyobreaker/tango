@@ -52,6 +52,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   wordBankName: 'GitHub 外部高頻單字庫',
   deviceProfileOverride: 'auto',
   enabledLanguages: [...CANONICAL_LANGUAGES],
+  frenchDailyFromArticle: true,
 };
 
 export function getLocalDateKey(date = new Date()): string {
@@ -71,10 +72,12 @@ export function getInitialState(): PersistedState {
       lastDropDate: null,
       deliveredIds: [],
     },
+    morningQuizPack: null,
     wordBankPool: [],
     wordBankSyncedAt: null,
     recentOutcomes: { en: [], ja: [], fr: [] },
     newsReviews: {},
+    frenchArticleReviews: {},
   };
 }
 
@@ -157,6 +160,10 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
       ...state.settings,
       activeLanguage: safeActiveLanguage,
       enabledLanguages: safeEnabled,
+      frenchDailyFromArticle:
+        typeof state.settings.frenchDailyFromArticle === 'boolean'
+          ? state.settings.frenchDailyFromArticle
+          : DEFAULT_SETTINGS.frenchDailyFromArticle,
       wordBankUrl: state.settings.wordBankUrl?.trim() || DEFAULT_REMOTE_WORD_BANK_URL,
       wordBankName: state.settings.wordBankName?.trim() || DEFAULT_SETTINGS.wordBankName,
       deviceProfileOverride:
@@ -172,6 +179,7 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
       ...state.dailyDrop,
       deliveredIds: nextDeliveredIds,
     },
+    morningQuizPack: state.morningQuizPack ?? null,
     wordBankPool: Array.isArray(state.wordBankPool) ? state.wordBankPool : [],
     wordBankSyncedAt: typeof state.wordBankSyncedAt === 'number' ? state.wordBankSyncedAt : null,
     recentOutcomes: {
@@ -181,6 +189,10 @@ function migrateToCurrentVersion(state: PersistedState, fromVersion: number): Pe
     },
     newsReviews:
       state.newsReviews && typeof state.newsReviews === 'object' ? state.newsReviews : {},
+    frenchArticleReviews:
+      state.frenchArticleReviews && typeof state.frenchArticleReviews === 'object'
+        ? state.frenchArticleReviews
+        : {},
   };
 }
 
@@ -212,6 +224,10 @@ export function loadPersistedState(): PersistedState {
         ...rawSettings,
         activeLanguage: safeActiveLanguage,
         enabledLanguages: safeEnabled,
+        frenchDailyFromArticle:
+          typeof rawSettings.frenchDailyFromArticle === 'boolean'
+            ? rawSettings.frenchDailyFromArticle
+            : DEFAULT_SETTINGS.frenchDailyFromArticle,
         preferredVoices: {
           ...DEFAULT_SETTINGS.preferredVoices,
           ...(parsed.settings?.preferredVoices ?? {}),
@@ -224,6 +240,7 @@ export function loadPersistedState(): PersistedState {
           ? parsed.dailyDrop.deliveredIds
           : [],
       },
+      morningQuizPack: parsed.morningQuizPack ?? null,
       wordBankPool: Array.isArray(parsed.wordBankPool) ? parsed.wordBankPool : [],
       wordBankSyncedAt: typeof parsed.wordBankSyncedAt === 'number' ? parsed.wordBankSyncedAt : null,
       recentOutcomes: {
@@ -234,6 +251,10 @@ export function loadPersistedState(): PersistedState {
       newsReviews:
         parsed.newsReviews && typeof parsed.newsReviews === 'object'
           ? parsed.newsReviews
+          : {},
+      frenchArticleReviews:
+        parsed.frenchArticleReviews && typeof parsed.frenchArticleReviews === 'object'
+          ? parsed.frenchArticleReviews
           : {},
     };
     return parsedVersion < CURRENT_STATE_VERSION

@@ -219,41 +219,137 @@ public final class SharedStorage: @unchecked Sendable {
         }
     }
 
-    /// Loads persisted state and automatically delivers today's new words if autoDailyDrop is enabled
-    /// and today's date hasn't been dropped yet. Safe to invoke from BOTH the App and WidgetKit.
+    /// Loads persisted state and, at or after 08:00 AM local time (or when forced),
+    /// immediately delivers today's daily words and packs all due quiz words into MorningQuizPack.
+    public func loadAndPackMorningQuizIfNeeded(
+        date: Date = Date(),
+        force: Bool = false,
+        calendar: Calendar = .current
+    ) -> (state: PersistedState, newlyPacked: MorningQuizPack?, droppedCounts: [Language: Int]?) {
+        var state = loadState()
+        let todayKey = DailyDropEngine.getLocalDateKey(date: date, calendar: calendar)
+        let hour = calendar.component(.hour, from: date)
+
+        guard force || (hour >= 8 && state.morningQuizPack?.packDate != todayKey) else {
+            return (state, nil, nil)
+        }
+
+        let nowMs = date.timeIntervalSince1970 * 1000
+        var newlyDroppedIds: [String] = []
+        var droppedCounts: [Language: Int]? = nil
+
+        if state.settings.autoDailyDrop && state.dailyDrop.lastDropDate != todayKey {
+            let pool = loadExternalPool()
+            if !pool.isEmpty {
+                let result = DailyDropEngine.pullDailyWords(
+                    cards: state.cards,
+                    deliveredIds: state.dailyDrop.deliveredIds,
+                    bank: pool,
+                    countPerLang: state.settings.dailyNewPerLang,
+                    nowMs: nowMs,
+                    recentOutcomes: state.recentOutcomes
+                )
+                if !result.addedCards.isEmpty {
+                    state.cards.append(contentsOf: result.addedCards)
+                    state.dailyDrop.deliveredIds.append(contentsOf: result.addedIds)
+                    newlyDroppedIds = result.addedIds
+                    droppedCounts = result.countsByLang
+                }
+                state.dailyDrop.lastDropDate = todayKey
+            }
+        } else if state.morningQuizPack?.packDate == todayKey {
+            newlyDroppedIds = state.morningQuizPack?.newCardIds ?? []
+        }
+
+        let eightAMMs = SRSEngine.morningEightAMMs(daysOffset: 0, nowMs: nowMs, calendar: calendar)
+        let newSet = Set(newlyDroppedIds)
+        let dueCards = state.cards
+            .filter { $0.srs.dueAt <= eightAMMs || newSet.contains($0.id) }
+            .sorted { a, b in
+                let aNew = newSet.contains(a.id) ? 0 : 1
+                let bNew = newSet.contains(b.id) ? 0 : 1
+                if aNew != bNew { return aNew < bNew }
+                return a.srs.dueAt < b.srs.dueAt
+            }
+
+        var seen = Set<String>()
+        var cardIds: [String] = []
+        var finalNewIds: [String] = []
+        var reviewCardIds: [String] = []
+
+        for card in dueCards where !seen.contains(card.id) {
+            seen.insert(card.id)
+            cardIds.append(card.id)
+            if newSet.contains(card.id) {
+                finalNewIds.append(card.id)
+            } else {
+                reviewCardIds.append(card.id)
+            }
+        }
+
+        let pack = MorningQuizPack(
+            packDate: todayKey,
+            packedAt: nowMs,
+            cardIds: cardIds,
+            newCardIds: finalNewIds,
+            reviewCardIds: reviewCardIds,
+            completedIds: []
+        )
+        state.morningQuizPack = pack
+        saveState(state)
+
+        return (state, pack, droppedCounts)
+    }
+
+    /// Loads persisted state and automatically triggers 08:00 AM daily drop + quiz packing when due.
     public func loadAndAutoDropIfNeeded(
         date: Date = Date()
     ) -> (state: PersistedState, droppedCounts: [Language: Int]?) {
-        var state = loadState()
-        let todayKey = DailyDropEngine.getLocalDateKey(date: date)
+        let res = loadAndPackMorningQuizIfNeeded(date: date, force: false)
+        return (res.state, res.droppedCounts)
+    }
 
-        guard state.settings.autoDailyDrop, state.dailyDrop.lastDropDate != todayKey else {
-            return (state, nil)
+    public func formatQuizPackMarkdown(pack: MorningQuizPack, cards: [VocabCard]) -> String {
+        let cardMap = Dictionary(uniqueKeysWithValues: cards.map { ($0.id, $0) })
+        let packed = pack.cardIds.compactMap { cardMap[$0] }
+        let newSet = Set(pack.newCardIds)
+
+        var lines: [String] = [
+            "# 每日 08:00 三語小考卷 (\(pack.packDate))",
+            "",
+            "- 打包題數：共 \(packed.count) 題（複習 \(pack.reviewCardIds.count) 題 + 新字 \(pack.newCardIds.count) 題）",
+            "",
+            "## 一、測驗題目",
+            ""
+        ]
+
+        for lang in [Language.fr, .ja, .en] {
+            let group = packed.filter { $0.language == lang }
+            if group.isEmpty { continue }
+            lines.append("### \(lang.displayName)")
+            for (idx, card) in group.enumerated() {
+                let tag = newSet.contains(card.id) ? "[新字]" : "[複習]"
+                lines.append("\(idx + 1). \(tag) **\(card.primaryDisplayLine)** — ____________")
+            }
+            lines.append("")
         }
 
-        let pool = loadExternalPool()
-        guard !pool.isEmpty else {
-            return (state, nil)
+        lines.append("## 二、解答與例句")
+        lines.append("")
+        for lang in [Language.fr, .ja, .en] {
+            let group = packed.filter { $0.language == lang }
+            if group.isEmpty { continue }
+            lines.append("### \(lang.displayName)")
+            for (idx, card) in group.enumerated() {
+                lines.append("\(idx + 1). **\(card.primaryDisplayLine)** [\(card.pos)]：**\(card.meaningZh)**")
+                if !card.example.isEmpty {
+                    lines.append("   - 例句：\(card.example)")
+                }
+            }
+            lines.append("")
         }
 
-        let result = DailyDropEngine.pullDailyWords(
-            cards: state.cards,
-            deliveredIds: state.dailyDrop.deliveredIds,
-            bank: pool,
-            countPerLang: state.settings.dailyNewPerLang,
-            nowMs: date.timeIntervalSince1970 * 1000,
-            recentOutcomes: state.recentOutcomes
-        )
-
-        if !result.addedCards.isEmpty {
-            state.cards.append(contentsOf: result.addedCards)
-            state.dailyDrop.deliveredIds.append(contentsOf: result.addedIds)
-        }
-        state.dailyDrop.lastDropDate = todayKey
-        saveState(state)
-
-        let totalAdded = result.addedCards.count
-        return (state, totalAdded > 0 ? result.countsByLang : nil)
+        return lines.joined(separator: "\n")
     }
 
     public func exportJSONData(cards: [VocabCard]) throws -> Data {
