@@ -3,7 +3,7 @@
  * Send a structured Discord Embed notification for a published Daily TV Asahi Japanese News article.
  *
  * Usage:
- *   DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..." node scripts/notify-discord-news.mjs [--date YYYY-MM-DD] [--site-url https://...] [--optional]
+ *   DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..." node scripts/notify-discord-news.mjs [--date YYYY-MM-DD] [--site-url https://...] [--optional] [--dry-run]
  */
 
 import fs from 'node:fs/promises';
@@ -43,6 +43,7 @@ function parseArgs(argv) {
     date: getTaipeiDateKey(),
     siteUrl: process.env.SITE_URL || DEFAULT_SITE_URL,
     optional: false,
+    dryRun: false,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -53,6 +54,8 @@ function parseArgs(argv) {
       opts.siteUrl = argv[++i];
     } else if (arg === '--optional') {
       opts.optional = true;
+    } else if (arg === '--dry-run') {
+      opts.dryRun = true;
     }
   }
   return opts;
@@ -79,7 +82,7 @@ async function main() {
   }
 
   const webhookUrl = (process.env.DISCORD_WEBHOOK_URL || '').trim();
-  if (!webhookUrl) {
+  if (!opts.dryRun && !webhookUrl) {
     if (opts.optional) {
       console.log('[discord] DISCORD_WEBHOOK_URL not set; skipping notification.');
       return;
@@ -146,12 +149,17 @@ async function main() {
           },
         ],
         footer: {
-          text: 'Trilingo 每日自動推播 · 07:53 台灣時間',
+          text: 'Trilingo 每日自動推播 · 07:55 台灣時間',
         },
         timestamp: new Date().toISOString(),
       },
     ],
   };
+
+  if (opts.dryRun) {
+    console.log(JSON.stringify(payload, null, 2));
+    return;
+  }
 
   const targetUrl = `${webhookUrl}${webhookUrl.includes('?') ? '&' : '?'}wait=true`;
   const res = await fetch(targetUrl, {

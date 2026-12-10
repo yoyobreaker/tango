@@ -72,12 +72,14 @@ jobs:
           node scripts/generate-french-article.mjs "${ARGS[@]}"
 
       - name: Commit and push daily French article update
+        id: publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data/french-articles/
           if git diff --cached --quiet; then
             echo "No changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           TODAY=$(TZ=Asia/Taipei date +%F)
@@ -93,6 +95,15 @@ jobs:
             echo "Push conflict detected; retrying in 3s (attempt ${attempt}/3)..."
             sleep 3
           done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Notify Discord channel with today's French article
+        if: steps.publish.outputs.changed == 'true' || github.event.inputs.force == 'true'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          TODAY=$(TZ=Asia/Taipei date +%F)
+          node scripts/notify-discord-french.mjs --date "$TODAY" --optional
 
       - name: Build and deploy to Netlify (optional)
         env:
