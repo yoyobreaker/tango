@@ -30,6 +30,7 @@ import { NewsShadowingPanel } from './NewsShadowingPanel';
 import { NewsVocabPracticePanel } from './NewsVocabPracticePanel';
 
 interface JapaneseNewsViewProps {
+  initialDate?: string | null;
   showJaFurigana: boolean;
   onToggleFurigana: () => void;
   existingJaWords: Set<string>;
@@ -101,6 +102,7 @@ function formatShortDate(dateStr: string): string {
 }
 
 export function JapaneseNewsView({
+  initialDate,
   showJaFurigana,
   onToggleFurigana,
   existingJaWords,
@@ -142,9 +144,10 @@ export function JapaneseNewsView({
       const { index, source } = await fetchNewsIndex();
       setPreferredSource(source);
       setEntries(index.articles);
+      const preferredDate = keepDate ?? initialDate ?? undefined;
       const nextDate =
-        keepDate && index.articles.some((a) => a.date === keepDate)
-          ? keepDate
+        preferredDate && index.articles.some((a) => a.date === preferredDate)
+          ? preferredDate
           : index.articles[0]?.date ?? '';
       setSelectedDate(nextDate);
     } catch (err) {
@@ -152,7 +155,7 @@ export function JapaneseNewsView({
     } finally {
       setLoadingIndex(false);
     }
-  }, []);
+  }, [initialDate]);
 
   useEffect(() => {
     void loadIndex();

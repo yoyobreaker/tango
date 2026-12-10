@@ -62,13 +62,58 @@ function getEightAMGateKey(date = new Date()): string {
   return `${getLocalDateKey(date)}-${isAtOrAfterEightAM(date) ? 'after' : 'before'}`;
 }
 
+interface ArticleDeepLink {
+  lang: 'ja' | 'fr';
+  date: string | null;
+}
+
+function parseInitialArticleDeepLink(): ArticleDeepLink | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const lang = params.get('lang');
+  const mode = params.get('mode');
+  const rawDate = params.get('date');
+  const date = rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : null;
+
+  if (lang === 'ja' && mode === 'news') {
+    return { lang: 'ja', date };
+  }
+  if (lang === 'fr' && mode === 'articles') {
+    return { lang: 'fr', date };
+  }
+  return null;
+}
+
 export function App() {
-  const [state, setState] = useState<PersistedState>(() => loadPersistedState());
+  const [initialDeepLink] = useState<ArticleDeepLink | null>(() => parseInitialArticleDeepLink());
+  const [state, setState] = useState<PersistedState>(() => {
+    const loaded = loadPersistedState();
+    if (!initialDeepLink) return loaded;
+    const enabled = sanitizeEnabledLanguages(loaded.settings.enabledLanguages);
+    const nextEnabled = enabled.includes(initialDeepLink.lang)
+      ? enabled
+      : sanitizeEnabledLanguages([...enabled, initialDeepLink.lang]);
+    return {
+      ...loaded,
+      settings: {
+        ...loaded.settings,
+        enabledLanguages: nextEnabled,
+        activeLanguage: initialDeepLink.lang,
+      },
+    };
+  });
   const [eightAMGate, setEightAMGate] = useState(() => getEightAMGateKey());
-  const [activeTab, setActiveTab] = useState<AppTab>('quiz');
+  const [activeTab, setActiveTab] = useState<AppTab>(() =>
+    initialDeepLink ? 'study' : 'quiz'
+  );
   const [speakingTarget, setSpeakingTarget] = useState<'word' | 'example' | null>(null);
-  const [jaStudyMode, setJaStudyMode] = useState<'cards' | 'news'>('cards');
-  const [frStudyMode, setFrStudyMode] = useState<'cards' | 'articles'>('cards');
+  const [jaStudyMode, setJaStudyMode] = useState<'cards' | 'news'>(() =>
+    initialDeepLink?.lang === 'ja' ? 'news' : 'cards'
+  );
+  const [frStudyMode, setFrStudyMode] = useState<'cards' | 'articles'>(() =>
+    initialDeepLink?.lang === 'fr' ? 'articles' : 'cards'
+  );
+  const [initialArticleDate] = useState<string | null>(() => initialDeepLink?.date ?? null);
   const [speakingNewsId, setSpeakingNewsId] = useState<string | null>(null);
   const [speakingFrArticleId, setSpeakingFrArticleId] = useState<string | null>(null);
   const [latestFrenchArticle, setLatestFrenchArticle] = useState<FrenchTopicArticle | null>(null);
@@ -99,6 +144,13 @@ export function App() {
     mq.addEventListener?.('change', onChange);
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
+
+  // Clean article deep-link query params once consumed on mount
+  useEffect(() => {
+    if (initialDeepLink && typeof window !== 'undefined' && window.location.search) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [initialDeepLink]);
 
   const isDark =
     state.settings.theme === 'dark' ||
@@ -1324,6 +1376,7 @@ export function App() {
 
         {activeTab === 'study' && activeLanguage === 'fr' && frStudyMode === 'articles' && (
           <FrenchArticleView
+            initialDate={initialArticleDate}
             existingFrWords={existingFrWords}
             articleReviews={state.frenchArticleReviews}
             frenchDailyFromArticle={state.settings.frenchDailyFromArticle}
@@ -1343,6 +1396,7 @@ export function App() {
 
         {activeTab === 'study' && activeLanguage === 'ja' && jaStudyMode === 'news' && (
           <JapaneseNewsView
+            initialDate={initialArticleDate}
             showJaFurigana={state.settings.showJaFurigana}
             onToggleFurigana={() =>
               handleUpdateSettings({ showJaFurigana: !state.settings.showJaFurigana })

@@ -34,6 +34,7 @@ import { formatFrenchDisplayWord } from '../utils/speech';
 import { FrenchVocabPracticePanel } from './FrenchVocabPracticePanel';
 
 interface FrenchArticleViewProps {
+  initialDate?: string | null;
   existingFrWords: Set<string>;
   articleReviews: Record<string, FrenchArticleReviewProgress>;
   frenchDailyFromArticle: boolean;
@@ -89,6 +90,7 @@ function GenderedFrenchWord({
 }
 
 export function FrenchArticleView({
+  initialDate,
   existingFrWords,
   articleReviews,
   frenchDailyFromArticle,
@@ -130,9 +132,10 @@ export function FrenchArticleView({
       const { index, source } = await fetchFrenchArticleIndex();
       setPreferredSource(source);
       setEntries(index.articles);
+      const preferredDate = keepDate ?? initialDate ?? undefined;
       const nextDate =
-        keepDate && index.articles.some((a) => a.date === keepDate)
-          ? keepDate
+        preferredDate && index.articles.some((a) => a.date === preferredDate)
+          ? preferredDate
           : index.articles[0]?.date ?? '';
       setSelectedDate(nextDate);
     } catch (err) {
@@ -140,7 +143,7 @@ export function FrenchArticleView({
     } finally {
       setLoadingIndex(false);
     }
-  }, []);
+  }, [initialDate]);
 
   useEffect(() => {
     void loadIndex();

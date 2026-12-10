@@ -1,11 +1,6 @@
 name: Daily French Topic Article
 
 on:
-  schedule:
-    # 23:57 UTC == 07:57 Asia/Taipei (off-peak; avoids 00:00 UTC GitHub Actions congestion)
-    - cron: '57 23 * * *'
-    # 00:27 UTC == 08:27 Asia/Taipei (backup run; skips automatically if today's article exists)
-    - cron: '27 0 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -96,14 +91,6 @@ jobs:
             sleep 3
           done
           echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Notify Discord channel with today's French article
-        if: steps.publish.outputs.changed == 'true' || github.event.inputs.force == 'true'
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: |
-          TODAY=$(TZ=Asia/Taipei date +%F)
-          node scripts/notify-discord-french.mjs --date "$TODAY" --optional
 
       - name: Build and deploy to Netlify (optional)
         env:

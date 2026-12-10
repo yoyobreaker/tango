@@ -1,11 +1,6 @@
 name: Daily TV Asahi Japanese News
 
 on:
-  schedule:
-    # 23:53 UTC == 07:53 Asia/Taipei (off-peak; avoids 00:00 UTC GitHub Actions congestion)
-    - cron: '53 23 * * *'
-    # 00:23 UTC == 08:23 Asia/Taipei (backup run; skips automatically if today's article exists)
-    - cron: '23 0 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -87,14 +82,6 @@ jobs:
             sleep 3
           done
           echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Notify Discord channel with today's news
-        if: steps.publish.outputs.changed == 'true' || github.event.inputs.force == 'true'
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: |
-          TODAY=$(TZ=Asia/Taipei date +%F)
-          node scripts/notify-discord-news.mjs --date "$TODAY" --optional
 
       - name: Build and deploy to Netlify (optional)
         env:

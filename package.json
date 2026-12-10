@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "fetch:news": "node scripts/fetch-asahi-news.mjs",
     "fetch:news:dry": "node scripts/fetch-asahi-news.mjs --dry-run",
-    "notify:news": "node scripts/notify-discord-news.mjs",
-    "notify:fr-article": "node scripts/notify-discord-french.mjs",
+    "notify:daily": "node scripts/notify-discord-daily.mjs",
+    "notify:daily:dry": "node scripts/notify-discord-daily.mjs --dry-run",
     "generate:fr-article": "node scripts/generate-french-article.mjs",
     "generate:fr-article:dry": "node scripts/generate-french-article.mjs --dry-run"
   },

@@ -2,7 +2,7 @@ import type { Config } from '@netlify/functions';
 
 const DEFAULT_REPO = 'yoyobreaker/tango';
 const DEFAULT_REF = 'main';
-const DEFAULT_WORKFLOWS = 'daily-asahi-news.yml,daily-french-article.yml';
+const DEFAULT_WORKFLOWS = 'daily-articles.yml';
 
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const WORKFLOW_RE = /^[A-Za-z0-9_.-]+\.ya?ml$/;
