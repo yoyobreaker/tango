@@ -1,6 +1,16 @@
 {
-  "updatedAt": "2026-12-11T07:55:54+08:00",
+  "updatedAt": "2026-12-12T07:55:56+08:00",
   "articles": [
+    {
+      "date": "2026-12-12",
+      "title": "<ruby>独<rt>どく</rt></ruby><ruby>自<rt>じ</rt></ruby>イタリア<ruby>産<rt>さん</rt></ruby><ruby>生<rt>な</rt></ruby>ハム<ruby>来<rt>らい</rt></ruby><ruby>年<rt>ねん</rt></ruby>にも<ruby>輸<rt>ゆ</rt></ruby><ruby>入<rt>にゅう</rt></ruby><ruby>再<rt>さい</rt></ruby><ruby>開<rt>かい</rt></ruby>へ<ruby>来<rt>らい</rt></ruby><ruby>週<rt>しゅう</rt></ruby>にも<ruby>輸<rt>ゆ</rt></ruby><ruby>入<rt>にゅう</rt></ruby><ruby>条<rt>じょう</rt></ruby><ruby>件<rt>けん</rt></ruby>で<ruby>合<rt>ごう</rt></ruby><ruby>意<rt>い</rt></ruby>",
+      "title_plain": "【独自】イタリア産生ハム 来年にも輸入再開へ 来週にも輸入条件で合意",
+      "url": "https://news.tv-asahi.co.jp/news_economy/articles/000554472.html",
+      "category": "経済",
+      "char_count": 428,
+      "jlpt_level": "N3–N2",
+      "file": "2026-12-12.json"
+    },
     {
       "date": "2026-12-11",
       "title": "<ruby>次<rt>つぎ</rt></ruby><ruby>世<rt>せ</rt></ruby><ruby>代<rt>だい</rt></ruby><ruby>車<rt>しゃ</rt></ruby>の<ruby>生<rt>しょう</rt></ruby><ruby>産<rt>さん</rt></ruby>",
