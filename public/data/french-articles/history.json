@@ -1,12 +1,29 @@
 {
-  "updatedAt": "2026-12-11T07:55:58+08:00",
+  "updatedAt": "2026-12-13T07:55:59+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
     "飲食與環保",
-    "咖啡館文化"
+    "咖啡館文化",
+    "遠距工作與彈性生活"
   ],
   "records": [
+    {
+      "date": "2026-12-13",
+      "topic": "遠距工作與彈性生活",
+      "topic_fr": "Télétravail",
+      "title_fr": "Une journée à la maison",
+      "words": [
+        "salon",
+        "tâche",
+        "tranquillité",
+        "pause",
+        "liberté",
+        "santé",
+        "temps libre",
+        "organisation"
+      ]
+    },
     {
       "date": "2026-12-11",
       "topic": "咖啡館文化",

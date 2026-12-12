@@ -1,12 +1,13 @@
 {
-  "updatedAt": "2026-12-12T07:55:56+08:00",
+  "updatedAt": "2026-12-13T07:55:54+08:00",
   "urls": [
     "https://news.tv-asahi.co.jp/news_economy/articles/000553505.html",
     "https://news.tv-asahi.co.jp/news_international/articles/000553512.html",
     "https://news.tv-asahi.co.jp/news_society/articles/000553789.html",
     "https://news.tv-asahi.co.jp/news_economy/articles/000554094.html",
     "https://news.tv-asahi.co.jp/news_economy/articles/000554169.html",
-    "https://news.tv-asahi.co.jp/news_economy/articles/000554472.html"
+    "https://news.tv-asahi.co.jp/news_economy/articles/000554472.html",
+    "https://news.tv-asahi.co.jp/news_society/articles/000554809.html"
   ],
   "records": [
     {
@@ -44,6 +45,12 @@
       "url": "https://news.tv-asahi.co.jp/news_economy/articles/000554472.html",
       "title_plain": "【独自】イタリア産生ハム 来年にも輸入再開へ 来週にも輸入条件で合意",
       "normalized_title": "イタリア産生ハム来年にも輸入再開へ来週にも輸入条件で合意"
+    },
+    {
+      "date": "2026-12-13",
+      "url": "https://news.tv-asahi.co.jp/news_society/articles/000554809.html",
+      "title_plain": "日本語学校の学生ら 拍子木鳴らして「火の用心」 区民の15％が外国籍の東京・新宿区",
+      "normalized_title": "日本語学校の学生ら拍子木鳴らして火の用心区民の15％が外国籍の東京新宿区"
     }
   ]
 }

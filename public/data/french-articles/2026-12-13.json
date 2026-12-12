@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-13",
+  "topic": "遠距工作與彈性生活",
+  "topic_fr": "Télétravail",
+  "cefr_level": "A1–A2",
+  "title_fr": "Une journée à la maison",
+  "title_zh": "在家工作的一天",
+  "word_count": 101,
+  "content_fr": "Aujourd'hui, je travaille depuis mon salon. Le matin, je prépare un café et je commence mes tâches sur mon ordinateur. J'aime cette tranquillité, car aucun bruit ne perturbe ma concentration.\n\nÀ midi, je mange un repas chaud préparé rapidement. Je profite de cette pause pour faire une petite promenade dans le quartier. Cette liberté me permet de respirer un peu d'air frais et de garder une bonne santé.\n\nLe soir, je ferme mon bureau virtuel très tôt. Sans le transport en commun, j'ai plus de temps libre pour lire un livre ou parler avec mes amis. Cette organisation change ma vie.",
+  "content_zh": "今天我在客廳工作。早上，我準備了一杯咖啡，然後在電腦上開始我的工作任務。我很喜歡這種安靜，因為沒有任何噪音干擾我的專注力。\n\n中午，我吃了一頓快速準備的熱騰騰餐點。我利用這段休息時間在社區裡散步。這種自由讓我可以呼吸一點新鮮空氣並保持健康。\n\n晚上，我很早就關掉虛擬辦公室。沒有了大眾運輸，我有更多空閒時間可以閱讀一本書或和朋友聊天。這種生活安排改變了我的人生。",
+  "discussion_question_fr": "Préférez-vous travailler au bureau ou à la maison ?",
+  "discussion_question_zh": "你比較喜歡在辦公室工作還是在家工作？",
+  "vocabulary": [
+    {
+      "word": "salon",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/sa.lɔ̃/",
+      "meaning_zh": "客廳",
+      "context_sentence": "Aujourd'hui, je travaille depuis mon salon.",
+      "context_sentence_zh": "今天我在客廳工作。",
+      "surface_forms": [
+        "salon"
+      ]
+    },
+    {
+      "word": "tâche",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/taʃ/",
+      "meaning_zh": "工作任務、作業",
+      "context_sentence": "Le matin, je prépare un café et je commence mes tâches sur mon ordinateur.",
+      "context_sentence_zh": "早上，我準備了一杯咖啡，然後在電腦上開始我的工作任務。",
+      "surface_forms": [
+        "tâches"
+      ]
+    },
+    {
+      "word": "tranquillité",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/tʁɑ̃.ki.li.te/",
+      "meaning_zh": "安靜、平靜",
+      "context_sentence": "J'aime cette tranquillité, car aucun bruit ne perturbe ma concentration.",
+      "context_sentence_zh": "我很喜歡這種安靜，因為沒有任何噪音干擾我的專注力。",
+      "surface_forms": [
+        "tranquillité"
+      ]
+    },
+    {
+      "word": "pause",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/poz/",
+      "meaning_zh": "休息",
+      "context_sentence": "Je profite de cette pause pour faire une petite promenade dans le quartier.",
+      "context_sentence_zh": "我利用這段休息時間在社區裡散步。",
+      "surface_forms": [
+        "pause"
+      ]
+    },
+    {
+      "word": "liberté",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/li.bɛʁ.te/",
+      "meaning_zh": "自由",
+      "context_sentence": "Cette liberté me permet de respirer un peu d'air frais et de garder une bonne santé.",
+      "context_sentence_zh": "這種自由讓我可以呼吸一點新鮮空氣並保持健康。",
+      "surface_forms": [
+        "liberté"
+      ]
+    },
+    {
+      "word": "santé",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/sɑ̃.te/",
+      "meaning_zh": "健康",
+      "context_sentence": "Cette liberté me permet de respirer un peu d'air frais et de garder une bonne santé.",
+      "context_sentence_zh": "這種自由讓我可以呼吸一點新鮮空氣並保持健康。",
+      "surface_forms": [
+        "santé"
+      ]
+    },
+    {
+      "word": "temps libre",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/tɑ̃ libʁ/",
+      "meaning_zh": "空閒時間",
+      "context_sentence": "Sans le transport en commun, j'ai plus de temps libre pour lire un livre ou parler avec mes amis.",
+      "context_sentence_zh": "沒有了大眾運輸，我有更多空閒時間可以閱讀一本書或和朋友聊天。",
+      "surface_forms": [
+        "temps libre"
+      ]
+    },
+    {
+      "word": "organisation",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ɔʁ.ɡa.ni.za.sjɔ̃/",
+      "meaning_zh": "組織、安排",
+      "context_sentence": "Cette organisation change ma vie.",
+      "context_sentence_zh": "這種生活安排改變了我的人生。",
+      "surface_forms": [
+        "organisation"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "表示地點來源 (travailler depuis)",
+      "structure": "Sujet + verbe + depuis + lieu",
+      "meaning_zh": "從……地方（進行某動作）",
+      "example_from_text": "Aujourd'hui, je travaille depuis mon salon.",
+      "explanation_zh": "「depuis」除了表示時間的「自從……」之外，也可以用來表示動作發生的地點來源，類似英文的 \"from\"。"
+    },
+    {
+      "pattern": "利用時間做某事 (profiter de ... pour ...)",
+      "structure": "profiter de [nom] pour [infinitif]",
+      "meaning_zh": "好好利用……來做……",
+      "example_from_text": "Je profite de cette pause pour faire une petite promenade dans le quartier.",
+      "explanation_zh": "這是一個非常實用的法文習慣句型。profiter de 後面接名詞，代表「好好利用某事物」；後面接 pour + 原形動詞，表示「目的是為了去做某事」。"
+    }
+  ]
+}
