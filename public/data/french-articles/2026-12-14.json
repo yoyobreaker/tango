@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-14",
+  "topic": "垃圾減量與回收",
+  "topic_fr": "Zéro déchet",
+  "cefr_level": "A1–A2",
+  "title_fr": "Un sac pour la planète",
+  "title_zh": "為了地球準備一個環保袋",
+  "word_count": 112,
+  "content_fr": "Aujourd'hui, Marie va au supermarché pour acheter des fruits et des légumes. Avant de sortir, elle prend toujours son sac réutilisable dans son sac à main. C'est une habitude simple mais très importante pour protéger la nature.\n\nDans le magasin, la caissière demande: « Vous voulez un sac en plastique ? » Marie sourit et répond poliment: « Non, merci, j'ai mon propre sac. » Elle refuse ainsi les emballages inutiles et les déchets en trop. Cette petite action aide beaucoup.\n\nLe soir, elle range ses courses dans la cuisine. Elle est contente parce qu'elle évite le plastique chaque jour. Chacun peut participer à cet effort collectif pour garder notre monde propre.",
+  "content_zh": "今天，瑪麗去超級市場買水果和蔬菜。出門前，她總是會在皮包裡放進她的環保袋。這是一個簡單但非常重要的習慣，能保護大自然。\n\n在店裡，收銀員問道：「您需要塑膠袋嗎？」瑪麗微笑著禮貌回答：「不用，謝謝，我自己有袋子。」她就這樣拒絕了不必要的包裝和過多的垃圾。這個小小的行動幫了很大的忙。\n\n晚上，她在廚房把買好的東西收好。她感到很高興，因為她每天都在避免使用塑膠。每個人都可以參與這個集體努力，來保持我們的世界乾淨。",
+  "discussion_question_fr": "Avez-vous toujours un sac réutilisable quand vous faites les courses ?",
+  "discussion_question_zh": "您去購物時總是帶著環保袋嗎？",
+  "vocabulary": [
+    {
+      "word": "sac réutilisable",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/sak ʁe.y.ti.li.zabl/",
+      "meaning_zh": "環保袋、可重複使用的袋子",
+      "context_sentence": "Avant de sortir, elle prend toujours son sac réutilisable dans son sac à main.",
+      "context_sentence_zh": "出門前，她總是會在皮包裡放進她的環保袋。",
+      "surface_forms": [
+        "sac réutilisable"
+      ]
+    },
+    {
+      "word": "protéger",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/pʁɔ.te.ʒe/",
+      "meaning_zh": "保護",
+      "context_sentence": "C'est une habitude simple mais très importante pour protéger la nature.",
+      "context_sentence_zh": "這是一個簡單但非常重要的習慣，能保護大自然。",
+      "surface_forms": [
+        "protéger"
+      ]
+    },
+    {
+      "word": "nature",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/na.tyʁ/",
+      "meaning_zh": "大自然",
+      "context_sentence": "C'est une habitude simple mais très importante pour protéger la nature.",
+      "context_sentence_zh": "這是一個簡單但非常重要的習慣，能保護大自然。",
+      "surface_forms": [
+        "nature"
+      ]
+    },
+    {
+      "word": "caissière",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/kɛ.sjɛʁ/",
+      "meaning_zh": "女收銀員",
+      "context_sentence": "Dans le magasin, la caissière demande: « Vous voulez un sac en plastique ? »",
+      "context_sentence_zh": "在店裡，收銀員問道：「您需要塑膠袋嗎？」",
+      "surface_forms": [
+        "caissière"
+      ]
+    },
+    {
+      "word": "plastique",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/plas.tik/",
+      "meaning_zh": "塑膠",
+      "context_sentence": "Dans le magasin, la caissière demande: « Vous voulez un sac en plastique ? »",
+      "context_sentence_zh": "在店裡，收銀員問道：「您需要塑膠袋嗎？」",
+      "surface_forms": [
+        "plastique"
+      ]
+    },
+    {
+      "word": "refuser",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/ʁə.fy.ze/",
+      "meaning_zh": "拒絕",
+      "context_sentence": "Elle refuse ainsi les emballages inutiles et les déchets en trop.",
+      "context_sentence_zh": "她就這樣拒絕了不必要的包裝和過多的垃圾。",
+      "surface_forms": [
+        "refuse"
+      ]
+    },
+    {
+      "word": "déchet",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/de.ʃɛ/",
+      "meaning_zh": "垃圾、廢棄物",
+      "context_sentence": "Elle refuse ainsi les emballages inutiles et les déchets en trop.",
+      "context_sentence_zh": "她就這樣拒絕了不必要的包裝和過多的垃圾。",
+      "surface_forms": [
+        "déchets"
+      ]
+    },
+    {
+      "word": "participer",
+      "gender": "none",
+      "pos": "v.intr.",
+      "phonetic": "/paʁ.ti.si.pe/",
+      "meaning_zh": "參與、參加",
+      "context_sentence": "Chacun peut participer à cet effort collectif pour garder notre monde propre.",
+      "context_sentence_zh": "每個人都可以參與這個集體努力，來保持我們的世界乾淨。",
+      "surface_forms": [
+        "participer"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "頻率副詞 toujours 的位置",
+      "structure": "主語 + 動詞 (aller/prendre...) + toujours + 受詞",
+      "meaning_zh": "總是……",
+      "example_from_text": "Avant de sortir, elle prend toujours son sac réutilisable dans son sac à main.",
+      "explanation_zh": "在法文中，像 toujours（總是）這類的頻率副詞通常放在簡單時態的動詞後面。"
+    },
+    {
+      "pattern": "直接受詞代名詞 en 的替代（部分冠詞／數量表達）",
+      "structure": "en + 动词（表示不需要某物或拒絕部分事物）",
+      "meaning_zh": "從文中用來表達拒絕不需要的東西",
+      "example_from_text": "Elle refuse ainsi les emballages inutiles et les déchets en trop.",
+      "explanation_zh": "片語 en trop 意指「過多的、多餘的」，用來修飾前面的名詞，在環保議題中非常實用。"
+    }
+  ]
+}

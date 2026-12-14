@@ -1,13 +1,30 @@
 {
-  "updatedAt": "2026-12-13T07:55:59+08:00",
+  "updatedAt": "2026-12-14T19:56:45+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
     "飲食與環保",
     "咖啡館文化",
-    "遠距工作與彈性生活"
+    "遠距工作與彈性生活",
+    "垃圾減量與回收"
   ],
   "records": [
+    {
+      "date": "2026-12-14",
+      "topic": "垃圾減量與回收",
+      "topic_fr": "Zéro déchet",
+      "title_fr": "Un sac pour la planète",
+      "words": [
+        "sac réutilisable",
+        "protéger",
+        "nature",
+        "caissière",
+        "plastique",
+        "refuser",
+        "déchet",
+        "participer"
+      ]
+    },
     {
       "date": "2026-12-13",
       "topic": "遠距工作與彈性生活",
