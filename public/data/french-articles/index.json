@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-14T19:56:45+08:00",
+  "updatedAt": "2026-12-15T07:55:29+08:00",
   "articles": [
+    {
+      "date": "2026-12-15",
+      "topic": "紙本閱讀習慣",
+      "topic_fr": "Plaisir de lire",
+      "title_fr": "Un livre dans le train",
+      "title_zh": "火車上的一本書",
+      "cefr_level": "A1–A2",
+      "word_count": 98,
+      "vocab_count": 8,
+      "file": "2026-12-15.json"
+    },
     {
       "date": "2026-12-14",
       "topic": "垃圾減量與回收",

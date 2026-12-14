@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-15",
+  "topic": "紙本閱讀習慣",
+  "topic_fr": "Plaisir de lire",
+  "cefr_level": "A1–A2",
+  "title_fr": "Un livre dans le train",
+  "title_zh": "火車上的一本書",
+  "word_count": 98,
+  "content_fr": "Chaque matin, Thomas prend le train pour aller au bureau. Pendant le trajet, il ne regarde pas son téléphone portable. Il préfère ouvrir un livre de poche ou un magazine culturel.\n\nLe soir, avant de dormir, il lit encore quelques pages dans son lit. Tourner les feuilles en papier fait du bien à son esprit. Il aime sentir l'odeur du papier et observer de belles images.\n\nPour lui, cette activité simple apporte beaucoup de calme après une longue journée. Le livre devient un excellent compagnon de voyage et un refuge parfait pour se couper du bruit du monde.",
+  "content_zh": "每天早晨，湯瑪斯搭火車去辦公室。在通勤途中，他不看手機。他比較喜歡翻開一本平裝書或一本文化雜誌。\n\n晚上睡覺前，他還會在床上讀幾頁。翻閱紙張對他的心靈很有益。他喜歡聞紙張的香味並欣賞美麗的圖片。\n\n對他來說，這項簡單的活動在漫長的一天後帶來了許多平靜。書本成了絕佳的旅伴，也是隔絕世界喧囂的完美避難所。",
+  "discussion_question_fr": "Lisez-vous plutôt des livres en papier ou sur une liseuse ?",
+  "discussion_question_zh": "你比較喜歡讀紙本書還是電子閱讀器？",
+  "vocabulary": [
+    {
+      "word": "bureau",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/by.ʁo/",
+      "meaning_zh": "辦公室",
+      "context_sentence": "Chaque matin, Thomas prend le train pour aller au bureau.",
+      "context_sentence_zh": "每天早晨，湯瑪斯搭火車去辦公室。",
+      "surface_forms": [
+        "bureau"
+      ]
+    },
+    {
+      "word": "livre",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/livʁ/",
+      "meaning_zh": "書",
+      "context_sentence": "Il préfère ouvrir un livre de poche ou un magazine culturel.",
+      "context_sentence_zh": "他比較喜歡翻開一本平裝書或一本文化雜誌。",
+      "surface_forms": [
+        "livre"
+      ]
+    },
+    {
+      "word": "ouvrir",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/u.vʁiʁ/",
+      "meaning_zh": "打開",
+      "context_sentence": "Il préfère ouvrir un livre de poche ou un magazine culturel.",
+      "context_sentence_zh": "他比較喜歡翻開一本平裝書或一本文化雜誌。",
+      "surface_forms": [
+        "ouvrir"
+      ]
+    },
+    {
+      "word": "feuille",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/fœj/",
+      "meaning_zh": "紙張、葉子",
+      "context_sentence": "Tourner les feuilles en papier fait du bien à son esprit.",
+      "context_sentence_zh": "翻閱紙張對他的心靈很有益。",
+      "surface_forms": [
+        "feuilles"
+      ]
+    },
+    {
+      "word": "papier",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/pa.pje/",
+      "meaning_zh": "紙",
+      "context_sentence": "Tourner les feuilles en papier fait du bien à son esprit.",
+      "context_sentence_zh": "翻閱紙張對他的心靈很有益。",
+      "surface_forms": [
+        "papier"
+      ]
+    },
+    {
+      "word": "esprit",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɛs.pʁi/",
+      "meaning_zh": "心靈、精神",
+      "context_sentence": "Tourner les feuilles en papier fait du bien à son esprit.",
+      "context_sentence_zh": "翻閱紙張對他的心靈很有益。",
+      "surface_forms": [
+        "esprit"
+      ]
+    },
+    {
+      "word": "odeur",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ɔ.dœʁ/",
+      "meaning_zh": "氣味",
+      "context_sentence": "Il aime sentir l'odeur du papier et observer de belles images.",
+      "context_sentence_zh": "他喜歡聞紙張的香味並欣賞美麗的圖片。",
+      "surface_forms": [
+        "odeur"
+      ]
+    },
+    {
+      "word": "calme",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/kalm/",
+      "meaning_zh": "平靜、安靜",
+      "context_sentence": "Pour lui, cette activité simple apporte beaucoup de calme après une longue journée.",
+      "context_sentence_zh": "對他來說，這項簡單的活動在漫長的一天後帶來了許多平靜。",
+      "surface_forms": [
+        "calme"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "喜歡做某事 (préférer + 動詞原形)",
+      "structure": "préférer + 原形動詞 (infinitif)",
+      "meaning_zh": "更喜歡做……",
+      "example_from_text": "Il préfère ouvrir un livre de poche ou un magazine culturel.",
+      "explanation_zh": "當你要表達在兩者或多項活動中「更喜歡」做某事時，préférer 後面可以直接接第二個動詞的原形，不需加介系詞。"
+    },
+    {
+      "pattern": "有益於… (faire du bien à)",
+      "structure": "faire du bien à + 名詞",
+      "meaning_zh": "對……有好處、讓人感覺舒服",
+      "example_from_text": "Tourner les feuilles en papier fait du bien à son esprit.",
+      "explanation_zh": "這是一個法文常用慣用語。faire du bien (令人舒服/有益) 搭配介系詞 à，用來指某事對某人的身體或心靈有益。"
+    }
+  ]
+}

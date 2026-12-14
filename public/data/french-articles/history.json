@@ -1,14 +1,31 @@
 {
-  "updatedAt": "2026-12-14T19:56:45+08:00",
+  "updatedAt": "2026-12-15T07:55:29+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
     "飲食與環保",
     "咖啡館文化",
     "遠距工作與彈性生活",
-    "垃圾減量與回收"
+    "垃圾減量與回收",
+    "紙本閱讀習慣"
   ],
   "records": [
+    {
+      "date": "2026-12-15",
+      "topic": "紙本閱讀習慣",
+      "topic_fr": "Plaisir de lire",
+      "title_fr": "Un livre dans le train",
+      "words": [
+        "bureau",
+        "livre",
+        "ouvrir",
+        "feuille",
+        "papier",
+        "esprit",
+        "odeur",
+        "calme"
+      ]
+    },
     {
       "date": "2026-12-14",
       "topic": "垃圾減量與回收",
