@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-16",
+  "topic": "週末傳統市集",
+  "topic_fr": "Marché du week-end",
+  "cefr_level": "A1–A2",
+  "title_fr": "Le pain et le fromage",
+  "title_zh": "麵包與起司",
+  "word_count": 88,
+  "content_fr": "Samedi matin, le soleil brille. Je vais au petit marché du quartier pour préparer le repas. Les habitants marchent lentement entre les stands de couleur.\n\nJe cherche une bonne boulangerie. Je choisis une baguette croustillante et un morceau de fromage crémeux. Ça sent très bon. Le boulanger sourit et me donne le pain chaud.\n\nEnsuite, je prends des pommes rouges et des poires juteuses. Le vendeur pèse les fruits avec soin. J'aime cette ambiance vivante et chaleureuse. Je rentre chez moi avec mon panier plein de bonnes choses.",
+  "content_zh": "週六早晨，陽光普照。我去小社區市集準備餐點。居民們在色彩繽紛的攤位之間緩慢散步。\n\n我尋找一家好的麵包店。我挑選了一根酥脆的長棍麵包和一塊滑順的起司。聞起來非常香。麵包師傅微笑著把熱騰騰的麵包交給我。\n\n接著，我買了一些紅蘋果和多汁的梨子。攤販仔細地秤著水果。我喜歡這種充滿活力又溫馨的氣氛。我帶著裝滿好東西的籃子回家。",
+  "discussion_question_fr": "Qu'est-ce que vous aimez acheter au marché le week-end ?",
+  "discussion_question_zh": "週末你在市集喜歡買什麼？",
+  "vocabulary": [
+    {
+      "word": "quartier",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/kaʁ.tje/",
+      "meaning_zh": "社區、街區",
+      "context_sentence": "Je vais au petit marché du quartier pour préparer le repas.",
+      "context_sentence_zh": "我去小社區市集準備餐點。",
+      "surface_forms": [
+        "quartier"
+      ]
+    },
+    {
+      "word": "boulangerie",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/bu.lɑ̃.ʒʁi/",
+      "meaning_zh": "麵包店",
+      "context_sentence": "Je cherche une bonne boulangerie.",
+      "context_sentence_zh": "我尋找一家好的麵包店。",
+      "surface_forms": [
+        "boulangerie"
+      ]
+    },
+    {
+      "word": "baguette",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ba.ɡɛt/",
+      "meaning_zh": "長棍麵包",
+      "context_sentence": "Je choisis une baguette croustillante et un morceau de fromage crémeux.",
+      "context_sentence_zh": "我挑選了一根酥脆的長棍麵包和一塊滑順的起司。",
+      "surface_forms": [
+        "baguette"
+      ]
+    },
+    {
+      "word": "morceau",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/mɔʁ.so/",
+      "meaning_zh": "一塊、一片",
+      "context_sentence": "Je choisis une baguette croustillante et un morceau de fromage crémeux.",
+      "context_sentence_zh": "我挑選了一根酥脆的長棍麵包和一塊滑順的起司。",
+      "surface_forms": [
+        "morceau"
+      ]
+    },
+    {
+      "word": "fromage",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/fʁɔ.maʒ/",
+      "meaning_zh": "起司",
+      "context_sentence": "Je choisis une baguette croustillante et un morceau de fromage crémeux.",
+      "context_sentence_zh": "我挑選了一根酥脆的長棍麵包和一塊滑順的起司。",
+      "surface_forms": [
+        "fromage"
+      ]
+    },
+    {
+      "word": "vendeur",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/vɑ̃.dœʁ/",
+      "meaning_zh": "攤販、售貨員",
+      "context_sentence": "Le vendeur pèse les fruits avec soin.",
+      "context_sentence_zh": "攤販仔細地秤著水果。",
+      "surface_forms": [
+        "vendeur"
+      ]
+    },
+    {
+      "word": "fruit",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/fʁɥi/",
+      "meaning_zh": "水果",
+      "context_sentence": "Le vendeur pèse les fruits avec soin.",
+      "context_sentence_zh": "攤販仔細地秤著水果。",
+      "surface_forms": [
+        "fruits"
+      ]
+    },
+    {
+      "word": "panier",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/pa.nje/",
+      "meaning_zh": "籃子",
+      "context_sentence": "Je rentre chez moi avec mon panier plein de bonnes choses.",
+      "context_sentence_zh": "我帶著裝滿好東西的籃子回家。",
+      "surface_forms": [
+        "panier"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "前往某處（aller à）",
+      "structure": "aller + à + 定冠詞 (au/à la/aux) + 地點名詞",
+      "meaning_zh": "去……地方",
+      "example_from_text": "Je vais au petit marché du quartier pour préparer le repas.",
+      "explanation_zh": "aller 為不規則動詞（我去：je vais）。當「aller」後面接陽性單數名詞（如 le marché）時，介系詞 à 與 le 會縮合成 au。"
+    },
+    {
+      "pattern": "形容詞置於名詞後（置後形容詞）",
+      "structure": "名詞 + 形容詞 (例如：baguette croustillante)",
+      "meaning_zh": "酥脆的長棍麵包",
+      "example_from_text": "Je choisis une baguette croustillante et un morceau de fromage crémeux.",
+      "explanation_zh": "法文大部分的形容詞（如顏色、形狀、味道或特定性質如 croustillante 酥脆的、crémeux 滑順的）習慣放在被修飾的名詞後面，且要與名詞的性數保持一致。"
+    }
+  ]
+}

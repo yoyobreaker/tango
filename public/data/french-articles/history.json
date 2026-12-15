@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T07:55:29+08:00",
+  "updatedAt": "2026-12-16T01:55:53+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -7,9 +7,26 @@
     "咖啡館文化",
     "遠距工作與彈性生活",
     "垃圾減量與回收",
-    "紙本閱讀習慣"
+    "紙本閱讀習慣",
+    "週末傳統市集"
   ],
   "records": [
+    {
+      "date": "2026-12-16",
+      "topic": "週末傳統市集",
+      "topic_fr": "Marché du week-end",
+      "title_fr": "Le pain et le fromage",
+      "words": [
+        "quartier",
+        "boulangerie",
+        "baguette",
+        "morceau",
+        "fromage",
+        "vendeur",
+        "fruit",
+        "panier"
+      ]
+    },
     {
       "date": "2026-12-15",
       "topic": "紙本閱讀習慣",

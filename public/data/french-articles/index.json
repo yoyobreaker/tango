@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-15T07:55:29+08:00",
+  "updatedAt": "2026-12-16T01:55:53+08:00",
   "articles": [
+    {
+      "date": "2026-12-16",
+      "topic": "週末傳統市集",
+      "topic_fr": "Marché du week-end",
+      "title_fr": "Le pain et le fromage",
+      "title_zh": "麵包與起司",
+      "cefr_level": "A1–A2",
+      "word_count": 88,
+      "vocab_count": 8,
+      "file": "2026-12-16.json"
+    },
     {
       "date": "2026-12-15",
       "topic": "紙本閱讀習慣",
