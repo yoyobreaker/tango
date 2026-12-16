@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-17",
+  "topic": "居家節能省電",
+  "topic_fr": "Économie d’énergie",
+  "cefr_level": "A1–A2",
+  "title_fr": "Moins d'énergie à la maison",
+  "title_zh": "家裡少一點能源消耗",
+  "word_count": 104,
+  "content_fr": "Aujourd'hui, nous voulons parler d'économie d'énergie à la maison. C'est important pour la planète et pour notre portefeuille. Pour commencer, il faut toujours éteindre la lumière quand nous quittons une pièce. Une petite action fait une grande différence.\n\nEnsuite, pensez à baisser un peu le chauffage pendant l'hiver. Mettre un pull chaud est plus agréable et plus économique. Il est aussi très facile de surveiller l'eau sous la douche. Ne laissez pas couler l'eau inutilement.\n\nEnfin, débrancher les appareils en veille est une excellente habitude. Ces gestes simples protègent notre maison et notre budget. Chacun peut participer à sa façon pour un futur meilleur.",
+  "content_zh": "今天，我們想談談家裡的節能省電。這對地球和我們的荷包都很重要。首先，當我們離開房間時，一定要隨手關燈。一個小小的舉動就能帶來大大的改變。\n\n接著，記得在冬天把暖氣調低一些。穿上一件保暖的毛衣既舒適又省錢。隨時注意淋浴時的水量也非常容易。不要讓水白白流掉。\n\n最後，把待機中的電器拔掉插頭是一個很好的習慣。這些簡單的舉動保護了我們的家和預算。每個人都可以用自己的方式為更好的未來盡一份力。",
+  "discussion_question_fr": "Qu'est-ce que vous faites pour économiser l'électricité chez vous ?",
+  "discussion_question_zh": "你在家裡都做些什麼來節約用電？",
+  "vocabulary": [
+    {
+      "word": "économie",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/e.kɔ.nɔ.mi/",
+      "meaning_zh": "節約、經濟",
+      "context_sentence": "Aujourd'hui, nous voulons parler d'économie d'énergie à la maison.",
+      "context_sentence_zh": "今天，我們想談談家裡的節能省電。",
+      "surface_forms": [
+        "économie"
+      ]
+    },
+    {
+      "word": "énergie",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/e.ne.ʒi/",
+      "meaning_zh": "能源",
+      "context_sentence": "Aujourd'hui, nous voulons parler d'économie d'énergie à la maison.",
+      "context_sentence_zh": "今天，我們想談談家裡的節能省電。",
+      "surface_forms": [
+        "énergie"
+      ]
+    },
+    {
+      "word": "éteindre",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/e.tɛ̃dʁ/",
+      "meaning_zh": "熄滅、關閉（燈光或電器）",
+      "context_sentence": "Pour commencer, il faut toujours éteindre la lumière quand nous quittons une pièce.",
+      "context_sentence_zh": "首先，當我們離開房間時，一定要隨手關燈。",
+      "surface_forms": [
+        "éteindre"
+      ]
+    },
+    {
+      "word": "lumière",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ly.mjɛʁ/",
+      "meaning_zh": "燈光、光線",
+      "context_sentence": "Pour commencer, il faut toujours éteindre la lumière quand nous quittons une pièce.",
+      "context_sentence_zh": "首先，當我們離開房間時，一定要隨手關燈。",
+      "surface_forms": [
+        "lumière"
+      ]
+    },
+    {
+      "word": "chauffage",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.f.",
+      "phonetic": "/ʃo.faʒ/",
+      "meaning_zh": "暖氣",
+      "context_sentence": "Ensuite, pensez à baisser un peu le chauffage pendant l'hiver.",
+      "context_sentence_zh": "接著，記得在冬天把暖氣調低一些。",
+      "surface_forms": [
+        "chauffage"
+      ]
+    },
+    {
+      "word": "eau",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/o/",
+      "meaning_zh": "水",
+      "context_sentence": "Il est aussi très facile de surveiller l'eau sous la douche.",
+      "context_sentence_zh": "隨時注意淋浴時的水量也非常容易。",
+      "surface_forms": [
+        "l'eau",
+        "eau"
+      ]
+    },
+    {
+      "word": "appareil",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/a.pa.ʁɛj/",
+      "meaning_zh": "設備、電器",
+      "context_sentence": "Enfin, débrancher les appareils en veille est une excellente habitude.",
+      "context_sentence_zh": "最後，把待機中的電器拔掉插頭是一個很好的習慣。",
+      "surface_forms": [
+        "appareils"
+      ]
+    },
+    {
+      "word": "geste",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ʒɛst/",
+      "meaning_zh": "舉動、手勢",
+      "context_sentence": "Ces gestes simples protègent notre maison et notre budget.",
+      "context_sentence_zh": "這些簡單的舉動保護了我們的家和預算。",
+      "surface_forms": [
+        "gestes"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "必須做某事 / Il faut + 原形動詞",
+      "structure": "Il faut + infinitif",
+      "meaning_zh": "必須、需要（表示普遍的義務或建議）",
+      "example_from_text": "Pour commencer, il faut toujours éteindre la lumière quand nous quittons une pièce.",
+      "explanation_zh": "「Il faut」是不定人稱句型，後面直接接原形動詞。用來表達客觀上的需要或規則，非常實用。"
+    },
+    {
+      "pattern": "做某事是容易的 / Il est + 形容詞 + de + 原形動詞",
+      "structure": "Il est + adj. + de + infinitif",
+      "meaning_zh": "做……是……的",
+      "example_from_text": "Il est aussi très facile de surveiller l'eau sous la douche.",
+      "explanation_zh": "這個句型用來評論某個動作的特質（如容易、困難、重要）。注意中間要用介系詞 de 連結後面的動詞原形。"
+    }
+  ]
+}

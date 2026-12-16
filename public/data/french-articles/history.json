@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T01:55:53+08:00",
+  "updatedAt": "2026-12-17T07:55:33+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -8,9 +8,26 @@
     "遠距工作與彈性生活",
     "垃圾減量與回收",
     "紙本閱讀習慣",
-    "週末傳統市集"
+    "週末傳統市集",
+    "居家節能省電"
   ],
   "records": [
+    {
+      "date": "2026-12-17",
+      "topic": "居家節能省電",
+      "topic_fr": "Économie d’énergie",
+      "title_fr": "Moins d'énergie à la maison",
+      "words": [
+        "économie",
+        "énergie",
+        "éteindre",
+        "lumière",
+        "chauffage",
+        "eau",
+        "appareil",
+        "geste"
+      ]
+    },
     {
       "date": "2026-12-16",
       "topic": "週末傳統市集",

@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-16T01:55:53+08:00",
+  "updatedAt": "2026-12-17T07:55:33+08:00",
   "articles": [
+    {
+      "date": "2026-12-17",
+      "topic": "居家節能省電",
+      "topic_fr": "Économie d’énergie",
+      "title_fr": "Moins d'énergie à la maison",
+      "title_zh": "家裡少一點能源消耗",
+      "cefr_level": "A1–A2",
+      "word_count": 104,
+      "vocab_count": 8,
+      "file": "2026-12-17.json"
+    },
     {
       "date": "2026-12-16",
       "topic": "週末傳統市集",
