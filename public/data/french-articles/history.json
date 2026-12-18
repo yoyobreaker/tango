@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T07:55:33+08:00",
+  "updatedAt": "2026-12-19T07:55:35+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -9,9 +9,26 @@
     "垃圾減量與回收",
     "紙本閱讀習慣",
     "週末傳統市集",
-    "居家節能省電"
+    "居家節能省電",
+    "睡眠與身心健康"
   ],
   "records": [
+    {
+      "date": "2026-12-19",
+      "topic": "睡眠與身心健康",
+      "topic_fr": "Sommeil et santé",
+      "title_fr": "Une bonne nuit de repos",
+      "words": [
+        "fatigue",
+        "forme",
+        "esprit",
+        "lumière",
+        "énergie",
+        "sourire",
+        "stress",
+        "clair"
+      ]
+    },
     {
       "date": "2026-12-17",
       "topic": "居家節能省電",

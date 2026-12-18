@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-17T07:55:33+08:00",
+  "updatedAt": "2026-12-19T07:55:35+08:00",
   "articles": [
+    {
+      "date": "2026-12-19",
+      "topic": "睡眠與身心健康",
+      "topic_fr": "Sommeil et santé",
+      "title_fr": "Une bonne nuit de repos",
+      "title_zh": "美好的充分休息",
+      "cefr_level": "A1–A2",
+      "word_count": 109,
+      "vocab_count": 8,
+      "file": "2026-12-19.json"
+    },
     {
       "date": "2026-12-17",
       "topic": "居家節能省電",

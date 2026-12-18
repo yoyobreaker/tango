@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-19",
+  "topic": "睡眠與身心健康",
+  "topic_fr": "Sommeil et santé",
+  "cefr_level": "A1–A2",
+  "title_fr": "Une bonne nuit de repos",
+  "title_zh": "美好的充分休息",
+  "word_count": 109,
+  "content_fr": "Le soir, la fatigue arrive vite après une longue journée de travail. Pour garder une bonne forme, il faut respecter une heure fixe pour aller au lit. Une nuit complète aide le corps et l'esprit à récupérer.\n\nLe matin, le réveil sonne et la lumière du jour entre par la fenêtre. Grâce à un bon repos, la tête est claire et l'énergie revient rapidement. Cette vitalité permet de commencer les activités quotidiennes avec le sourire et beaucoup de motivation.\n\nPrendre soin de son corps commence donc par de bonnes nuits régulières. Dormir assez chaque jour évite le stress et protège notre vitalité. C'est la clé simple pour vivre heureux.",
+  "content_zh": "傍晚時分，經過一天漫長的工作後，疲勞很快就襲來。為了維持良好體態，必須遵守固定的就寢時間。一個完整的夜晚能幫助身體與心靈恢復。\n\n早晨，鬧鐘響起，日光從窗戶透進來。多虧了充足的休息，頭腦清晰，精力也迅速恢復。這種活力讓人能帶著微笑和滿腔動力開始日常活動。\n\n因此，照顧身體要從規律的良好睡眠開始。每天睡足可以避免壓力並保護我們的活力。這是生活快樂的簡單關鍵。",
+  "discussion_question_fr": "À quelle heure est-ce que vous allez vous coucher le soir ?",
+  "discussion_question_zh": "你晚上通常幾點上床睡覺？",
+  "vocabulary": [
+    {
+      "word": "fatigue",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/fa.tiɡ/",
+      "meaning_zh": "疲勞、疲倦",
+      "context_sentence": "Le soir, la fatigue arrive vite après une longue journée de travail.",
+      "context_sentence_zh": "傍晚時分，經過一天漫長的工作後，疲勞很快就襲來。",
+      "surface_forms": [
+        "fatigue"
+      ]
+    },
+    {
+      "word": "forme",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/fɔʁm/",
+      "meaning_zh": "體態、狀態、健康",
+      "context_sentence": "Pour garder une bonne forme, il faut respecter une heure fixe pour aller au lit.",
+      "context_sentence_zh": "為了維持良好體態，必須遵守固定的就寢時間。",
+      "surface_forms": [
+        "forme"
+      ]
+    },
+    {
+      "word": "esprit",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɛs.pʁi/",
+      "meaning_zh": "精神、心智、頭腦",
+      "context_sentence": "Une nuit complète aide le corps et l'esprit à récupérer.",
+      "context_sentence_zh": "一個完整的夜晚能幫助身體與心靈恢復。",
+      "surface_forms": [
+        "esprit"
+      ]
+    },
+    {
+      "word": "lumière",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ly.mjɛʁ/",
+      "meaning_zh": "光線、光芒",
+      "context_sentence": "Le matin, le réveil sonne et la lumière du jour entre par la fenêtre.",
+      "context_sentence_zh": "早晨，鬧鐘響起，日光從窗戶透進來。",
+      "surface_forms": [
+        "lumière"
+      ]
+    },
+    {
+      "word": "énergie",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/e.nɛʁ.ʒi/",
+      "meaning_zh": "精力、活力",
+      "context_sentence": "Grâce à un bon repos, la tête est claire et l'énergie revient rapidement.",
+      "context_sentence_zh": "多虧了充足的休息，頭腦清晰，精力也迅速恢復。",
+      "surface_forms": [
+        "énergie"
+      ]
+    },
+    {
+      "word": "sourire",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/su.ʁiʁ/",
+      "meaning_zh": "微笑",
+      "context_sentence": "Cette vitalité permet de commencer les activités quotidiennes avec le sourire et beaucoup de motivation.",
+      "context_sentence_zh": "這種活力讓人能帶著微笑和滿腔動力開始日常活動。",
+      "surface_forms": [
+        "sourire"
+      ]
+    },
+    {
+      "word": "stress",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/stʁɛs/",
+      "meaning_zh": "壓力",
+      "context_sentence": "Dormir assez chaque jour évite le stress et protège notre vitalité.",
+      "context_sentence_zh": "每天睡足可以避免壓力並保護我們的活力。",
+      "surface_forms": [
+        "stress"
+      ]
+    },
+    {
+      "word": "clair",
+      "gender": "none",
+      "pos": "adj.",
+      "phonetic": "/klɛʁ/",
+      "meaning_zh": "清晰的、明亮的",
+      "context_sentence": "Grâce à un bon repos, la tête est claire et l'énergie revient rapidement.",
+      "context_sentence_zh": "多虧了充足的休息，頭腦清晰，精力也迅速恢復。",
+      "surface_forms": [
+        "claire"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "必須做某事 il faut + 動詞原形",
+      "structure": "il faut + infinitive",
+      "meaning_zh": "必須……、需要……（表達客觀義務）",
+      "example_from_text": "Pour garder une bonne forme, il faut respecter une heure fixe pour aller au lit.",
+      "explanation_zh": "「il faut」是一個非常實用的無人稱句型，後面直接接動詞原形，用來表達「必須」做某事，不指定特定主詞，在 A1 階段常用於給建議或規則。"
+    },
+    {
+      "pattern": "允許或使能夠 permettre de + 動詞原形",
+      "structure": "permettre + de + infinitive",
+      "meaning_zh": "允許……、使能夠……",
+      "example_from_text": "Cette vitalité permet de commencer les activités quotidiennes avec le sourire et beaucoup de motivation.",
+      "explanation_zh": "動詞 permettre 後面若要接另一個動作，需要透過介系詞「de」連接，形成「permettre de + 原形動詞」，用來描述某個事物帶來的功能或效果。"
+    }
+  ]
+}
