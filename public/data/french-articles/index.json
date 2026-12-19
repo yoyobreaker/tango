@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-19T07:55:35+08:00",
+  "updatedAt": "2026-12-20T07:55:34+08:00",
   "articles": [
+    {
+      "date": "2026-12-20",
+      "topic": "城市公共運輸",
+      "topic_fr": "Transports en commun",
+      "title_fr": "Le voyage en ville",
+      "title_zh": "城市中的旅程",
+      "cefr_level": "A1–A2",
+      "word_count": 92,
+      "vocab_count": 8,
+      "file": "2026-12-20.json"
+    },
     {
       "date": "2026-12-19",
       "topic": "睡眠與身心健康",

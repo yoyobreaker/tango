@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-20",
+  "topic": "城市公共運輸",
+  "topic_fr": "Transports en commun",
+  "cefr_level": "A1–A2",
+  "title_fr": "Le voyage en ville",
+  "title_zh": "城市中的旅程",
+  "word_count": 92,
+  "content_fr": "Chaque matin, beaucoup de personnes prennent les transports en commun pour aller travailler ou étudier en ville. Le métro arrive rapidement à la station et offre un voyage confortable sous la terre.\n\nEnsuite, on peut monter dans un bus pour regarder les belles rues et les magasins. Le tramway glisse doucement sur les rails et permet de traverser les grands quartiers sans bruit.\n\nCes moyens de transport sont très pratiques pour tout le monde. Ils aident à voyager facilement, protègent la nature et rendent la vie quotidienne beaucoup plus simple et agréable.",
+  "content_zh": "每天早上，許多人搭乘大眾運輸去城裡工作或學習。地鐵快速抵達車站，並在地下提供舒適的旅程。\n\n接著，人們可以搭乘公車去欣賞美麗的街道和商店。輕軌安靜地在軌道上滑行，讓人們能夠穿越各大街區。\n\n這些交通工具對每個人來說都非常實用。它們幫助大家輕鬆旅行、保護自然，並讓日常生活變得更加簡單愉快。",
+  "discussion_question_fr": "Quel transport en commun préférez-vous utiliser chaque jour ?",
+  "discussion_question_zh": "你每天最喜歡使用哪一種大眾運輸工具？",
+  "vocabulary": [
+    {
+      "word": "métro",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/me.tʁo/",
+      "meaning_zh": "地鐵",
+      "context_sentence": "Le métro arrive rapidement à la station et offre un voyage confortable sous la terre.",
+      "context_sentence_zh": "地鐵快速抵達車站，並在地下提供舒適的旅程。",
+      "surface_forms": [
+        "métro"
+      ]
+    },
+    {
+      "word": "station",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/sta.sjɔ̃/",
+      "meaning_zh": "車站",
+      "context_sentence": "Le métro arrive rapidement à la station et offre un voyage confortable sous la terre.",
+      "context_sentence_zh": "地鐵快速抵達車站，並在地下提供舒適的旅程。",
+      "surface_forms": [
+        "station"
+      ]
+    },
+    {
+      "word": "bus",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/bys/",
+      "meaning_zh": "公車",
+      "context_sentence": "Ensuite, on peut monter dans un bus pour regarder les belles rues et les magasins.",
+      "context_sentence_zh": "接著，人們可以搭乘公車去欣賞美麗的街道和商店。",
+      "surface_forms": [
+        "bus"
+      ]
+    },
+    {
+      "word": "tramway",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/tʁam.wɛ/",
+      "meaning_zh": "輕軌、有軌電車",
+      "context_sentence": "Le tramway glisse doucement sur les rails et permet de traverser les grands quartiers sans bruit.",
+      "context_sentence_zh": "輕軌安靜地在軌道上滑行，讓人們能夠穿越各大街區。",
+      "surface_forms": [
+        "tramway"
+      ]
+    },
+    {
+      "word": "voyage",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/vwa.jaʒ/",
+      "meaning_zh": "旅程、旅行",
+      "context_sentence": "Le métro arrive rapidement à la station et offre un voyage confortable sous la terre.",
+      "context_sentence_zh": "地鐵快速抵達車站，並在地下提供舒適的旅程。",
+      "surface_forms": [
+        "voyage"
+      ]
+    },
+    {
+      "word": "pratique",
+      "gender": "none",
+      "pos": "adj.",
+      "phonetic": "/pʁa.tik/",
+      "meaning_zh": "實用的、方便的",
+      "context_sentence": "Ces moyens de transport sont très pratiques pour tout le monde.",
+      "context_sentence_zh": "這些交通工具對每個人來說都非常實用。",
+      "surface_forms": [
+        "pratiques",
+        "pratique"
+      ]
+    },
+    {
+      "word": "monter",
+      "gender": "none",
+      "pos": "v.intr.",
+      "phonetic": "/mɔ̃.te/",
+      "meaning_zh": "上車、爬上",
+      "context_sentence": "Ensuite, on peut monter dans un bus pour regarder les belles rues et les magasins.",
+      "context_sentence_zh": "接著，人們可以搭乘公車去欣賞美麗的街道和商店。",
+      "surface_forms": [
+        "monter"
+      ]
+    },
+    {
+      "word": "voyager",
+      "gender": "none",
+      "pos": "v.intr.",
+      "phonetic": "/vwa.ja.ʒe/",
+      "meaning_zh": "旅行、移動",
+      "context_sentence": "Ils aident à voyager facilement, protègent la nature et rendent la vie quotidienne beaucoup plus simple et agréable.",
+      "context_sentence_zh": "它們幫助大家輕鬆旅行、保護自然，並讓日常生活變得更加簡單愉快。",
+      "surface_forms": [
+        "voyager"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "表示目的與用途介詞 pour + 原形動詞",
+      "structure": "pour + v.inf.",
+      "meaning_zh": "為了…… / 用來……",
+      "example_from_text": "Ensuite, on peut monter dans un bus pour regarder les belles rues et les magasins.",
+      "explanation_zh": "當你想表達做某事的「目的」時，可在介詞 pour 後面直接接原形動詞（如 pour regarder 為了觀看）。"
+    },
+    {
+      "pattern": "無人稱代名詞 on 的用法",
+      "structure": "on + 單数動詞變化",
+      "meaning_zh": "人們 / 我們 / 大家",
+      "example_from_text": "Ensuite, on peut monter dans un bus pour regarder les belles rues et les magasins.",
+      "explanation_zh": "法文中 on 常泛指「人們」或口語中的「我們」，動詞變化與 il / elle 相同（第三人稱單數）。"
+    },
+    {
+      "pattern": "情態動詞 pouvoir 的現在式",
+      "structure": "pouvoir (conj.) + v.inf.",
+      "meaning_zh": "能夠……",
+      "example_from_text": "Ensuite, on peut monter dans un bus pour regarder les belles rues et les magasins.",
+      "explanation_zh": "pouvoir 是法文高頻情態動詞，後面接原形動詞，用來表達能力或可能性（如 on peut monter 我們可以上車）。"
+    }
+  ]
+}

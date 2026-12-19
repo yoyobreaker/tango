@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T07:55:35+08:00",
+  "updatedAt": "2026-12-20T07:55:34+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -10,9 +10,26 @@
     "紙本閱讀習慣",
     "週末傳統市集",
     "居家節能省電",
-    "睡眠與身心健康"
+    "睡眠與身心健康",
+    "城市公共運輸"
   ],
   "records": [
+    {
+      "date": "2026-12-20",
+      "topic": "城市公共運輸",
+      "topic_fr": "Transports en commun",
+      "title_fr": "Le voyage en ville",
+      "words": [
+        "métro",
+        "station",
+        "bus",
+        "tramway",
+        "voyage",
+        "pratique",
+        "monter",
+        "voyager"
+      ]
+    },
     {
       "date": "2026-12-19",
       "topic": "睡眠與身心健康",
