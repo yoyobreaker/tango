@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T07:55:34+08:00",
+  "updatedAt": "2026-12-21T07:55:37+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -11,9 +11,26 @@
     "週末傳統市集",
     "居家節能省電",
     "睡眠與身心健康",
-    "城市公共運輸"
+    "城市公共運輸",
+    "物品維修與二手好物"
   ],
   "records": [
+    {
+      "date": "2026-12-21",
+      "topic": "物品維修與二手好物",
+      "topic_fr": "Réparer et réutiliser",
+      "title_fr": "Donner une seconde vie",
+      "words": [
+        "objet",
+        "casser",
+        "jeter",
+        "réparer",
+        "atelier",
+        "meuble",
+        "brocante",
+        "occasion"
+      ]
+    },
     {
       "date": "2026-12-20",
       "topic": "城市公共運輸",

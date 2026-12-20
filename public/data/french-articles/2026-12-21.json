@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-21",
+  "topic": "物品維修與二手好物",
+  "topic_fr": "Réparer et réutiliser",
+  "cefr_level": "A1–A2",
+  "title_fr": "Donner une seconde vie",
+  "title_zh": "賦予物品第二次生命",
+  "word_count": 108,
+  "content_fr": "Aujourd'hui, beaucoup de gens achètent des objets neufs trop vite. Quand une chaise ou une veste casse, il est facile de la jeter. Pourtant, réparer les choses est une meilleure idée pour notre planète et notre portefeuille. \n\nDans ma ville, il existe un atelier populaire chaque samedi. Les voisins se réunissent pour réparer un meuble ancien, un vêtement ou un petit appareil électrique. C'est gratuit, utile et très convivial. \n\nSi vous ne pouvez pas réparer, la brocante est une option formidable. On trouve des livres, des tables et des habits uniques à petit prix. Acheter d'occasion aide à protéger la nature et donne du sens à nos achats.",
+  "content_zh": "今天，很多人太快買新物品。當一張椅子或一件外套壞掉時，丟掉它很容易。然而，修理東西對於我們的地球和錢包來說是個更好的主意。\n\n在我的城市裡，每週六都有一個受歡迎的工作坊。鄰居們聚在一起修理舊家具、衣服或小型電器。這免費、有用且非常友善。\n\n如果你無法修理，跳蚤市場是一個極佳的選擇。我們可以用小錢找到書本、桌子和獨特的衣服。買二手有助於保護自然，並賦予我們的購買意義。",
+  "discussion_question_fr": "Aimez-vous acheter des objets d'occasion ?",
+  "discussion_question_zh": "你喜歡買二手物品嗎？",
+  "vocabulary": [
+    {
+      "word": "objet",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɔb.ʒɛ/",
+      "meaning_zh": "物品、物件",
+      "context_sentence": "Aujourd'hui, beaucoup de gens achètent des objets neufs trop vite.",
+      "context_sentence_zh": "今天，很多人太快買新物品。",
+      "surface_forms": [
+        "objets"
+      ]
+    },
+    {
+      "word": "casser",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/ka.se/",
+      "meaning_zh": "打破、弄壞",
+      "context_sentence": "Quand une chaise ou une veste casse, il est facile de la jeter.",
+      "context_sentence_zh": "當一張椅子或一件外套壞掉時，丟掉它很容易。",
+      "surface_forms": [
+        "casse"
+      ]
+    },
+    {
+      "word": "jeter",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/ʒə.te/",
+      "meaning_zh": "丟棄、扔掉",
+      "context_sentence": "Quand une chaise ou une veste casse, il est facile de la jeter.",
+      "context_sentence_zh": "當一張椅子或一件外套壞掉時，丟掉它很容易。",
+      "surface_forms": [
+        "jeter"
+      ]
+    },
+    {
+      "word": "réparer",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/ʁe.pa.ʁe/",
+      "meaning_zh": "修理、修補",
+      "context_sentence": "Pourtant, réparer les choses est une meilleure idée pour notre planète et notre portefeuille.",
+      "context_sentence_zh": "然而，修理東西對於我們的地球和錢包來說是個更好的主意。",
+      "surface_forms": [
+        "réparer"
+      ]
+    },
+    {
+      "word": "atelier",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/a.tə.lje/",
+      "meaning_zh": "工作坊、車間",
+      "context_sentence": "Dans ma ville, il existe un atelier populaire chaque samedi.",
+      "context_sentence_zh": "在我的城市裡，每週六都有一個受歡迎的工作坊。",
+      "surface_forms": [
+        "atelier"
+      ]
+    },
+    {
+      "word": "meuble",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/mœbl/",
+      "meaning_zh": "家具",
+      "context_sentence": "Les voisins se réunissent pour réparer un meuble ancien, un vêtement ou un petit appareil électrique.",
+      "context_sentence_zh": "鄰居們聚在一起修理舊家具、衣服或小型電器。",
+      "surface_forms": [
+        "meuble"
+      ]
+    },
+    {
+      "word": "brocante",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/bʁɔ.kɑ̃t/",
+      "meaning_zh": "跳蚤市場、舊貨鋪",
+      "context_sentence": "Si vous ne pouvez pas réparer, la brocante est une option formidable.",
+      "context_sentence_zh": "如果你無法修理，跳蚤市場是一個極佳的選擇。",
+      "surface_forms": [
+        "brocante"
+      ]
+    },
+    {
+      "word": "occasion",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ɔ.ka.zjɔ̃/",
+      "meaning_zh": "機會、二手（d'occasion 意為二手的）",
+      "context_sentence": "Acheter d'occasion aide à protéger la nature et donne du sens à nos achats.",
+      "context_sentence_zh": "買二手有助於保護自然，並賦予我們的購買意義。",
+      "surface_forms": [
+        "occasion"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "表「為了做某事」：pour + 動詞原形",
+      "structure": "pour + infinitif",
+      "meaning_zh": "為了……",
+      "example_from_text": "Pourtant, réparer les choses est une meilleure idée pour notre planète et notre portefeuille.",
+      "explanation_zh": "在此句中「pour」後面接名詞表示為了某個目標或對象（為了我們的地球與錢包）。同理，若接原形動詞則表示「為了去做某事」，是 A1-A2 非常高頻的表達方式。"
+    },
+    {
+      "pattern": "客觀客廳／客觀事實：il est + 形容詞 + de + 動詞原形",
+      "structure": "il est + adj. + de + infinitif",
+      "meaning_zh": "做……是……的",
+      "example_from_text": "Quand une chaise ou une veste casse, il est facile de la jeter.",
+      "explanation_zh": "「Il est facile de...」用來表達「做某事是容易的」。其中的 il 是虛主詞，真正的主詞是後面「de jeter」所引導的動作，能讓句子結構更簡潔自然。"
+    }
+  ]
+}
