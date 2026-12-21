@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-22",
+  "topic": "慢步調旅行",
+  "topic_fr": "Voyage lent",
+  "cefr_level": "A1–A2",
+  "title_fr": "Voyager en train",
+  "title_zh": "乘火車旅行",
+  "word_count": 89,
+  "content_fr": "Aujourd'hui, je prends le train pour découvrir un petit village. Le voyage est calme et agréable. Je regarde par la fenêtre les belles montagnes et les champs verts.\n\nArrivé à la gare, je marche dans les petites rues tranquilles. Je visite la place principale et je discute avec un vieux monsieur souriant. Il m'explique l'histoire de ce joli bourg.\n\nLe soir, je goûte un plat chaud dans un petit restaurant familial. Cette façon de voyager change tout. Je prends enfin le temps d'observer chaque détail de la vie locale.",
+  "content_zh": "今天，我搭火車去探索一個小村莊。旅程安靜又舒適。我透過窗戶看著美麗的山脈與綠色的田野。\n\n到達車站後，我在安靜的小街道上散步。我參觀主要的廣場，並同一位微笑的老先生聊天。他向我解釋這個美麗集鎮的歷史。\n\n晚上，我在一家小型的家族餐廳品嚐熱騰騰的菜餚。這種旅行方式改變了一切。我終於有時間觀察當地生活的每一個細節。",
+  "discussion_question_fr": "Aimes-tu voyager lentement en train ?",
+  "discussion_question_zh": "你喜歡搭火車慢慢旅行嗎？",
+  "vocabulary": [
+    {
+      "word": "train",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/tʁɛ̃/",
+      "meaning_zh": "火車",
+      "context_sentence": "Aujourd'hui, je prends le train pour découvrir un petit village.",
+      "context_sentence_zh": "今天，我搭火車去探索一個小村莊。",
+      "surface_forms": [
+        "train"
+      ]
+    },
+    {
+      "word": "village",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/vi.laʒ/",
+      "meaning_zh": "村莊",
+      "context_sentence": "Aujourd'hui, je prends le train pour découvrir un petit village.",
+      "context_sentence_zh": "今天，我搭火車去探索一個小村莊。",
+      "surface_forms": [
+        "village"
+      ]
+    },
+    {
+      "word": "fenêtre",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/fə.nɛtʁ/",
+      "meaning_zh": "窗戶",
+      "context_sentence": "Je regarde par la fenêtre les belles montagnes et les champs verts.",
+      "context_sentence_zh": "我透過窗戶看著美麗的山脈與綠色的田野。",
+      "surface_forms": [
+        "fenêtre"
+      ]
+    },
+    {
+      "word": "montagne",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/mɔ̃.taɲ/",
+      "meaning_zh": "山脈",
+      "context_sentence": "Je regarde par la fenêtre les belles montagnes et les champs verts.",
+      "context_sentence_zh": "我透過窗戶看著美麗的山脈與綠色的田野。",
+      "surface_forms": [
+        "montagnes"
+      ]
+    },
+    {
+      "word": "gare",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ɡaʁ/",
+      "meaning_zh": "車站",
+      "context_sentence": "Arrivé à la gare, je marche dans les petites rues tranquilles.",
+      "context_sentence_zh": "到達車站後，我在安靜的小街道上散步。",
+      "surface_forms": [
+        "gare"
+      ]
+    },
+    {
+      "word": "rue",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʁy/",
+      "meaning_zh": "街道",
+      "context_sentence": "Arrivé à la gare, je marche dans les petites rues tranquilles.",
+      "context_sentence_zh": "到達車站後，我在安靜的小街道上散步。",
+      "surface_forms": [
+        "rues"
+      ]
+    },
+    {
+      "word": "histoire",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/is.twaʁ/",
+      "meaning_zh": "歷史",
+      "context_sentence": "Il m'explique l'histoire de ce joli bourg.",
+      "context_sentence_zh": "他向我解釋這個美麗集鎮的歷史。",
+      "surface_forms": [
+        "histoire"
+      ]
+    },
+    {
+      "word": "restaurant",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ʁɛs.tɔ.ʁɑ̃/",
+      "meaning_zh": "餐廳",
+      "context_sentence": "Le soir, je goûte un plat chaud dans un petit restaurant familial.",
+      "context_sentence_zh": "晚上，我在一家小型的家族餐廳品嚐熱騰騰的菜餚。",
+      "surface_forms": [
+        "restaurant"
+      ]
+    },
+    {
+      "word": "temps",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/tɑ̃/",
+      "meaning_zh": "時間",
+      "context_sentence": "Je prends enfin le temps d'observer chaque détail de la vie locale.",
+      "context_sentence_zh": "我終於有時間觀察當地生活的每一個細節。",
+      "surface_forms": [
+        "temps"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "現在式動詞第一群 (Verbes du 1er groupe au présent - prendre / marcher)",
+      "structure": "Sujet + Verbe en -er (conjugaison de base)",
+      "meaning_zh": "表達現在正在進行或習慣的動作",
+      "example_from_text": "Je marche dans les petites rues tranquilles.",
+      "explanation_zh": "以 marcher 為例，第一群動詞（字尾 -er）在主詞 je 時詞尾改為 -e。表達日常生活與旅行動作非常實用。"
+    },
+    {
+      "pattern": "花時間做某事 (Prendre le temps de + infinitif)",
+      "structure": "Prendre + le temps + de + 原形動詞",
+      "meaning_zh": "花時間去......",
+      "example_from_text": "Je prends enfin le temps d'observer chaque détail de la vie locale.",
+      "explanation_zh": "這是慢步調旅行（Voyage lent）的核心句型，用來表達刻意放慢腳步、細細品味生活的態度。"
+    }
+  ]
+}

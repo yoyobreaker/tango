@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T07:55:37+08:00",
+  "updatedAt": "2026-12-22T07:55:40+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -12,9 +12,27 @@
     "居家節能省電",
     "睡眠與身心健康",
     "城市公共運輸",
-    "物品維修與二手好物"
+    "物品維修與二手好物",
+    "慢步調旅行"
   ],
   "records": [
+    {
+      "date": "2026-12-22",
+      "topic": "慢步調旅行",
+      "topic_fr": "Voyage lent",
+      "title_fr": "Voyager en train",
+      "words": [
+        "train",
+        "village",
+        "fenêtre",
+        "montagne",
+        "gare",
+        "rue",
+        "histoire",
+        "restaurant",
+        "temps"
+      ]
+    },
     {
       "date": "2026-12-21",
       "topic": "物品維修與二手好物",

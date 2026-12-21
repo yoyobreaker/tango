@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-21T07:55:37+08:00",
+  "updatedAt": "2026-12-22T07:55:40+08:00",
   "articles": [
+    {
+      "date": "2026-12-22",
+      "topic": "慢步調旅行",
+      "topic_fr": "Voyage lent",
+      "title_fr": "Voyager en train",
+      "title_zh": "乘火車旅行",
+      "cefr_level": "A1–A2",
+      "word_count": 89,
+      "vocab_count": 9,
+      "file": "2026-12-22.json"
+    },
     {
       "date": "2026-12-21",
       "topic": "物品維修與二手好物",
