@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-23",
+  "topic": "城市公園與綠地",
+  "topic_fr": "Espaces verts",
+  "cefr_level": "A1–A2",
+  "title_fr": "Une promenade au parc",
+  "title_zh": "在公園散步",
+  "word_count": 111,
+  "content_fr": "Aujourd'hui, il fait beau et le soleil brille. Je décide de visiter le grand parc de la ville pour respirer un peu d'air pur. Ce lieu offre une vue magnifique sur de grands arbres verts et des fleurs colorées.\n\nPendant le week-end, beaucoup de familles viennent ici pour marcher, courir ou jouer au ballon. Les enfants rient et courent sur la pelouse douce. Je trouve un banc calme près du petit lac pour lire mon livre préféré et écouter le chant des oiseaux.\n\nCette pause verte aide vraiment à oublier le stress de la semaine. C'est simple, agréable et gratuit. Je rentre chez moi avec le sourire et beaucoup d'énergie positive.",
+  "content_zh": "今天天氣很好，陽光普照。我決定去參觀城市的巨大公園，呼吸一點新鮮空氣。這個地方提供大片綠樹與彩色花朵的壯麗景色。\n\n週末時，許多家庭來這裡散步、跑步或打球。孩子們在柔軟的草坪上歡笑奔跑。我在小湖旁找到一張安靜的長椅，閱讀我最喜歡的書並聆聽鳥兒的歌聲。\n\n這段綠色小憩真的有助於忘記一週的壓力。這很簡單、愉快又免費。我帶著微笑和滿滿的正能量回家。",
+  "discussion_question_fr": "Quel est votre parc préféré dans votre ville et pourquoi ?",
+  "discussion_question_zh": "您在您的城市中最喜歡哪個公園？為什麼？",
+  "vocabulary": [
+    {
+      "word": "soleil",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/sɔ.lɛj/",
+      "meaning_zh": "陽光，太陽",
+      "context_sentence": "Aujourd'hui, il fait beau et le soleil brille.",
+      "context_sentence_zh": "今天天氣很好，陽光普照。",
+      "surface_forms": [
+        "soleil"
+      ]
+    },
+    {
+      "word": "arbre",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/aʁbʁ/",
+      "meaning_zh": "樹",
+      "context_sentence": "Ce lieu offre une vue magnifique sur de grands arbres verts et des fleurs colorées.",
+      "context_sentence_zh": "這個地方提供大片綠樹與彩色花朵的壯麗景色。",
+      "surface_forms": [
+        "arbres"
+      ]
+    },
+    {
+      "word": "fleur",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/flœʁ/",
+      "meaning_zh": "花",
+      "context_sentence": "Ce lieu offre une vue magnifique sur de grands arbres verts et des fleurs colorées.",
+      "context_sentence_zh": "這個地方提供大片綠樹與彩色花朵的壯麗景色。",
+      "surface_forms": [
+        "fleurs"
+      ]
+    },
+    {
+      "word": "pelouse",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/pə.luz/",
+      "meaning_zh": "草坪",
+      "context_sentence": "Les enfants rient et courent sur la pelouse douce.",
+      "context_sentence_zh": "孩子們在柔軟的草坪上歡笑奔跑。",
+      "surface_forms": [
+        "pelouse"
+      ]
+    },
+    {
+      "word": "banc",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/bɑ̃/",
+      "meaning_zh": "長椅，長凳",
+      "context_sentence": "Je trouve un banc calme près du petit lac pour lire mon livre préféré et écouter le chant des oiseaux.",
+      "context_sentence_zh": "我在小湖旁找到一張安靜的長椅，閱讀我最喜歡的書並聆聽鳥兒的歌聲。",
+      "surface_forms": [
+        "banc"
+      ]
+    },
+    {
+      "word": "lac",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/lak/",
+      "meaning_zh": "湖",
+      "context_sentence": "Je trouve un banc calme près du petit lac pour lire mon livre préféré et écouter le chant des oiseaux.",
+      "context_sentence_zh": "我在小湖旁找到一張安靜的長椅，閱讀我最喜歡的書並聆聽鳥兒的歌聲。",
+      "surface_forms": [
+        "lac"
+      ]
+    },
+    {
+      "word": "oiseau",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/wa.zo/",
+      "meaning_zh": "鳥",
+      "context_sentence": "Je trouve un banc calme près du petit lac pour lire mon livre préféré et écouter le chant des oiseaux.",
+      "context_sentence_zh": "我在小湖旁找到一張安靜的長椅，閱讀我最喜歡的書並聆聽鳥兒的歌聲。",
+      "surface_forms": [
+        "oiseaux"
+      ]
+    },
+    {
+      "word": "sourire",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/su.ʁiʁ/",
+      "meaning_zh": "微笑",
+      "context_sentence": "Je rentre chez moi avec le sourire et beaucoup d'énergie positive.",
+      "context_sentence_zh": "我帶著微笑和滿滿的正能量回家。",
+      "surface_forms": [
+        "sourire"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "天氣表達 (Il fait beau)",
+      "structure": "Il + faire (現在式第三人稱單數) + 形容詞",
+      "meaning_zh": "天氣很好",
+      "example_from_text": "Aujourd'hui, il fait beau et le soleil brille.",
+      "explanation_zh": "法文描述天氣常用「Il fait + 形容詞」的句型，例如 il fait beau（天氣好）、il fait froid（天氣冷）。"
+    },
+    {
+      "pattern": "決心做某事 (Décider de + 原形動詞)",
+      "structure": "Sujet + décider de + Verb (infinitif)",
+      "meaning_zh": "決定去做某事",
+      "example_from_text": "Je décide de visiter le grand parc de la ville pour respirer un peu d'air pur.",
+      "explanation_zh": "當動詞 décider 後方接另一個動作時，必須透過介系詞「de」連接原形動詞，表示下定決心要做某事。"
+    }
+  ]
+}

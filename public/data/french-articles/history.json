@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T07:55:40+08:00",
+  "updatedAt": "2026-12-23T07:55:35+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -13,9 +13,26 @@
     "睡眠與身心健康",
     "城市公共運輸",
     "物品維修與二手好物",
-    "慢步調旅行"
+    "慢步調旅行",
+    "城市公園與綠地"
   ],
   "records": [
+    {
+      "date": "2026-12-23",
+      "topic": "城市公園與綠地",
+      "topic_fr": "Espaces verts",
+      "title_fr": "Une promenade au parc",
+      "words": [
+        "soleil",
+        "arbre",
+        "fleur",
+        "pelouse",
+        "banc",
+        "lac",
+        "oiseau",
+        "sourire"
+      ]
+    },
     {
       "date": "2026-12-22",
       "topic": "慢步調旅行",
