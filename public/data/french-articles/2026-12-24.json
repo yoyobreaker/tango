@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-24",
+  "topic": "社群媒體與真實交流",
+  "topic_fr": "Réseaux et rencontres",
+  "cefr_level": "A1–A2",
+  "title_fr": "Un vrai sourire",
+  "title_zh": "一個真誠的微笑",
+  "word_count": 98,
+  "content_fr": "Aujourd'hui, beaucoup de personnes regardent leur téléphone toute la journée. Sur Internet, nous voyons des milliers de photos et nous cliquons sur un cœur pour dire bonjour. Mais est-ce suffisant pour être heureux ?\n\nParfois, le téléphone prend toute notre attention. Pourtant, discuter avec un ami en face à face est beaucoup plus important. Boire un café ensemble, regarder les yeux de l'autre et écouter sa voix apportent une vraie joie que l'ordinateur ne donne pas.\n\nAlors, ce soir, fermons l'application et sortons. Retrouvons nos proches pour partager un moment simple. Un sourire réel vaut mille messages virtuels.",
+  "content_zh": "今天，許多人一整天都看著手機。在網路上，我們看到成千上萬張照片，並點擊愛心來打招呼。但是，這樣足以感到快樂嗎？\n\n有時候，手機佔去了我們所有的注意力。然而，與朋友面對面聊天重要得多。一起喝杯咖啡、看著對方的眼睛並傾聽他的聲音，會帶來電腦無法給予的真實喜悅。\n\n所以，今天晚上，讓我們關閉應用程式並出門吧。與摯愛聚在一起，分享簡單的時刻。一個真實的微笑勝過一千條虛擬訊息。",
+  "discussion_question_fr": "Préférez-vous parler avec vos amis sur Internet ou en face à face ?",
+  "discussion_question_zh": "你比較喜歡在網路上還是面對面和朋友聊天？",
+  "vocabulary": [
+    {
+      "word": "personne",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/pɛʁ.sɔn/",
+      "meaning_zh": "人、個人",
+      "context_sentence": "Aujourd'hui, beaucoup de personnes regardent leur téléphone toute la journée.",
+      "context_sentence_zh": "今天，許多人一整天都看著手機。",
+      "surface_forms": [
+        "personnes"
+      ]
+    },
+    {
+      "word": "journée",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʒuʁ.ne/",
+      "meaning_zh": "一整天、白天",
+      "context_sentence": "Aujourd'hui, beaucoup de personnes regardent leur téléphone toute la journée.",
+      "context_sentence_zh": "今天，許多人一整天都看著手機。",
+      "surface_forms": [
+        "journée"
+      ]
+    },
+    {
+      "word": "cœur",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/kœʁ/",
+      "meaning_zh": "心、此處指社群媒體的「愛心」按讚",
+      "context_sentence": "Sur Internet, nous voyons des milliers de photos et nous cliquons sur un cœur pour dire bonjour.",
+      "context_sentence_zh": "在網路上，我們看到成千上萬張照片，並點擊愛心來打招呼。",
+      "surface_forms": [
+        "cœur"
+      ]
+    },
+    {
+      "word": "attention",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/a.tɑ̃.sjɔ̃/",
+      "meaning_zh": "注意力",
+      "context_sentence": "Parfois, le téléphone prend toute notre attention.",
+      "context_sentence_zh": "有時候，手機佔去了我們所有的注意力。",
+      "surface_forms": [
+        "attention"
+      ]
+    },
+    {
+      "word": "ami",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/a.mi/",
+      "meaning_zh": "朋友",
+      "context_sentence": "Pourtant, discuter avec un ami en face à face est beaucoup plus important.",
+      "context_sentence_zh": "然而，與朋友面對面聊天重要得多。",
+      "surface_forms": [
+        "ami"
+      ]
+    },
+    {
+      "word": "voix",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/vwa/",
+      "meaning_zh": "聲音",
+      "context_sentence": "Boire un café ensemble, regarder les yeux de l'autre et écouter sa voix apportent une vraie joie que l'ordinateur ne donne pas.",
+      "context_sentence_zh": "一起喝杯咖啡、看著對方的眼睛並傾聽他的聲音，會帶來電腦無法給予的真實喜悅。",
+      "surface_forms": [
+        "voix"
+      ]
+    },
+    {
+      "word": "joie",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʒwa/",
+      "meaning_zh": "喜悅、快樂",
+      "context_sentence": "Boire un café ensemble, regarder les yeux de l'autre et écouter sa voix apportent une vraie joie que l'ordinateur ne donne pas.",
+      "context_sentence_zh": "一起喝杯咖啡、看著對方的眼睛並傾聽他的聲音，會帶來電腦無法給予的真實喜悅。",
+      "surface_forms": [
+        "joie"
+      ]
+    },
+    {
+      "word": "sourire",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/su.ʁiʁ/",
+      "meaning_zh": "微笑",
+      "context_sentence": "Un sourire réel vaut mille messages virtuels.",
+      "context_sentence_zh": "一個真實的微笑勝過一千條虛擬訊息。",
+      "surface_forms": [
+        "sourire"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "比較級表達 plus + 形容詞 (plus important)",
+      "structure": "plus + adj. + que",
+      "meaning_zh": "比……更……",
+      "example_from_text": "Pourtant, discuter avec un ami en face à face est beaucoup plus important.",
+      "explanation_zh": "法文用「plus + 形容詞」來表達程度比較。「beaucoup plus」表示「重要得多」，是 A1-A2 非常實用的句型。"
+    },
+    {
+      "pattern": "命令式祈使句 (fermons, sortons)",
+      "structure": "動詞直接使用 nous 變化（去除 nous）或直接用第一人稱複數",
+      "meaning_zh": "讓我們……吧！",
+      "example_from_text": "Alors, ce soir, fermons l'application et sortons.",
+      "explanation_zh": "此處使用第一人稱複數（nous）的命令式，相當於英語的 Let's...，用來邀請大家一起做某事，語氣親切且充滿號召力。"
+    }
+  ]
+}

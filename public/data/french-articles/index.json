@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-23T07:55:35+08:00",
+  "updatedAt": "2026-12-24T07:55:38+08:00",
   "articles": [
+    {
+      "date": "2026-12-24",
+      "topic": "社群媒體與真實交流",
+      "topic_fr": "Réseaux et rencontres",
+      "title_fr": "Un vrai sourire",
+      "title_zh": "一個真誠的微笑",
+      "cefr_level": "A1–A2",
+      "word_count": 98,
+      "vocab_count": 8,
+      "file": "2026-12-24.json"
+    },
     {
       "date": "2026-12-23",
       "topic": "城市公園與綠地",

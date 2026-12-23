@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T07:55:35+08:00",
+  "updatedAt": "2026-12-24T07:55:38+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -14,9 +14,26 @@
     "城市公共運輸",
     "物品維修與二手好物",
     "慢步調旅行",
-    "城市公園與綠地"
+    "城市公園與綠地",
+    "社群媒體與真實交流"
   ],
   "records": [
+    {
+      "date": "2026-12-24",
+      "topic": "社群媒體與真實交流",
+      "topic_fr": "Réseaux et rencontres",
+      "title_fr": "Un vrai sourire",
+      "words": [
+        "personne",
+        "journée",
+        "cœur",
+        "attention",
+        "ami",
+        "voix",
+        "joie",
+        "sourire"
+      ]
+    },
     {
       "date": "2026-12-23",
       "topic": "城市公園與綠地",
