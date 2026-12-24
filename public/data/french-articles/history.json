@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T07:55:38+08:00",
+  "updatedAt": "2026-12-25T07:55:36+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -15,9 +15,27 @@
     "物品維修與二手好物",
     "慢步調旅行",
     "城市公園與綠地",
-    "社群媒體與真實交流"
+    "社群媒體與真實交流",
+    "自家下廚的樂趣"
   ],
   "records": [
+    {
+      "date": "2026-12-25",
+      "topic": "自家下廚的樂趣",
+      "topic_fr": "Cuisiner à la maison",
+      "title_fr": "Un repas simple et sain",
+      "words": [
+        "soir",
+        "frigo",
+        "ingrédient",
+        "couper",
+        "assiette",
+        "dépenser",
+        "argent",
+        "joie",
+        "essayer"
+      ]
+    },
     {
       "date": "2026-12-24",
       "topic": "社群媒體與真實交流",

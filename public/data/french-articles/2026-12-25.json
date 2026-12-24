@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-25",
+  "topic": "自家下廚的樂趣",
+  "topic_fr": "Cuisiner à la maison",
+  "cefr_level": "A1–A2",
+  "title_fr": "Un repas simple et sain",
+  "title_zh": "一頓簡單又健康的餐點",
+  "word_count": 91,
+  "content_fr": "Le soir, je préfère préparer mon dîner à la maison. C'est facile et agréable après une longue journée.\n\nJe regarde dans mon frigo et je choisis des ingrédients frais. Je coupe des tomates, du poulet et du pain. Avec un peu d'huile d'olive, je prépare une assiette délicieuse. Je ne dépense pas beaucoup d'argent, et c'est beaucoup plus sain que le restaurant.\n\nJ'écoute de la musique douce pendant que je cuisine. Manger mon propre repas chaud me donne beaucoup de joie. Demain, je veux essayer une nouvelle recette avec des champignons.",
+  "content_zh": "晚上，我比較喜歡在家裡準備晚餐。經過漫長的一天後，這樣做既簡單又舒服。\n\n我查看冰箱並選擇新鮮的食材。我切了番茄、雞肉和麵包。加一點橄欖油，我準備了一盤美味的料理。我沒有花很多錢，而且比去餐廳健康很多。\n\n我在煮飯時聽著輕柔的音樂。吃著自己做的熱騰騰餐點帶給我許多快樂。明天，我想嘗試用蘑菇做一項新食譜。",
+  "discussion_question_fr": "Aimes-tu cuisiner le soir chez toi ?",
+  "discussion_question_zh": "你喜歡晚上在家自己煮飯嗎？",
+  "vocabulary": [
+    {
+      "word": "soir",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/swaʁ/",
+      "meaning_zh": "晚上、傍晚",
+      "context_sentence": "Le soir, je préfère préparer mon dîner à la maison.",
+      "context_sentence_zh": "晚上，我比較喜歡在家裡準備晚餐。",
+      "surface_forms": [
+        "soir"
+      ]
+    },
+    {
+      "word": "frigo",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/fʁi.ɡo/",
+      "meaning_zh": "冰箱（口語）",
+      "context_sentence": "Je regarde dans mon frigo et je choisis des ingrédients frais.",
+      "context_sentence_zh": "我查看冰箱並選擇新鮮的食材。",
+      "surface_forms": [
+        "frigo"
+      ]
+    },
+    {
+      "word": "ingrédient",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɛ̃.ɡʁe.djɑ̃/",
+      "meaning_zh": "食材、原料",
+      "context_sentence": "Je regarde dans mon frigo et je choisis des ingrédients frais.",
+      "context_sentence_zh": "我查看冰箱並選擇新鮮的食材。",
+      "surface_forms": [
+        "ingrédients"
+      ]
+    },
+    {
+      "word": "couper",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/ku.pe/",
+      "meaning_zh": "切、割",
+      "context_sentence": "Je coupe des tomates, du poulet et du pain.",
+      "context_sentence_zh": "我切了番茄、雞肉和麵包。",
+      "surface_forms": [
+        "coupe"
+      ]
+    },
+    {
+      "word": "assiette",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/a.sjɛt/",
+      "meaning_zh": "盤子、一盤菜",
+      "context_sentence": "Avec un peu d'huile d'olive, je prépare une assiette délicieuse.",
+      "context_sentence_zh": "加一點橄欖油，我準備了一盤美味的料理。",
+      "surface_forms": [
+        "assiette"
+      ]
+    },
+    {
+      "word": "dépenser",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/de.pɑ̃.se/",
+      "meaning_zh": "花費（金錢）",
+      "context_sentence": "Je ne dépense pas beaucoup d'argent, et c'est beaucoup plus sain que le restaurant.",
+      "context_sentence_zh": "我沒有花很多錢，而且比去餐廳健康很多。",
+      "surface_forms": [
+        "dépense"
+      ]
+    },
+    {
+      "word": "argent",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/aʁ.ʒɑ̃/",
+      "meaning_zh": "錢、金錢",
+      "context_sentence": "Je ne dépense pas beaucoup d'argent, et c'est beaucoup plus sain que le restaurant.",
+      "context_sentence_zh": "我沒有花很多錢，而且比去餐廳健康很多。",
+      "surface_forms": [
+        "argent"
+      ]
+    },
+    {
+      "word": "joie",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʒwa/",
+      "meaning_zh": "喜悅、快樂",
+      "context_sentence": "Manger mon propre repas chaud me donne beaucoup de joie.",
+      "context_sentence_zh": "吃著自己做的熱騰騰餐點帶給我許多快樂。",
+      "surface_forms": [
+        "joie"
+      ]
+    },
+    {
+      "word": "essayer",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/e.se.je/",
+      "meaning_zh": "嘗試、試圖",
+      "context_sentence": "Demain, je veux essayer une nouvelle recette avec des champignons.",
+      "context_sentence_zh": "明天，我想嘗試用蘑菇做一項新食譜。",
+      "surface_forms": [
+        "essayer"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "表達喜好與傾向：préférer + 動詞原形",
+      "structure": "Sujet + préférer (變位) + 動詞原形",
+      "meaning_zh": "比較喜歡做某事",
+      "example_from_text": "Le soir, je préfère préparer mon dîner à la maison.",
+      "explanation_zh": "préférer 意指「更喜歡、偏好」。後面直接接動詞原形（infinitif）時，不需加介系詞，非常適合用來表達日常生活的個人喜好。"
+    },
+    {
+      "pattern": "否定句型：ne ... pas",
+      "structure": "Sujet + ne (n') + 動詞 + pas + 其他",
+      "meaning_zh": "不……",
+      "example_from_text": "Je ne dépense pas beaucoup d'argent...",
+      "explanation_zh": "這是法文最基礎的否定結構。將動詞夾在 ne（子音前）與 pas 之間。若動詞開頭是母音或無聲 h，ne 需縮寫為 n'。"
+    },
+    {
+      "pattern": "近未來式：vouloir + 動詞原形（表達意願）",
+      "structure": "Sujet + vouloir (變位) + 動詞原形",
+      "meaning_zh": "想要做某事",
+      "example_from_text": "Demain, je veux essayer une nouvelle recette...",
+      "explanation_zh": "vouloir（想要）是高頻動詞。透過「vouloir + 動詞原形」的組合，初學者可以輕鬆表達自己接下來想完成的計畫或願望。"
+    }
+  ]
+}

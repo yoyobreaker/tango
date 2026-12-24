@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-24T07:55:38+08:00",
+  "updatedAt": "2026-12-25T07:55:36+08:00",
   "articles": [
+    {
+      "date": "2026-12-25",
+      "topic": "自家下廚的樂趣",
+      "topic_fr": "Cuisiner à la maison",
+      "title_fr": "Un repas simple et sain",
+      "title_zh": "一頓簡單又健康的餐點",
+      "cefr_level": "A1–A2",
+      "word_count": 91,
+      "vocab_count": 9,
+      "file": "2026-12-25.json"
+    },
     {
       "date": "2026-12-24",
       "topic": "社群媒體與真實交流",
