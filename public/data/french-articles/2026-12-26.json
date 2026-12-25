@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-26",
+  "topic": "日常散步與運動",
+  "topic_fr": "Sport au quotidien",
+  "cefr_level": "A1–A2",
+  "title_fr": "Marcher trente minutes par jour",
+  "title_zh": "每天走路三十分鐘",
+  "word_count": 100,
+  "content_fr": "Aujourd'hui, beaucoup de personnes oublient de bouger. Le travail et la maison prennent toute la journée. Pourtant, faire une promenade tous les jours est très facile et bon pour le corps.\n\nMarcher pendant trente minutes aide à garder la forme. C'est une activité simple. Pas besoin de chaussures chères ou d'un grand terrain de sport. Il suffit de porter des chaussures confortables et de sortir dans la rue.\n\nPendant la marche, l'esprit se libère. On regarde les arbres, les maisons et le ciel. C'est un moment calme qui donne de l'énergie pour toute la semaine. Alors, commencez dès aujourd'hui !",
+  "content_zh": "今天，許多人都忘記要活動身體。工作和家務佔去了整天。然而，每天去散步非常容易，而且對身體很好。\n\n走路三十分鐘有助於保持體態。這是一項簡單的活動。不需要昂貴的鞋子或大型運動場。只需要穿上舒適的鞋子，走到街上即可。\n\n在散步的過程中，心靈得到了解放。人們看著樹木、房屋和天空。這是一個安靜的時刻，能為整週帶來活力。那麼，從今天就開始吧！",
+  "discussion_question_fr": "Aimez-vous marcher dans votre quartier le soir ?",
+  "discussion_question_zh": "你喜歡晚上在你的社區散步嗎？",
+  "vocabulary": [
+    {
+      "word": "journée",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/bu.ʒe/",
+      "meaning_zh": "活動、移動",
+      "context_sentence": "Le travail et la maison prennent toute la journée.",
+      "context_sentence_zh": "工作和家務佔去了整天。",
+      "surface_forms": [
+        "journée"
+      ]
+    },
+    {
+      "word": "promenade",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/pʁɔm.nad/",
+      "meaning_zh": "散步",
+      "context_sentence": "Pourtant, faire une promenade tous les jours est très facile et bon pour le corps.",
+      "context_sentence_zh": "然而，每天去散步非常容易，而且對身體很好。",
+      "surface_forms": [
+        "promenade"
+      ]
+    },
+    {
+      "word": "corps",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/kɔʁ/",
+      "meaning_zh": "身體",
+      "context_sentence": "Pourtant, faire une promenade tous les jours est très facile et bon pour le corps.",
+      "context_sentence_zh": "然而，每天去散步非常容易，而且對身體很好。",
+      "surface_forms": [
+        "corps"
+      ]
+    },
+    {
+      "word": "marcher",
+      "gender": "none",
+      "pos": "v.intr.",
+      "phonetic": "/maʁ.ʃe/",
+      "meaning_zh": "走路、步行",
+      "context_sentence": "Marcher pendant trente minutes aide à garder la forme.",
+      "context_sentence_zh": "走路三十分鐘有助於保持體態。",
+      "surface_forms": [
+        "Marcher",
+        "marche"
+      ]
+    },
+    {
+      "word": "forme",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/fɔʁm/",
+      "meaning_zh": "體態、活力",
+      "context_sentence": "Marcher pendant trente minutes aide à garder la forme.",
+      "context_sentence_zh": "走路三十分鐘有助於保持體態。",
+      "surface_forms": [
+        "forme"
+      ]
+    },
+    {
+      "word": "besoin",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/bə.zwɛ̃/",
+      "meaning_zh": "需要",
+      "context_sentence": "Pas besoin de chaussures chères ou d'un grand terrain de sport.",
+      "context_sentence_zh": "不需要昂貴的鞋子或大型運動場。",
+      "surface_forms": [
+        "besoin"
+      ]
+    },
+    {
+      "word": "chaussure",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʃo.syʁ/",
+      "meaning_zh": "鞋子",
+      "context_sentence": "Il suffit de porter des chaussures confortables et de sortir dans la rue.",
+      "context_sentence_zh": "只需要穿上舒適的鞋子，走到街上即可。",
+      "surface_forms": [
+        "chaussures"
+      ]
+    },
+    {
+      "word": "esprit",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɛs.pʁi/",
+      "meaning_zh": "心靈、精神",
+      "context_sentence": "Pendant la marche, l'esprit se libère.",
+      "context_sentence_zh": "在散步的過程中，心靈得到了解放。",
+      "surface_forms": [
+        "esprit"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "表達持續時間：pendant + 時間段",
+      "structure": "動詞 + pendant + 時間名詞",
+      "meaning_zh": "在……期間 / 持續……",
+      "example_from_text": "Marcher pendant trente minutes aide à garder la forme.",
+      "explanation_zh": "用來表示某個動作持續了一段特定的時間，相當於英文的 during 或 for。"
+    },
+    {
+      "pattern": "表示『足夠、只需』：Il suffit de + 原形動詞",
+      "structure": "Il suffit de + inf.",
+      "meaning_zh": "只需要……就夠了",
+      "example_from_text": "Il suffit de porter des chaussures confortables et de sortir dans la rue.",
+      "explanation_zh": "這是法語中非常實用的句型，用來建議對方做某件簡單、足夠的事即可達成目標。"
+    }
+  ]
+}

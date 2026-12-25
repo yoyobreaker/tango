@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T07:55:36+08:00",
+  "updatedAt": "2026-12-26T07:55:41+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -16,9 +16,26 @@
     "慢步調旅行",
     "城市公園與綠地",
     "社群媒體與真實交流",
-    "自家下廚的樂趣"
+    "自家下廚的樂趣",
+    "日常散步與運動"
   ],
   "records": [
+    {
+      "date": "2026-12-26",
+      "topic": "日常散步與運動",
+      "topic_fr": "Sport au quotidien",
+      "title_fr": "Marcher trente minutes par jour",
+      "words": [
+        "journée",
+        "promenade",
+        "corps",
+        "marcher",
+        "forme",
+        "besoin",
+        "chaussure",
+        "esprit"
+      ]
+    },
     {
       "date": "2026-12-25",
       "topic": "自家下廚的樂趣",
