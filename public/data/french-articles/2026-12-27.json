@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-27",
+  "topic": "城市裡的寵物陪伴",
+  "topic_fr": "Animaux en ville",
+  "cefr_level": "A1–A2",
+  "title_fr": "Un chat dans l'appartement",
+  "title_zh": "公寓裡的一隻貓",
+  "word_count": 94,
+  "content_fr": "Dans la ville moderne, beaucoup de gens aiment vivre avec un animal. Le chat est un compagnon parfait pour un petit appartement.\n\nChaque matin, le chat attend son repas près de la porte. Il demande de l'attention et aime jouer avec une balle. Cette présence apporte beaucoup de joie et aide à oublier le stress du travail quotidien.\n\nCependant, avoir un animal demande aussi de la responsabilité. Il faut nettoyer la litière et acheter de la nourriture de bonne qualité. Malgré cela, le bonheur de partager son foyer avec un ami fidèle est irremplaçable.",
+  "content_zh": "在現代城市中，許多人喜歡與動物一起生活。貓咪是小型公寓的完美伴侶。\n\n每天早上，貓咪在門口附近等待牠的餐點。牠需要關注，也喜歡和小球玩耍。這樣的陪伴帶來許多快樂，並有助於忘記日常工作的壓力。\n\n然而，養寵物也需要責任。必須清理貓砂盆並購買優質的食物。儘管如此，與忠實的朋友分享家園的幸福是無可取代的。",
+  "discussion_question_fr": "Avez-vous un animal de compagnie chez vous ?",
+  "discussion_question_zh": "你家裡有養寵物嗎？",
+  "vocabulary": [
+    {
+      "word": "ville",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/vil/",
+      "meaning_zh": "城市",
+      "context_sentence": "Dans la ville moderne, beaucoup de gens aiment vivre avec un animal.",
+      "context_sentence_zh": "在現代城市中，許多人喜歡與動物一起生活。",
+      "surface_forms": [
+        "ville"
+      ]
+    },
+    {
+      "word": "compagnon",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/kɔ̃.pa.ɲɔ̃/",
+      "meaning_zh": "同伴、伴侶",
+      "context_sentence": "Le chat est un compagnon parfait pour un petit appartement.",
+      "context_sentence_zh": "貓咪是小型公寓的完美伴侶。",
+      "surface_forms": [
+        "compagnon"
+      ]
+    },
+    {
+      "word": "appartement",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/a.paʁ.tə.mɑ̃/",
+      "meaning_zh": "公寓",
+      "context_sentence": "Le chat est un compagnon parfait pour un petit appartement.",
+      "context_sentence_zh": "貓咪是小型公寓的完美伴侶。",
+      "surface_forms": [
+        "appartement"
+      ]
+    },
+    {
+      "word": "matin",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ma.tɛ̃/",
+      "meaning_zh": "早晨",
+      "context_sentence": "Chaque matin, le chat attend son repas près de la porte.",
+      "context_sentence_zh": "每天早上，貓咪在門口附近等待牠的餐點。",
+      "surface_forms": [
+        "matin"
+      ]
+    },
+    {
+      "word": "repas",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ʁə.pa/",
+      "meaning_zh": "餐點、一餐",
+      "context_sentence": "Chaque matin, le chat attend son repas près de la porte.",
+      "context_sentence_zh": "每天早上，貓咪在門口附近等待牠的餐點。",
+      "surface_forms": [
+        "repas"
+      ]
+    },
+    {
+      "word": "joie",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʒwa/",
+      "meaning_zh": "歡樂、喜悅",
+      "context_sentence": "Cette présence apporte beaucoup de joie et aide à oublier le stress du travail quotidien.",
+      "context_sentence_zh": "這樣的陪伴帶來許多快樂，並有助於忘記日常工作的壓力。",
+      "surface_forms": [
+        "joie"
+      ]
+    },
+    {
+      "word": "responsabilité",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʁɛs.pɔ̃.sa.bi.li.te/",
+      "meaning_zh": "責任",
+      "context_sentence": "Cependant, avoir un animal demande aussi de la responsabilité.",
+      "context_sentence_zh": "然而，養寵物也需要責任。",
+      "surface_forms": [
+        "responsabilité"
+      ]
+    },
+    {
+      "word": "nourriture",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/nu.ʁi.tyʁ/",
+      "meaning_zh": "食物",
+      "context_sentence": "Il faut nettoyer la litière et acheter de la nourriture de bonne qualité.",
+      "context_sentence_zh": "必須清理貓砂盆並購買優質的食物。",
+      "surface_forms": [
+        "nourriture"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "表示必須做某事 (Il faut + 原形動詞)",
+      "structure": "Il faut + verbe (à l'infinitif)",
+      "meaning_zh": "必須……",
+      "example_from_text": "Il faut nettoyer la litière et acheter de la nourriture de bonne qualité.",
+      "explanation_zh": "「Il faut」是不定人稱句型，後面直接接動詞原形，用來表達客觀上的義務或必須執行的動作（例如照顧寵物時必須做的事）。"
+    },
+    {
+      "pattern": "表示喜好與嗜好 (aimer + 原形動詞)",
+      "structure": "aimer + verbe (à l'infinitif)",
+      "meaning_zh": "喜歡做某事",
+      "example_from_text": "Il demande de l'attention et aime jouer avec une balle.",
+      "explanation_zh": "「aimer」後面接另一個動詞時，第二個動詞維持原形（infinitif），這是 A1 非常高頻且好用的基礎句型，用來表達個人的喜好。"
+    }
+  ]
+}

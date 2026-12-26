@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T07:55:41+08:00",
+  "updatedAt": "2026-12-27T07:55:38+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -17,9 +17,26 @@
     "城市公園與綠地",
     "社群媒體與真實交流",
     "自家下廚的樂趣",
-    "日常散步與運動"
+    "日常散步與運動",
+    "城市裡的寵物陪伴"
   ],
   "records": [
+    {
+      "date": "2026-12-27",
+      "topic": "城市裡的寵物陪伴",
+      "topic_fr": "Animaux en ville",
+      "title_fr": "Un chat dans l'appartement",
+      "words": [
+        "ville",
+        "compagnon",
+        "appartement",
+        "matin",
+        "repas",
+        "joie",
+        "responsabilité",
+        "nourriture"
+      ]
+    },
     {
       "date": "2026-12-26",
       "topic": "日常散步與運動",
