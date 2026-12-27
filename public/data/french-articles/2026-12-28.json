@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-28",
+  "topic": "免費博物館與藝術",
+  "topic_fr": "Musées et culture",
+  "cefr_level": "A1–A2",
+  "title_fr": "L'art pour tout le monde",
+  "title_zh": "人人都能享受的藝術",
+  "word_count": 92,
+  "content_fr": "Le dimanche, beaucoup de personnes aiment visiter des musées en ville. C'est une excellente idée pour découvrir de belles peintures et des statues originales sans dépenser d'argent.\n\nAujourd'hui, l'entrée est gratuite pour tout le monde. Les visiteurs admirent les œuvres d'art dans les grandes salles lumineuses. Les jeunes et les familles prennent le temps de regarder chaque exposition avec beaucoup de curiosité.\n\nAprès la visite, nous aimons discuter de nos tableaux préférés dans le jardin du musée. Cette sortie culturelle apporte une grande joie et permet de passer un moment créatif inoubliable.",
+  "content_zh": "星期日時，許多人喜歡造訪城市的博物館。這是個無需花費金錢就能探索美麗繪畫與原創雕塑的絕佳主意。\n\n今天，所有人都可以免費入場。訪客們在明亮的大展廳裡欣賞藝術作品。年輕人與家庭都花時間帶著好奇心觀看每一場展覽。\n\n參觀結束後，我們喜歡在博物館的花園裡討論我們最喜歡的畫作。這趟文化行程帶來巨大的喜悅，並讓人度過難忘的創意時光。",
+  "discussion_question_fr": "Quel est ton musée préféré dans ta ville ?",
+  "discussion_question_zh": "你城市裡最喜歡的博物館是哪一座？",
+  "vocabulary": [
+    {
+      "word": "dimanche",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/di.mãʃ/",
+      "meaning_zh": "星期日",
+      "context_sentence": "Le dimanche, beaucoup de personnes aiment visiter des musées en ville.",
+      "context_sentence_zh": "星期日時，許多人喜歡造訪城市的博物館。",
+      "surface_forms": [
+        "dimanche"
+      ]
+    },
+    {
+      "word": "musée",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/my.ze/",
+      "meaning_zh": "博物館",
+      "context_sentence": "Le dimanche, beaucoup de personnes aiment visiter des musées en ville.",
+      "context_sentence_zh": "星期日時，許多人喜歡造訪城市的博物館。",
+      "surface_forms": [
+        "musées",
+        "musée"
+      ]
+    },
+    {
+      "word": "peinture",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/pɛ̃.tyʁ/",
+      "meaning_zh": "繪畫",
+      "context_sentence": "C'est une excellente idée pour découvrir de belles peintures et des statues originales sans dépenser d'argent.",
+      "context_sentence_zh": "這是個無需花費金錢就能探索美麗繪畫與原創雕塑的絕佳主意。",
+      "surface_forms": [
+        "peintures"
+      ]
+    },
+    {
+      "word": "entrée",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ã.tʁe/",
+      "meaning_zh": "入場、門票",
+      "context_sentence": "Aujourd'hui, l'entrée est gratuite pour tout le monde.",
+      "context_sentence_zh": "今天，所有人都可以免費入場。",
+      "surface_forms": [
+        "entrée"
+      ]
+    },
+    {
+      "word": "gratuit",
+      "gender": "none",
+      "pos": "adj.",
+      "phonetic": "/ɡʁa.tɥi/",
+      "meaning_zh": "免費的",
+      "context_sentence": "Aujourd'hui, l'entrée est gratuite pour tout le monde.",
+      "context_sentence_zh": "今天，所有人都可以免費入場。",
+      "surface_forms": [
+        "gratuite"
+      ]
+    },
+    {
+      "word": "œuvre",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/œvʁ/",
+      "meaning_zh": "作品",
+      "context_sentence": "Les visiteurs admirent les œuvres d'art dans les grandes salles lumineuses.",
+      "context_sentence_zh": "訪客們在明亮的大展廳裡欣賞藝術作品。",
+      "surface_forms": [
+        "œuvres"
+      ]
+    },
+    {
+      "word": "salle",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/sal/",
+      "meaning_zh": "大廳、房間",
+      "context_sentence": "Les visiteurs admirent les œuvres d'art dans les grandes salles lumineuses.",
+      "context_sentence_zh": "訪客們在明亮的大展廳裡欣賞藝術作品。",
+      "surface_forms": [
+        "salles"
+      ]
+    },
+    {
+      "word": "jardin",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ʒaʁ.dɛ̃/",
+      "meaning_zh": "花園",
+      "context_sentence": "Après la visite, nous aimons discuter de nos tableaux préférés dans le jardin du musée.",
+      "context_sentence_zh": "參觀結束後，我們喜歡在博物館的花園裡討論我們最喜歡的畫作。",
+      "surface_forms": [
+        "jardin"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "喜歡做某事（aimer + 原形動詞）",
+      "structure": "aimer + v.infinitif",
+      "meaning_zh": "喜歡從事某個動作",
+      "example_from_text": "Le dimanche, beaucoup de personnes aiment visiter des musées en ville.",
+      "explanation_zh": "在法文中，動詞 aimer 後面若接另一個動作，第二個動詞維持原形即可，適合表達個人嗜好。"
+    },
+    {
+      "pattern": "表示目的或原因（pour + 原形動詞）",
+      "structure": "pour + v.infinitif",
+      "meaning_zh": "為了……",
+      "example_from_text": "C'est une excellente idée pour découvrir de belles peintures et des statues originales sans dépenser d'argent.",
+      "explanation_zh": "介系詞 pour 後面接動詞原形，用來補充說明前面動作的目的（「為了要探索……」）。"
+    }
+  ]
+}

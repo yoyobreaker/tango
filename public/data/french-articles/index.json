@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-27T07:55:38+08:00",
+  "updatedAt": "2026-12-28T07:55:34+08:00",
   "articles": [
+    {
+      "date": "2026-12-28",
+      "topic": "免費博物館與藝術",
+      "topic_fr": "Musées et culture",
+      "title_fr": "L'art pour tout le monde",
+      "title_zh": "人人都能享受的藝術",
+      "cefr_level": "A1–A2",
+      "word_count": 92,
+      "vocab_count": 8,
+      "file": "2026-12-28.json"
+    },
     {
       "date": "2026-12-27",
       "topic": "城市裡的寵物陪伴",
