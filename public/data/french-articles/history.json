@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T07:55:34+08:00",
+  "updatedAt": "2026-12-30T07:55:37+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -19,9 +19,26 @@
     "自家下廚的樂趣",
     "日常散步與運動",
     "城市裡的寵物陪伴",
-    "免費博物館與藝術"
+    "免費博物館與藝術",
+    "社區志工與互助"
   ],
   "records": [
+    {
+      "date": "2026-12-30",
+      "topic": "社區志工與互助",
+      "topic_fr": "Entraide locale",
+      "title_fr": "Un jardin partagé",
+      "words": [
+        "voisin",
+        "idée",
+        "terrain",
+        "quartier",
+        "outil",
+        "prêter",
+        "terre",
+        "projet"
+      ]
+    },
     {
       "date": "2026-12-28",
       "topic": "免費博物館與藝術",

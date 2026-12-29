@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-30",
+  "topic": "社區志工與互助",
+  "topic_fr": "Entraide locale",
+  "cefr_level": "A1–A2",
+  "title_fr": "Un jardin partagé",
+  "title_zh": "一個共用花園",
+  "word_count": 103,
+  "content_fr": "Dans notre rue, les voisins aiment se parler. Samedi dernier, monsieur Martin propose une idée formidable. Il veut transformer un petit terrain vide en un beau jardin partagé pour tout le quartier.\n\nChaque habitant apporte ses outils et donne un peu de temps. Marie prête sa tondeuse à gazon, tandis que Paul apporte des fleurs et des graines. Les enfants creusent la terre avec joie et arrosent les petites plantes tous les dimanches.\n\nCe projet rend la vie plus agréable. Les gens se rencontrent et partagent de bons moments ensemble. Aider son prochain crée une belle solidarité et réchauffe le cœur de chacun.",
+  "content_zh": "在我們的街道上，鄰居們喜歡互相交談。上週六，馬丁先生提出了一個極棒的想法。他想把一小塊空地變成一個美麗的社區共用花園，供整個社區使用。\n\n每位居民都帶上自己的工具並貢獻一些時間。瑪麗借出她的除草機，而保羅則帶來了鮮花和種子。孩子們開心地在土裡挖洞，並在每個星期天給小植物澆水。\n\n這個專案讓生活變得更美好。人們相遇並一起分享美好的時光。幫助鄰人創造了美好的團結感，也溫暖了每個人的心。",
+  "discussion_question_fr": "Avez-vous déjà partagé des outils ou participé à un projet avec vos voisins ?",
+  "discussion_question_zh": "你有沒有曾經和鄰居分享過工具或參與過專案？",
+  "vocabulary": [
+    {
+      "word": "voisin",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/vwa.zɛ̃/",
+      "meaning_zh": "鄰居",
+      "context_sentence": "Dans notre rue, les voisins aiment se parler.",
+      "context_sentence_zh": "在我們的街道上，鄰居們喜歡互相交談。",
+      "surface_forms": [
+        "voisins"
+      ]
+    },
+    {
+      "word": "idée",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/i.de/",
+      "meaning_zh": "主意、想法",
+      "context_sentence": "Samedi dernier, monsieur Martin propose une idée formidable.",
+      "context_sentence_zh": "上週六，馬丁先生提出了一個極棒的想法。",
+      "surface_forms": [
+        "idée"
+      ]
+    },
+    {
+      "word": "terrain",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/tɛ.ʁɛ̃/",
+      "meaning_zh": "土地、場地",
+      "context_sentence": "Il veut transformer un petit terrain vide en un beau jardin partagé pour tout le quartier.",
+      "context_sentence_zh": "他想把一小塊空地變成一個美麗的社區共用花園，供整個社區使用。",
+      "surface_forms": [
+        "terrain"
+      ]
+    },
+    {
+      "word": "quartier",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/kaʁ.tje/",
+      "meaning_zh": "社區、街區",
+      "context_sentence": "Il veut transformer un petit terrain vide en un beau jardin partagé pour tout le quartier.",
+      "context_sentence_zh": "他想把一小塊空地變成一個美麗的社區共用花園，供整個社區使用。",
+      "surface_forms": [
+        "quartier"
+      ]
+    },
+    {
+      "word": "outil",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/u.ti/",
+      "meaning_zh": "工具",
+      "context_sentence": "Chaque habitant apporte ses outils et donne un peu de temps.",
+      "context_sentence_zh": "每位居民都帶上自己的工具並貢獻一些時間。",
+      "surface_forms": [
+        "outils"
+      ]
+    },
+    {
+      "word": "prêter",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/pʁe.te/",
+      "meaning_zh": "借出、出借",
+      "context_sentence": "Marie prête sa tondeuse à gazon, tandis que Paul apporte des fleurs et des graines.",
+      "context_sentence_zh": "瑪麗借出她的除草機，而保羅則帶來了鮮花和種子。",
+      "surface_forms": [
+        "prête"
+      ]
+    },
+    {
+      "word": "terre",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/tɛʁ/",
+      "meaning_zh": "土地、泥土",
+      "context_sentence": "Les enfants creusent la terre avec joie et arrosent les petites plantes tous les dimanches.",
+      "context_sentence_zh": "孩子們開心地在土裡挖洞，並在每個星期天給小植物澆水。",
+      "surface_forms": [
+        "terre"
+      ]
+    },
+    {
+      "word": "projet",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/pʁɔ.ʒɛ/",
+      "meaning_zh": "專案、計畫",
+      "context_sentence": "Ce projet rend la vie plus agréable.",
+      "context_sentence_zh": "這個專案讓生活變得更美好。",
+      "surface_forms": [
+        "projet"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": " vouloir + 動詞原形（表達意願）",
+      "structure": "Sujet + veux/veut + 原形動詞",
+      "meaning_zh": "想要做某事",
+      "example_from_text": "Il veut transformer un petit terrain vide en un beau jardin partagé pour tout le quartier.",
+      "explanation_zh": "「vouler」是用來表達個人意願的高頻動詞，後面直接接未變化的原形動詞（如本文的 transformer），非常適合用來描述計畫或願望。"
+    },
+    {
+      "pattern": " rendre + 名詞 + 形容詞（致使句型）",
+      "structure": "Sujet + rend + 名詞 + 形容詞",
+      "meaning_zh": "使……變得……",
+      "example_from_text": "Ce projet rend la vie plus agréable.",
+      "explanation_zh": "「rendre」在此處表示「使成為、讓……變得」，後面接受詞（la vie）與形容詞（agréable），用來描述某個行動或事物帶來的轉變或結果。"
+    }
+  ]
+}

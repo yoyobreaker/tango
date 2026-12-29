@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-28T07:55:34+08:00",
+  "updatedAt": "2026-12-30T07:55:37+08:00",
   "articles": [
+    {
+      "date": "2026-12-30",
+      "topic": "社區志工與互助",
+      "topic_fr": "Entraide locale",
+      "title_fr": "Un jardin partagé",
+      "title_zh": "一個共用花園",
+      "cefr_level": "A1–A2",
+      "word_count": 103,
+      "vocab_count": 8,
+      "file": "2026-12-30.json"
+    },
     {
       "date": "2026-12-28",
       "topic": "免費博物館與藝術",
