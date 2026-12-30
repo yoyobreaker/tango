@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-30T07:55:37+08:00",
+  "updatedAt": "2026-12-31T07:55:37+08:00",
   "articles": [
+    {
+      "date": "2026-12-31",
+      "topic": "季節變化與天氣",
+      "topic_fr": "Saisons et météo",
+      "title_fr": "Le vent et les manteaux",
+      "title_zh": "風與大衣",
+      "cefr_level": "A1–A2",
+      "word_count": 126,
+      "vocab_count": 8,
+      "file": "2026-12-31.json"
+    },
     {
       "date": "2026-12-30",
       "topic": "社區志工與互助",

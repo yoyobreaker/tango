@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-31",
+  "topic": "季節變化與天氣",
+  "topic_fr": "Saisons et météo",
+  "cefr_level": "A1–A2",
+  "title_fr": "Le vent et les manteaux",
+  "title_zh": "風與大衣",
+  "word_count": 126,
+  "content_fr": "Le temps change vite avec les saisons. Au printemps, la pluie tombe souvent, mais les fleurs poussent partout. Les gens portent des vêtements légers et marchent dehors avec le sourire. Le soleil arrive enfin et apporte beaucoup de joie dans nos cœurs.\n\nEn hiver, le vent froid souffle fort. Tout le monde cherche un manteau chaud et une écharpe douce pour sortir. Le ciel est souvent gris, alors nous préférons rester à la maison. La nature se repose, et nous aimons boire une boisson chaude près de la fenêtre.\n\nChaque saison apporte une couleur et une humeur différentes. Les changements de la météo influencent notre vie quotidienne. Nous changeons nos habitudes vestimentaires selon le thermomètre et nous préparons toujours le cœur léger pour la nouvelle année.",
+  "content_zh": "天氣隨著季節變化得很快. 在春天，雨常常下著，但花朵到處綻放. 人們穿著輕便的衣服，帶著微笑在戶外散步. 陽光終於來臨，並在我們心中帶來了許多喜悅.\n\n在冬天，寒冷的風吹得很強勁. 每個人出門時都在尋找一件保暖的大衣和一條柔軟的圍巾. 天空常常是灰色的，所以我們比較喜歡待在家裡. 大自然在休息，而我們喜歡坐在窗邊喝一杯熱飲.\n\n每個季節都帶來不同的顏色和心情. 天氣的變化影響著我們的日常生活. 我們根據溫度計改變穿衣習慣，並總是帶著輕鬆的心情迎接新的一年.",
+  "discussion_question_fr": "Quelle est votre saison préférée et pourquoi ?",
+  "discussion_question_zh": "你最喜歡哪一個季節？為什麼？",
+  "vocabulary": [
+    {
+      "word": "saison",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/sɛ.zɔ̃/",
+      "meaning_zh": "季節",
+      "context_sentence": "Le temps change vite avec les saisons.",
+      "context_sentence_zh": "天氣隨著季節變化得很快.",
+      "surface_forms": [
+        "saisons",
+        "saison"
+      ]
+    },
+    {
+      "word": "printemps",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/pʁɛ̃.tɑ̃/",
+      "meaning_zh": "春天",
+      "context_sentence": "Au printemps, la pluie tombe souvent, mais les fleurs poussent partout.",
+      "context_sentence_zh": "在春天，雨常常下著，但花朵到處綻放.",
+      "surface_forms": [
+        "printemps"
+      ]
+    },
+    {
+      "word": "vêtement",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/vɛt.mɑ̃/",
+      "meaning_zh": "衣服",
+      "context_sentence": "Les gens portent des vêtements légers et marchent dehors avec le sourire.",
+      "context_sentence_zh": "人們穿著輕便的衣服，帶著微笑在戶外散步.",
+      "surface_forms": [
+        "vêtements"
+      ]
+    },
+    {
+      "word": "hiver",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/i.vɛʁ/",
+      "meaning_zh": "冬天",
+      "context_sentence": "En hiver, le vent froid souffle fort.",
+      "context_sentence_zh": "在冬天，寒冷的風吹得很強勁.",
+      "surface_forms": [
+        "hiver"
+      ]
+    },
+    {
+      "word": "manteau",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/mɑ̃.to/",
+      "meaning_zh": "大衣、外套",
+      "context_sentence": "Tout le monde cherche un manteau chaud et une écharpe douce pour sortir.",
+      "context_sentence_zh": "每個人出門時都在尋找一件保暖的大衣和一條柔軟的圍巾.",
+      "surface_forms": [
+        "manteau"
+      ]
+    },
+    {
+      "word": "fenêtre",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/fə.nɛtʁ/",
+      "meaning_zh": "窗戶",
+      "context_sentence": "La nature se repose, et nous aimons boire une boisson chaude près de la fenêtre.",
+      "context_sentence_zh": "大自然在休息，而我們喜歡坐在窗邊喝一杯熱飲.",
+      "surface_forms": [
+        "fenêtre"
+      ]
+    },
+    {
+      "word": "humeur",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/y.mœʁ/",
+      "meaning_zh": "心情",
+      "context_sentence": "Chaque saison apporte une couleur et une humeur différentes.",
+      "context_sentence_zh": "每個季節都帶來不同的顏色和心情.",
+      "surface_forms": [
+        "humeur"
+      ]
+    },
+    {
+      "word": "changer",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/ʃɑ̃.ʒe/",
+      "meaning_zh": "改變、變化",
+      "context_sentence": "Le temps change vite avec les saisons.",
+      "context_sentence_zh": "天氣隨著季節變化得很快.",
+      "surface_forms": [
+        "change",
+        "changons",
+        "changeons"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "季節時間副詞片語 (en + 季節 / au + printemps)",
+      "structure": "en / au + 季節名",
+      "meaning_zh": "在……季節時",
+      "example_from_text": "Au printemps, la pluie tombe souvent, mais les fleurs poussent partout.",
+      "explanation_zh": "法文表達在特定季節時會使用不同的介系詞。陽性的 printemps 使用 au，而以母音開頭或陰性的季節（如 l'hiver、en été、en automne）多數使用 en，初學者可以直接背誦「au printemps, en hiver」搭配。"
+    },
+    {
+      "pattern": "表達喜好與習慣 (aimer + 原形動詞)",
+      "structure": "aimer + 動詞原形",
+      "meaning_zh": "喜歡做某事",
+      "example_from_text": "La nature se repose, et nous aimons boire une boisson chaude près de la fenêtre.",
+      "explanation_zh": "動詞 aimer 後方若接另一個動作，第二個動詞維持原形（infinitive）即可，這在 A1-A2 表達個人喜好時非常高頻實用。"
+    }
+  ]
+}
