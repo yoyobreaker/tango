@@ -1,0 +1,136 @@
+{
+  "date": "2027-01-01",
+  "topic": "簡單生活與斷捨離",
+  "topic_fr": "Vie minimaliste",
+  "cefr_level": "A1–A2",
+  "title_fr": "Une chambre propre et simple",
+  "title_zh": "乾淨且簡單的房間",
+  "word_count": 128,
+  "content_fr": "Aujourd'hui, je commence une nouvelle année avec une idée simple : ranger ma chambre. J'ai beaucoup de vieux objets sur mon bureau et dans mon armoire. Je regarde chaque chose avec attention et je pose une question importante : est-ce que j'ai vraiment besoin de cet objet ?\n\nPour une vie plus calme, je décide de garder seulement le strict nécessaire. Je donne les vêtements que je ne mets plus et je jette les vieux papiers. Le tiroir est maintenant vide et la table est propre. Cette transformation apporte une grande légèreté dans mon esprit.\n\nMoins de choses signifient plus de place chez soi. Je respire mieux dans cette petite pièce bien rangée. Demain, je continue ce grand nettoyage dans le salon pour vivre de manière plus légère.",
+  "content_zh": "今天，我帶著一個簡單的想法開始新的一年：整理我的房間。我的書桌上和衣櫃裡有很多舊物品。我仔細看著每一樣東西，並問了一個重要的問題：我真的需要這個物品嗎？\n\n為了更平靜的生活，我決定只保留真正必需的東西。我把不再穿的衣服送人，並丟掉舊紙張。抽屜現在空了，桌子也很乾淨。這種轉變為我的心靈帶來了極大的輕盈感。\n\n東西越少，家裡的空間就越多。我在這個整潔的小房間裡呼吸得更順暢。明天，我要在客廳繼續這場大掃除，以更輕鬆的方式生活。",
+  "discussion_question_fr": "Aimez-vous garder vos vieux objets ou préférez-vous jeter les choses inutiles ?",
+  "discussion_question_zh": "你喜歡保留舊物品，還是比較喜歡丟掉沒用的東西？",
+  "vocabulary": [
+    {
+      "word": "chambre",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ʃɑ̃bʁ/",
+      "meaning_zh": "房間、臥室",
+      "context_sentence": "Aujourd'hui, je commence une nouvelle année avec une idée simple : ranger ma chambre.",
+      "context_sentence_zh": "今天，我帶著一個簡單的想法開始新的一年：整理我的房間。",
+      "surface_forms": [
+        "chambre"
+      ]
+    },
+    {
+      "word": "objet",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɔb.ʒɛ/",
+      "meaning_zh": "物品、東西",
+      "context_sentence": "J'ai beaucoup de vieux objets sur mon bureau et dans mon armoire.",
+      "context_sentence_zh": "我的書桌上和衣櫃裡有很多舊物品。",
+      "surface_forms": [
+        "objets",
+        "objet"
+      ]
+    },
+    {
+      "word": "armoire",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/aʁ.mwaʁ/",
+      "meaning_zh": "衣櫃",
+      "context_sentence": "J'ai beaucoup de vieux objets sur mon bureau et dans mon armoire.",
+      "context_sentence_zh": "我的書桌上和衣櫃裡有很多舊物品。",
+      "surface_forms": [
+        "armoire"
+      ]
+    },
+    {
+      "word": "besoin",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/bə.zwɛ̃/",
+      "meaning_zh": "需要",
+      "context_sentence": "Je regarde chaque chose avec attention et je pose une question importante : est-ce que j'ai vraiment besoin de cet objet ?",
+      "context_sentence_zh": "我仔細看著每一樣東西，並問了一個重要的問題：我真的需要這個物品嗎？",
+      "surface_forms": [
+        "besoin"
+      ]
+    },
+    {
+      "word": "vêtement",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/vɛt.mɑ̃/",
+      "meaning_zh": "衣服",
+      "context_sentence": "Je donne les vêtements que je ne mets plus et je jette les vieux papiers.",
+      "context_sentence_zh": "我把不再穿的衣服送人，並丟掉舊紙張。",
+      "surface_forms": [
+        "vêtements"
+      ]
+    },
+    {
+      "word": "tiroir",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/tʁwaʁ/",
+      "meaning_zh": "抽屜",
+      "context_sentence": "Le tiroir est maintenant vide et la table est propre.",
+      "context_sentence_zh": "抽屜現在空了，桌子也很乾淨。",
+      "surface_forms": [
+        "tiroir"
+      ]
+    },
+    {
+      "word": "place",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/plas/",
+      "meaning_zh": "空間、地方",
+      "context_sentence": "Moins de choses signifient plus de place chez soi.",
+      "context_sentence_zh": "東西越少，家裡的空間就越多。",
+      "surface_forms": [
+        "place"
+      ]
+    },
+    {
+      "word": "pièce",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/pjɛs/",
+      "meaning_zh": "房間、空間",
+      "context_sentence": "Je respire mieux dans cette petite pièce bien rangée.",
+      "context_sentence_zh": "我在這個整潔的小房間裡呼吸得更順暢。",
+      "surface_forms": [
+        "pièce"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "Avoir besoin de（需要……）",
+      "structure": "Avoir + besoin de + 名詞 / 原形動詞",
+      "meaning_zh": "表達「需要某物」或「需要做某事」。",
+      "example_from_text": "est-ce que j'ai vraiment besoin de cet objet ?",
+      "explanation_zh": "Avoir 的變位配合主詞 je（j'ai），後面接介系詞 de 與名詞 cet objet，是法文中表達需求極高頻的句型。"
+    },
+    {
+      "pattern": "Moins de... (更少……)",
+      "structure": "Moins de + 名詞",
+      "meaning_zh": "表達數量較少，與 plus de（更多）相對。",
+      "example_from_text": "Moins de choses signifient plus de place chez soi.",
+      "explanation_zh": "在法文中表示比較級的數量時，不可數或可數複數名詞前通常直接加 de（不需要定冠詞），用來表達「更少的事物」。"
+    }
+  ]
+}

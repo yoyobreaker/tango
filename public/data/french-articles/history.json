@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T07:55:37+08:00",
+  "updatedAt": "2027-01-01T07:55:40+08:00",
   "topics": [
     "城市綠能交通",
     "數位生活平衡",
@@ -21,9 +21,26 @@
     "城市裡的寵物陪伴",
     "免費博物館與藝術",
     "社區志工與互助",
-    "季節變化與天氣"
+    "季節變化與天氣",
+    "簡單生活與斷捨離"
   ],
   "records": [
+    {
+      "date": "2027-01-01",
+      "topic": "簡單生活與斷捨離",
+      "topic_fr": "Vie minimaliste",
+      "title_fr": "Une chambre propre et simple",
+      "words": [
+        "chambre",
+        "objet",
+        "armoire",
+        "besoin",
+        "vêtement",
+        "tiroir",
+        "place",
+        "pièce"
+      ]
+    },
     {
       "date": "2026-12-31",
       "topic": "季節變化與天氣",
