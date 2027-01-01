@@ -1,0 +1,132 @@
+{
+  "date": "2027-01-02",
+  "topic": "AI 與語言學習",
+  "topic_fr": "Apprendre avec l’IA",
+  "cefr_level": "A1–A2",
+  "title_fr": "Parler avec un robot",
+  "title_zh": "和機器人對話",
+  "word_count": 97,
+  "content_fr": "Aujourd'hui, beaucoup d'élèves utilisent l'intelligence artificielle pour progresser en langues. Cette technologie moderne est très utile pour poser des questions de grammaire et corriger ses fautes rapidement.\n\nCependant, les livres et les outils numériques ne suffissent pas. Pour bien parler français, il faut pratiquer tous les jours. Chaque matin, vous pouvez discuter avec l'ordinateur pendant dix minutes. C'est une excellente méthode pour écouter de bons conseils.\n\nMalgré ces grands progrès, la voix humaine reste irremplaçable. Osez prononcer vos premiers mots à voix haute sans peur. Le secret du succès, c'est de parler souvent avec de vraies personnes.",
+  "content_zh": "今天，許多學生使用人工智慧來增進語言能力。這項現代科技對於提出文法問題和快速糾正錯誤非常有用。\n\n然而，書籍和數位工具並不夠。為了說好法語，必須每天練習。每天早晨，您可以和電腦討論十分鐘。這是聽取良好建議的絕佳方法。\n\n儘管有這些大進步，人聲依然無可取代。大膽地開口大聲說出您的第一個單字，不要害怕。成功的祕密，就是經常和真實的人對話。",
+  "discussion_question_fr": "Préférez-vous parler avec une application ou avec un professeur ?",
+  "discussion_question_zh": "您比較喜歡和應用程式對話，還是和老師對話？",
+  "vocabulary": [
+    {
+      "word": "intelligence artificielle",
+      "article": "l'",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/ɛ̃.tɛ.li.ʒɑ̃s a.ti.fi.sjɛl/",
+      "meaning_zh": "人工智慧",
+      "context_sentence": "Aujourd'hui, beaucoup d'élèves utilisent l'intelligence artificielle pour progresser en langues.",
+      "context_sentence_zh": "今天，許多學生使用人工智慧來增進語言能力。",
+      "surface_forms": [
+        "intelligence artificielle"
+      ]
+    },
+    {
+      "word": "technologie",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/tɛk.nɔ.lɔ.ʒi/",
+      "meaning_zh": "科技",
+      "context_sentence": "Cette technologie moderne est très utile pour poser des questions de grammaire et corriger ses fautes rapidement.",
+      "context_sentence_zh": "這項現代科技對於提出文法問題和快速糾正錯誤非常有用。",
+      "surface_forms": [
+        "technologie"
+      ]
+    },
+    {
+      "word": "utiliser",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/y.ti.li.ze/",
+      "meaning_zh": "使用",
+      "context_sentence": "Aujourd'hui, beaucoup d'élèves utilisent l'intelligence artificielle pour progresser en langues.",
+      "context_sentence_zh": "今天，許多學生使用人工智慧來增進語言能力。",
+      "surface_forms": [
+        "utilisent"
+      ]
+    },
+    {
+      "word": "progresser",
+      "gender": "none",
+      "pos": "v.intr.",
+      "phonetic": "/pʁɔ.ɡʁɛ.se/",
+      "meaning_zh": "進步",
+      "context_sentence": "Aujourd'hui, beaucoup d'élèves utilisent l'intelligence artificielle pour progresser en langues.",
+      "context_sentence_zh": "今天，許多學生使用人工智慧來增進語言能力。",
+      "surface_forms": [
+        "progresser"
+      ]
+    },
+    {
+      "word": "pratiquer",
+      "gender": "none",
+      "pos": "v.tr.",
+      "phonetic": "/pʁa.ti.ke/",
+      "meaning_zh": "練習",
+      "context_sentence": "Pour bien parler français, il faut pratiquer tous les jours.",
+      "context_sentence_zh": "為了說好法語，必須每天練習。",
+      "surface_forms": [
+        "pratiquer"
+      ]
+    },
+    {
+      "word": "ordinateur",
+      "article": "l'",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/ɔʁ.di.na.tœʁ/",
+      "meaning_zh": "電腦",
+      "context_sentence": "Chaque matin, vous pouvez discuter avec l'ordinateur pendant dix minutes.",
+      "context_sentence_zh": "每天早晨，您可以和電腦討論十分鐘。",
+      "surface_forms": [
+        "ordinateur"
+      ]
+    },
+    {
+      "word": "méthode",
+      "article": "la",
+      "gender": "f",
+      "pos": "n.f.",
+      "phonetic": "/me.tɔd/",
+      "meaning_zh": "方法",
+      "context_sentence": "C'est une excellente méthode pour écouter de bons conseils.",
+      "context_sentence_zh": "這是聽取良好建議的絕佳方法。",
+      "surface_forms": [
+        "méthode"
+      ]
+    },
+    {
+      "word": "secret",
+      "article": "le",
+      "gender": "m",
+      "pos": "n.m.",
+      "phonetic": "/sə.kʁɛ/",
+      "meaning_zh": "祕密",
+      "context_sentence": "Le secret du succès, c'est de parler souvent avec de vraies personnes.",
+      "context_sentence_zh": "成功的祕密，就是經常和真實的人對話。",
+      "surface_forms": [
+        "secret"
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "客觀必要性表達 (Il faut + 原形動詞)",
+      "structure": "il faut + infinitif",
+      "meaning_zh": "必須……",
+      "example_from_text": "Pour bien parler français, il faut pratiquer tous les jours.",
+      "explanation_zh": "「Il faut」是一個非常實用的無人稱句型，用來表達「必須、需要做某事」，後面直接接動詞原形，適合用來給學習建議。"
+    },
+    {
+      "pattern": "能力與可能表達 (pouvoir + 原形動詞)",
+      "structure": "sujet + pouvoir (conjugué) + infinitif",
+      "meaning_zh": "可以……",
+      "example_from_text": "Chaque matin, vous pouvez discuter avec l'ordinateur pendant dix minutes.",
+      "explanation_zh": "動詞「pouvoir」（能夠、可以）變化形加上動詞原形，可用來向初學者介紹日常生活中能夠執行的練習活動。"
+    }
+  ]
+}
